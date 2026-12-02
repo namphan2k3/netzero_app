@@ -1,6 +1,6 @@
 # Giai đoạn 1: Thiết kế Database PostgreSQL (`cic_netzero`), Migrations, RLS & Chuyển dữ liệu từ MySQL
 
-- **Trạng thái:** ⏭️ Chờ duyệt tài liệu trước khi triển khai
+- **Trạng thái:** ✅ Hoàn thành code, migrations, seed, mock JSON & unit tests *(chờ `DATABASE_URL` Supabase Cloud để chạy `npm run db:migrate -- --seed`)*
 - **Thời gian dự kiến:** 4–5 ngày
 - **Đầu vào:** Hoàn thành Giai đoạn 0 + bản dump production mới nhất `d:\Workspace\netzero\database\netzerlwfeoj_db_2026-12-02.sql` (31 bảng, 840 dòng, cập nhật tới 18/11/2026).
 

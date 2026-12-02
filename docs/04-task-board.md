@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0 & Đủ bộ Tài liệu Thiết kế Giai đoạn 0→5 (`docs/phases/`)** → Chờ duyệt [phase-01-database-and-migration.md](./phases/phase-01-database-and-migration.md) để bắt đầu **Giai đoạn 1**.
+> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0 & Giai đoạn 1 (SQL Migrations, RLS, Audit, Seed & Mock JSON)** → Chờ duyệt [phase-02-ghg-calculation-engine.md](./phases/phase-02-ghg-calculation-engine.md) để bắt đầu **Giai đoạn 2** (và sẵn sàng chạy `npm run db:migrate -- --seed` khi bạn cung cấp `DATABASE_URL` Supabase Cloud).
 
 ---
 
@@ -37,11 +37,11 @@
 
 ---
 
-## Giai đoạn 1: Database Migrations, Seed & Chuyển dữ liệu từ MySQL (`0%` – TIẾP THEO)
-- [ ] Viết 7 file SQL migration trong `supabase/migrations/` (`0001`..`0007`) cô lập trong schema `cic_netzero` + RLS + Audit Trigger + Atomic RPC.
-- [ ] Viết script `scripts/migrate-db.mjs` và `scripts/migrate-from-mysql-dump.mjs` trích xuất dữ liệu thật từ `d:\Workspace\netzero\database\netzerlwfeoj_db_2026-12-02.sql` → `supabase/seed.sql` + `src/mocks/data/*.json`.
-- [ ] Viết `tests/unit/db.schema.test.ts`, `db.rls.test.ts`, `db.audit.test.ts`, `seed.test.ts`.
-- [ ] Đẩy migration & seed lên **Supabase Cloud** (expose schema `cic_netzero` + tạo 2 bucket Storage).
+## Giai đoạn 1: Database Migrations, Seed & Chuyển dữ liệu từ MySQL (`100%` Code/Test — chờ `DATABASE_URL` để push Cloud) — [Spec](./phases/phase-01-database-and-migration.md)
+- [x] Viết 7 file SQL migration trong `supabase/migrations/` (`0001`..`0007`) cô lập trong schema `cic_netzero` + RLS 29/29 bảng + Audit Trigger + Atomic RPC (`create_emission_batch`, `bulk_soft_delete_emissions`, `get_company_monthly_emissions`, `get_company_scope_summary`).
+- [x] Viết script `scripts/migrate-db.mjs`, `scripts/migrate-from-mysql-dump.mjs`, `scripts/backup-restore-db.mjs` và trích xuất dữ liệu thật từ `d:\Workspace\netzero\database\netzerlwfeoj_db_2026-12-02.sql` → `supabase/seed.sql` + 24 file `src/mocks/data/*.json` (ẩn danh PII an toàn cho Git).
+- [x] Viết `src/lib/db-schemas.ts` + 4 bộ test `tests/unit/db.schema.test.ts`, `db.rls.test.ts`, `db.audit.test.ts`, `seed.test.ts` (tích hợp `db:seed:check` vào `ci:gate`).
+- [ ] Đẩy migration & seed lên **Supabase Cloud** (`npm run db:migrate -- --seed` khi cung cấp `DATABASE_URL` Supabase Cloud + bật Exposed schema `cic_netzero`).
 
 ## Giai đoạn 2: GHG Pure Calculation Engine & Golden Tests (`0%`)
 - [ ] Xây 9 module tính toán thuần TypeScript trong `src/features/ghg-engine/` (Fixed, Mobile, Leak MCL/PCCC/XLNT, Process Cement/Steel/Coal, Electricity, Steam, Green Tree).

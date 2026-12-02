@@ -28,7 +28,19 @@ const REQUIRED_FILES = [
   "docs/phases/phase-03-auth-and-saas-frontend.md",
   "docs/phases/phase-04-spreadsheets-and-reports.md",
   "docs/phases/phase-05-admin-cms-and-deploy.md",
+  "supabase/migrations/0001_core_schema_and_audit.sql",
+  "supabase/migrations/0002_auth_and_tenants.sql",
+  "supabase/migrations/0003_ghg_master_data.sql",
+  "supabase/migrations/0004_ghg_emission_records.sql",
+  "supabase/migrations/0005_cms_and_seo.sql",
+  "supabase/migrations/0006_rls_and_storage.sql",
+  "supabase/migrations/0007_atomic_rpc_functions.sql",
+  "supabase/seed.sql",
+  "scripts/migrate-db.mjs",
+  "scripts/migrate-from-mysql-dump.mjs",
+  "scripts/backup-restore-db.mjs",
   "src/config/site.ts",
+  "src/lib/db-schemas.ts",
   "src/lib/env.ts",
   "src/lib/logger.ts",
   "src/lib/types.ts",
@@ -54,5 +66,5 @@ if (missing.length > 0) {
 }
 
 console.log(
-  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0.`,
+  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0–1.`,
 );

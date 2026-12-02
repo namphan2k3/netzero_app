@@ -1,0 +1,32 @@
+[
+  {
+    "id": "bfd6a183-7a10-4e69-81a8-f24747c844e8",
+    "legacy_id": 1,
+    "site_name": "Net Zero",
+    "slogan": "Nhịp bước cùng công nghệ",
+    "logo_url": "images/uploads/logo/logo",
+    "logo_top_url": "images/uploads/logo/favicon",
+    "logo_cic_url": "images/uploads/logo/logo-cic",
+    "logo_app_url": "images/uploads/logo/logo-app",
+    "logo_footer_url": "images/uploads/logo/logo_footer",
+    "email": "info@cic.com.vn",
+    "phone_number": "0332.26.86.26",
+    "address": "Tầng 4, VG Building, số 235 Nguyễn Trãi, P. Khương Đình, TP. Hà Nội",
+    "tax_code": null,
+    "copyright_text": "Sản phẩm này của Công ty cổ phần Công nghệ và Tư vấn CIC",
+    "social_links": {
+      "facebook": "https://www.facebook.com/netzero2050CIC/",
+      "zalo": null,
+      "youtube": "https://www.youtube.com/@congtycpcongnghevatuvancic6186",
+      "linkedin": "https://www.twitter.com/",
+      "website": "https://netzero2050.vn/",
+      "company": "https://www.cic.com.vn/"
+    },
+    "export_enabled": true,
+    "export_description": null,
+    "export_footer": null,
+    "mail_setup": null,
+    "created_at": "2024-07-16T16:57:33Z",
+    "updated_at": "2026-04-23T02:16:31Z"
+  }
+]

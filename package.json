@@ -13,7 +13,14 @@
     "test:smoke": "node scripts/smoke-test.mjs",
     "security:secrets": "node scripts/secret-scan.mjs",
     "security:audit": "node scripts/dependency-audit.mjs",
-    "ci:gate": "npm run security:secrets && npm run security:audit && npm run typecheck && npm run lint && npm test && npm run test:smoke"
+    "db:migrate": "node scripts/migrate-db.mjs",
+    "db:migrate:dry": "node scripts/migrate-db.mjs --dry-run --seed",
+    "db:reset": "node scripts/migrate-db.mjs --reset",
+    "db:extract-mysql": "node scripts/migrate-from-mysql-dump.mjs",
+    "db:seed:check": "vitest run tests/unit/seed.test.ts",
+    "db:backup": "node scripts/backup-restore-db.mjs backup",
+    "db:restore": "node scripts/backup-restore-db.mjs restore",
+    "ci:gate": "npm run security:secrets && npm run security:audit && npm run typecheck && npm run lint && npm test && npm run db:seed:check && npm run test:smoke"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.95.0",

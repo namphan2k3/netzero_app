@@ -1,0 +1,44 @@
+[
+  {
+    "id": "aeaf093a-88aa-45ca-8b41-249719eee2d1",
+    "legacy_id": 14,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "9b476b07-05da-418e-8674-2db9c7ad082a",
+    "created_at": "2025-08-21T06:35:01Z"
+  },
+  {
+    "id": "67da2d9a-87fe-4992-afe4-6304f09ffceb",
+    "legacy_id": 15,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "ff9193ee-1ad1-4062-b22e-eca4c3cb79e8",
+    "created_at": "2025-08-21T06:35:14Z"
+  },
+  {
+    "id": "bae46fff-9a68-4783-bf10-5029d69550e7",
+    "legacy_id": 16,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "c79f5113-4fe1-44de-885f-524d31df4fc7",
+    "created_at": "2025-08-21T06:35:34Z"
+  },
+  {
+    "id": "3a7ad172-5657-4ef8-a1cb-c7e7741a5425",
+    "legacy_id": 17,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "75963434-04fc-4b26-86cc-75ce8dccc6aa",
+    "created_at": "2025-08-21T06:40:33Z"
+  },
+  {
+    "id": "8a07c774-00db-41ca-9955-e66b81ec3c96",
+    "legacy_id": 18,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "c4475061-b608-4439-8fcb-bc07bf722988",
+    "created_at": "2025-08-26T03:56:32Z"
+  },
+  {
+    "id": "487353a3-438c-476d-aa8f-09d4ae436c18",
+    "legacy_id": 19,
+    "customer_id": "0f92b7f7-6881-402d-a58a-3aca015e00a9",
+    "article_id": "a050c444-2a17-46eb-bf8e-f6b77f7033a4",
+    "created_at": "2026-02-02T07:59:32Z"
+  }
+]

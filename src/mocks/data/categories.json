@@ -1,0 +1,36 @@
+[
+  {
+    "id": "cc1f3a0a-7405-4f94-8f18-0d9894321e57",
+    "legacy_id": 23,
+    "parent_id": null,
+    "name": "Khóa học",
+    "slug": "khoa-hoc",
+    "intro": "<p>Kh&oacute;a học Tokutei</p>",
+    "summary": "<p>Kh&oacute;a học Tokutei</p>",
+    "image_url": null,
+    "alt": null,
+    "seo_title": "Khóa học",
+    "seo_description": null,
+    "sort": 1,
+    "status": 1,
+    "created_at": "2025-05-12T13:41:54Z",
+    "updated_at": "2025-05-27T22:57:05Z"
+  },
+  {
+    "id": "158a1c8c-bc68-404c-bbdf-91c62c45d152",
+    "legacy_id": 24,
+    "parent_id": null,
+    "name": "Đề thi",
+    "slug": "de-thi",
+    "intro": "<p>Kỹ năng</p>",
+    "summary": "<p>Kỹ năng</p>",
+    "image_url": null,
+    "alt": null,
+    "seo_title": "Kỹ năng",
+    "seo_description": null,
+    "sort": 2,
+    "status": 1,
+    "created_at": "2025-05-12T13:43:39Z",
+    "updated_at": "2025-05-27T22:38:39Z"
+  }
+]

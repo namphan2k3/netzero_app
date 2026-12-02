@@ -4,6 +4,25 @@
 
 ---
 
+## [2026-12-02] Giai đoạn 1 – SQL Migrations (`0001`..`0007`), Seed & Script chuyển đổi từ MySQL
+
+### 1. Phạm vi thay đổi
+- Tạo đủ 7 file SQL Migration trong `supabase/migrations/` cô lập 100% trong schema `cic_netzero` (29 bảng, 100% bật RLS, mọi hàm gắn `SET search_path = cic_netzero, public`, trigger `set_updated_at` & `log_audit_event`, 2 bucket `cic-netzero-public` / `cic-netzero-private-docs`, 4 RPC atomic & dashboard aggregation).
+- Tạo bộ CLI script: `scripts/migrate-db.mjs` (`db:migrate`, `db:migrate:dry`, `db:reset`), `scripts/migrate-from-mysql-dump.mjs` (`db:extract-mysql`), `scripts/backup-restore-db.mjs` (`db:backup`, `db:restore`).
+- Trích xuất dữ liệu chuẩn hóa từ `d:\Workspace\netzero\database\netzerlwfeoj_db_2026-12-02.sql` → `supabase/seed.sql` và 24 tệp `src/mocks/data/*.json` (giữ đủ 10 bảng hệ số phát thải, 160 `emission_records`, 45 `emission_detail_items`, 45 `emission_steel_items`, 29 `articles` gồm cả `contents` + `services`, `customer_article_reads`; ẩn danh PII an toàn cho Git).
+- Bổ sung `src/lib/db-schemas.ts` + 4 bộ test tự động (`db.schema.test.ts`, `db.rls.test.ts`, `db.audit.test.ts`, `seed.test.ts`) và tích hợp `db:seed:check` vào `npm run ci:gate`.
+
+### 2. Lệnh chạy khi kết nối Supabase Cloud (hoặc sau này là Viettel Self-Host)
+```bash
+# 1. Điền DATABASE_URL (PostgreSQL URI) vào .env.local
+# 2. Trên Supabase Dashboard -> Settings -> API -> Exposed schemas: thêm `cic_netzero`
+# 3. Chạy migration + seed an toàn (idempotent, chỉ tác động schema cic_netzero):
+npm run db:migrate -- --seed
+```
+- **Lưu ý Cutover dữ liệu thật (chứa email/SĐT thật):** Chạy cục bộ `node scripts/migrate-from-mysql-dump.mjs --include-pii --no-mocks --sql-out supabase/backups/prod-seed.sql` (thư mục `supabase/backups/` đã nằm trong `.gitignore`, tuyệt đối không commit).
+
+---
+
 ## [2026-12-02] Giai đoạn 0 – Khởi tạo Dự án `cic-netzero-web` (Next.js 14 + Supabase)
 
 ### 1. Phạm vi thay đổi

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "199be88f-9261-4398-8316-d296e5b40650",
+    "legacy_id": 497,
+    "title": "Trang chủ",
+    "slug": "tinh-toan-phat-thai-nha-kinh",
+    "summary": "Tính toán phát thải nhà kính",
+    "content": null,
+    "seo_title": "Tính toán phát thải nhà kính",
+    "link": "http://localhost:8000",
+    "status": 1,
+    "deleted_at": null,
+    "created_at": "2025-06-01T18:54:58Z",
+    "updated_at": "2025-08-05T00:46:29Z"
+  }
+]

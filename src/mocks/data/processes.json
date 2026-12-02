@@ -1,0 +1,98 @@
+[
+  {
+    "id": "5c03c939-aa36-4b32-9b40-0b5b2c9ed0b3",
+    "legacy_id": 1,
+    "name": "Trong quá trình khai thác than hầm lò",
+    "slug": "trong-khai-thac-ham-lo",
+    "value": null,
+    "process_type": 1,
+    "is_default": true,
+    "sort": 5,
+    "created_at": "2025-08-02T07:17:54Z",
+    "updated_at": "2025-08-10T23:48:52Z"
+  },
+  {
+    "id": "1475b995-111a-4c19-9a20-f4ff7092c899",
+    "legacy_id": 2,
+    "name": "Giai đoạn 1: Luyện Cốc",
+    "slug": "giai-doan-1-luyen-coc",
+    "value": null,
+    "process_type": 0,
+    "is_default": true,
+    "sort": 1,
+    "created_at": "2025-08-02T07:22:17Z",
+    "updated_at": "2025-08-11T00:36:02Z"
+  },
+  {
+    "id": "2f126354-bd9c-47ee-9819-4a8b9a392f20",
+    "legacy_id": 4,
+    "name": "Sau quá trình khai thác than hầm lò",
+    "slug": "sau-khai-thac-ham-lo",
+    "value": null,
+    "process_type": 1,
+    "is_default": true,
+    "sort": 6,
+    "created_at": "2025-08-08T01:25:53Z",
+    "updated_at": "2025-08-10T23:49:02Z"
+  },
+  {
+    "id": "95587805-0509-4f03-b71e-fe76baec38c2",
+    "legacy_id": 6,
+    "name": "Giai đoạn 2: Thiêu kết",
+    "slug": "giai-doan-2-thieu-ket",
+    "value": null,
+    "process_type": 0,
+    "is_default": true,
+    "sort": 2,
+    "created_at": "2025-08-10T23:47:53Z",
+    "updated_at": "2025-08-11T00:36:32Z"
+  },
+  {
+    "id": "3efe35fe-79ad-4e79-83ae-ccfa3fedba17",
+    "legacy_id": 7,
+    "name": "Giai đoạn 3: Luyện gang",
+    "slug": "giai-doan-3-luyen-gang",
+    "value": null,
+    "process_type": 0,
+    "is_default": true,
+    "sort": 3,
+    "created_at": "2025-08-10T23:48:23Z",
+    "updated_at": "2025-08-11T00:36:20Z"
+  },
+  {
+    "id": "844061b0-90f8-4db5-ade7-782559bc9777",
+    "legacy_id": 8,
+    "name": "Giai đoạn 4: Luyện thép",
+    "slug": "giai-doan-4-luyen-thep",
+    "value": null,
+    "process_type": 0,
+    "is_default": true,
+    "sort": 4,
+    "created_at": "2025-08-10T23:48:43Z",
+    "updated_at": "2025-08-11T00:36:13Z"
+  },
+  {
+    "id": "d4877cf6-b9a3-4a9f-91ab-d46ae61d0595",
+    "legacy_id": 9,
+    "name": "Trong quá trình khai thác than lộ thiên",
+    "slug": "trong-khai-thac-lo-thien",
+    "value": null,
+    "process_type": 1,
+    "is_default": true,
+    "sort": 7,
+    "created_at": "2026-06-05T08:52:24Z",
+    "updated_at": "2026-06-05T08:52:24Z"
+  },
+  {
+    "id": "154a504e-7c0b-4960-b77b-a80cd26336ca",
+    "legacy_id": 10,
+    "name": "Sau quá trình khai thác than lộ thiên",
+    "slug": "sau-khai-thac-lo-thien",
+    "value": null,
+    "process_type": 1,
+    "is_default": true,
+    "sort": 8,
+    "created_at": "2026-06-05T08:52:24Z",
+    "updated_at": "2026-06-05T08:52:24Z"
+  }
+]

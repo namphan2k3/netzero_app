@@ -1,0 +1,352 @@
+import { z } from "zod";
+
+const uuidStr = z.string().uuid();
+const nullableUuid = uuidStr.nullable();
+const nullableStr = z.string().nullable();
+const nullableNum = z.number().finite().nullable();
+const nullableInt = z.number().int().nullable();
+const isoTs = z.string().min(10);
+
+export const adminProfileRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  username: z.string().min(1),
+  full_name: z.string().min(1),
+  email: z.string().email(),
+  phone_number: nullableStr,
+  role: z.enum(["admin", "staff", "user"]),
+  avatar_url: nullableStr,
+  intro: nullableStr,
+  status: z.union([z.literal(0), z.literal(1)]),
+  deleted_at: nullableStr,
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const customerProfileRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  parent_customer_id: nullableUuid,
+  username: nullableStr,
+  full_name: nullableStr,
+  last_name: nullableStr,
+  email: z.string().email(),
+  phone_number: nullableStr,
+  address: nullableStr,
+  gender: nullableInt,
+  birth_date: nullableStr,
+  avatar_url: nullableStr,
+  company_name: nullableStr,
+  company_field: nullableStr,
+  company_quota: z.number().int().min(0),
+  role: z.number().int(),
+  oauth_provider: nullableStr,
+  oauth_provider_id: nullableStr,
+  google_id: nullableStr,
+  facebook_id: nullableStr,
+  email_verified: z.boolean(),
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  last_login_at: nullableStr,
+  deleted_at: nullableStr,
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const companyRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  name: z.string().min(1),
+  logo_url: nullableStr,
+  detail: nullableStr,
+  business_field: nullableStr,
+  address: nullableStr,
+  email: nullableStr,
+  phone_number: nullableStr,
+  fax: nullableStr,
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const companyMembershipRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  customer_id: uuidStr,
+  company_id: uuidStr,
+  can_view: z.boolean(),
+  can_add: z.boolean(),
+  can_edit: z.boolean(),
+  can_delete: z.boolean(),
+  can_export: z.boolean(),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const scopeRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  parent_id: nullableUuid,
+  name: z.string().min(1),
+  slug: z.string().min(1),
+  description: nullableStr,
+  note: nullableStr,
+  image_url: nullableStr,
+  scope_type: nullableStr,
+  emission_legacy_id: nullableInt,
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const emissionRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  parent_id: nullableUuid,
+  name: z.string().min(1),
+  slug: z.string().min(1),
+  value: nullableNum,
+  is_default: z.boolean(),
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const gasRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  parent_id: nullableUuid,
+  name: z.string().min(1),
+  value: nullableNum,
+  is_default: z.boolean(),
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const fuelRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  name: z.string().min(1),
+  unit: nullableStr,
+  value: nullableNum,
+  value_million: nullableNum,
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const processRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  name: z.string().min(1),
+  slug: z.string().min(1),
+  value: nullableNum,
+  process_type: nullableInt,
+  is_default: z.boolean(),
+  sort: z.number().int(),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const factorRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  emission_id: nullableUuid,
+  fuel_id: nullableUuid,
+  process_id: nullableUuid,
+  name: z.string().min(1),
+  value: nullableNum,
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const leakageRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  emission_id: nullableUuid,
+  gas_id: nullableUuid,
+  new_rate: nullableNum,
+  available_rate: nullableNum,
+  disposal_rate: nullableNum,
+  bo: nullableNum,
+  mcf: nullableNum,
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const steelRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  parent_id: nullableUuid,
+  name: z.string().min(1),
+  slug: z.string().min(1),
+  unit: nullableStr,
+  step: nullableStr,
+  value: nullableNum,
+  co2_factor: nullableNum,
+  ch4_factor: nullableNum,
+  is_default: z.boolean(),
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const greenTreeRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  age_label: z.string().min(1),
+  hw_s: nullableNum,
+  hw_m: nullableNum,
+  hw_f: nullableNum,
+  c_s: nullableNum,
+  c_m: nullableNum,
+  c_f: nullableNum,
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const annualRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  year: z.number().int(),
+  value: z.number().finite(),
+  sort: z.number().int(),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const emissionRecordRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  name: nullableStr,
+  customer_id: nullableUuid,
+  company_id: nullableUuid,
+  scope_id: nullableUuid,
+  emission_id: nullableUuid,
+  fuel_id: nullableUuid,
+  gas_id: nullableUuid,
+  gwp_id: nullableUuid,
+  process_id: nullableUuid,
+  annual_id: nullableUuid,
+  source_label: nullableStr,
+  amount: nullableNum,
+  unit: nullableStr,
+  heat: nullableNum,
+  use_default: z.boolean(),
+  start_date: nullableStr,
+  end_date: nullableStr,
+  note: nullableStr,
+  document_path: nullableStr,
+  co2: nullableNum,
+  ch4: nullableNum,
+  n2o: nullableNum,
+  result: z.number().finite(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  tree_age: nullableInt,
+  tree_name: nullableStr,
+  tree_type: nullableStr,
+  tree_growth: nullableStr,
+  deleted_at: nullableStr,
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const emissionDetailItemRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  record_id: uuidStr,
+  detail_kind: z.enum([
+    "leak_mcl",
+    "leak_pccc",
+    "leak_xlnt",
+    "process_cement",
+    "process_coal",
+    "steam",
+    "other",
+  ]),
+  payload: z.record(z.unknown()),
+  total: nullableNum,
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const emissionSteelItemRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  record_id: uuidStr,
+  steel_id: nullableUuid,
+  amount: z.number().finite(),
+  total: z.number().finite(),
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const articleRowSchema = z.object({
+  id: uuidStr,
+  legacy_source: z.enum(["contents", "services"]),
+  legacy_id: nullableInt,
+  parent_id: nullableUuid,
+  category_id: nullableUuid,
+  article_type: z.enum(["news", "guide", "term"]),
+  title: z.string().min(1),
+  slug: z.string().min(1),
+  image_url: nullableStr,
+  alt: nullableStr,
+  summary: nullableStr,
+  content: nullableStr,
+  external_link: nullableStr,
+  video_url: nullableStr,
+  seo_title: nullableStr,
+  seo_description: nullableStr,
+  view_count: z.number().int(),
+  is_featured: z.boolean(),
+  sort: z.number().int(),
+  status: z.union([z.literal(0), z.literal(1)]),
+  author_admin_id: nullableUuid,
+  deleted_at: nullableStr,
+  created_at: isoTs,
+  updated_at: isoTs,
+});
+
+export const customerArticleReadRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  customer_id: uuidStr,
+  article_id: uuidStr,
+  created_at: isoTs,
+});
+
+export const siteSettingsRowSchema = z.object({
+  id: uuidStr,
+  legacy_id: nullableInt,
+  site_name: z.string().min(1),
+  slogan: nullableStr,
+  logo_url: nullableStr,
+  logo_top_url: nullableStr,
+  logo_cic_url: nullableStr,
+  logo_app_url: nullableStr,
+  logo_footer_url: nullableStr,
+  email: nullableStr,
+  phone_number: nullableStr,
+  address: nullableStr,
+  tax_code: nullableStr,
+  copyright_text: nullableStr,
+  social_links: z.record(z.unknown()),
+  export_enabled: z.boolean(),
+  export_description: nullableStr,
+  export_footer: nullableStr,
+  mail_setup: nullableStr,
+  created_at: isoTs,
+  updated_at: isoTs,
+});

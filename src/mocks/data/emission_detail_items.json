@@ -1,0 +1,746 @@
+[
+  {
+    "id": "00f90ee1-94f4-4f3d-a737-3791ea11fa9e",
+    "legacy_id": 92,
+    "record_id": "ffbea1d9-b104-46ec-b3b2-6b7971f2093c",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "5000",
+      "amount_use_2": "5000",
+      "amount_use_3_1": "5000",
+      "amount_use_3_2": "4500",
+      "amount_use_4": "10000"
+    },
+    "total": null,
+    "created_at": "2026-04-21T03:50:04Z",
+    "updated_at": "2026-04-21T03:51:56Z"
+  },
+  {
+    "id": "01475290-dd79-45c4-9dc8-aa6b927f0c49",
+    "legacy_id": 93,
+    "record_id": "229bd3b6-5de8-4489-b68b-aff194955813",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_in": "1000",
+      "amount_use_in_after": "1000",
+      "amount_use_out": "1000",
+      "amount_use_out_after": "1000"
+    },
+    "total": null,
+    "created_at": "2026-04-21T03:54:41Z",
+    "updated_at": "2026-04-21T03:54:41Z"
+  },
+  {
+    "id": "1b9fdd84-e627-4673-9a45-160564bb6c5f",
+    "legacy_id": 94,
+    "record_id": "3703d74c-ad49-4f66-a497-6a3b4885f1fc",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "5000",
+      "amount_use_2": "5000",
+      "amount_use_3_1": "5000",
+      "amount_use_3_2": "5000",
+      "amount_use_4": "0"
+    },
+    "total": null,
+    "created_at": "2026-04-22T07:38:20Z",
+    "updated_at": "2026-04-22T07:38:20Z"
+  },
+  {
+    "id": "3635f52b-6626-4a19-896a-c9ee41d907b4",
+    "legacy_id": 95,
+    "record_id": "b1996914-7814-443d-a545-e0f37a6db5b4",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_in": "1324",
+      "amount_use_in_after": "656",
+      "amount_use_out": "453",
+      "amount_use_out_after": "767"
+    },
+    "total": null,
+    "created_at": "2026-04-23T02:03:39Z",
+    "updated_at": "2026-04-23T02:03:39Z"
+  },
+  {
+    "id": "125ab8a8-da19-4536-8ff6-216a25def3ca",
+    "legacy_id": 96,
+    "record_id": "59fc108e-132f-4f78-aeea-f88687898ffd",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_in": "68533.81",
+      "amount_use_in_after": "68533.81",
+      "amount_use_out": "0",
+      "amount_use_out_after": "0"
+    },
+    "total": null,
+    "created_at": "2026-05-18T09:42:24Z",
+    "updated_at": "2026-05-18T09:42:24Z"
+  },
+  {
+    "id": "880cb1c1-583d-4dde-b99a-23f5d830be59",
+    "legacy_id": 98,
+    "record_id": "15ba922f-a8fa-4647-993a-2a83ad052c6b",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "92526",
+      "amount_use_2": "297281.43",
+      "amount_use_3_1": "0",
+      "amount_use_3_2": "0",
+      "amount_use_4": "276789"
+    },
+    "total": null,
+    "created_at": "2026-05-18T10:18:46Z",
+    "updated_at": "2026-05-18T10:18:46Z"
+  },
+  {
+    "id": "0f53d864-e620-4d75-832e-8c7bf5b3cb42",
+    "legacy_id": 99,
+    "record_id": "a8cf92ac-59a0-411d-8479-acf5bc28db04",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "1",
+      "limestone": "148272.60434",
+      "CaO": "51.6413945022678",
+      "MgO": "1.55121563917355",
+      "set": "23516.1629488214",
+      "CaO2": "3.29079814502947",
+      "MgO2": "1.72030669808163",
+      "total_clinker": "0",
+      "cement": "0",
+      "clinker": "0"
+    },
+    "total": null,
+    "created_at": "2026-05-21T07:37:50Z",
+    "updated_at": "2026-05-21T07:39:21Z"
+  },
+  {
+    "id": "9619cca5-fffc-477f-95cb-6826ac1d157b",
+    "legacy_id": 100,
+    "record_id": "83f60881-a713-407d-8bd8-918c68ca8d51",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "3",
+      "number": "13"
+    },
+    "total": 78,
+    "created_at": "2026-05-26T07:13:11Z",
+    "updated_at": "2026-05-26T07:13:11Z"
+  },
+  {
+    "id": "3df702e7-e5f3-4609-b895-11ab3805abb6",
+    "legacy_id": 101,
+    "record_id": "47c5d0a0-f01f-4954-b547-44fbd4709921",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "3",
+      "number": "2"
+    },
+    "total": 10,
+    "created_at": "2026-05-26T07:14:17Z",
+    "updated_at": "2026-05-26T07:14:17Z"
+  },
+  {
+    "id": "e4e72320-09ae-4013-a144-3ba8057e2a30",
+    "legacy_id": 102,
+    "record_id": "e9ba0b38-c8c7-404c-9071-525140394183",
+    "detail_kind": "leak_mcl",
+    "payload": {
+      "option": "option2",
+      "value": "17.15",
+      "new": "0",
+      "available": "17.15",
+      "disposal": "0"
+    },
+    "total": null,
+    "created_at": "2026-05-26T07:16:28Z",
+    "updated_at": "2026-05-26T07:16:28Z"
+  },
+  {
+    "id": "1116b5a5-1e3f-40ee-b97a-65a94a9b00d5",
+    "legacy_id": 103,
+    "record_id": "1e12fb06-1872-49dd-ac74-538673dad027",
+    "detail_kind": "leak_mcl",
+    "payload": {
+      "option": "option1",
+      "value": "17.15"
+    },
+    "total": null,
+    "created_at": "2026-05-26T07:19:44Z",
+    "updated_at": "2026-05-26T07:19:44Z"
+  },
+  {
+    "id": "d5828d70-395f-49e2-9a12-41a7ff9fb0a6",
+    "legacy_id": 104,
+    "record_id": "8cba03b1-72e7-426e-917e-6c11a373a1e9",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "emission_type": "37",
+      "bod_in": "70",
+      "amoni_in": "1",
+      "bod_out": "9",
+      "amoni_out": "0",
+      "total_water": "3581",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-05-26T07:23:55Z",
+    "updated_at": "2026-05-26T07:23:55Z"
+  },
+  {
+    "id": "6bee7df6-1264-49b0-8522-95b8df1feffd",
+    "legacy_id": 105,
+    "record_id": "e84e9f3d-cf47-48b7-a7a9-e4c79162d0d7",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option2",
+      "emission_type": "26",
+      "total_staff": "700",
+      "work_day": "300",
+      "work_hour": "917",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-05-26T07:26:23Z",
+    "updated_at": "2026-05-26T07:26:23Z"
+  },
+  {
+    "id": "2e4bc838-7da3-437c-a25d-38dc36a6b8a1",
+    "legacy_id": 106,
+    "record_id": "ecaec807-1933-401c-a06d-14ef891a8523",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "3",
+      "number": "1"
+    },
+    "total": 12,
+    "created_at": "2026-05-26T07:36:44Z",
+    "updated_at": "2026-05-26T07:36:44Z"
+  },
+  {
+    "id": "b1918e9d-7bb7-4071-b2ee-cda130da94ca",
+    "legacy_id": 108,
+    "record_id": "08f97663-bbd1-495e-9b15-801dffca76e7",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "emission_type": "37",
+      "bod_in": "70",
+      "amoni_in": "1",
+      "bod_out": "0",
+      "amoni_out": "0",
+      "total_water": "3581",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-05-26T07:49:14Z",
+    "updated_at": "2026-05-26T07:49:14Z"
+  },
+  {
+    "id": "c5d677ec-b7d5-4076-81ce-94ba299e2a98",
+    "legacy_id": 109,
+    "record_id": "7229299a-6b5c-4eb0-b9de-ec88ed49af13",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option2",
+      "emission_type": "26",
+      "total_staff": "300",
+      "work_day": "300",
+      "work_hour": "9.17",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-05-27T10:04:09Z",
+    "updated_at": "2026-05-27T10:04:09Z"
+  },
+  {
+    "id": "27afa879-5504-439c-b71f-dca1f72e1552",
+    "legacy_id": 112,
+    "record_id": "f5dff185-9316-4dcc-9937-88c37d9c9c17",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "import",
+      "amount_use_in": "1",
+      "amount_use_in_after": "1",
+      "amount_use_out": "1",
+      "amount_use_out_after": "1"
+    },
+    "total": null,
+    "created_at": "2026-06-05T08:42:02Z",
+    "updated_at": "2026-06-05T08:42:02Z"
+  },
+  {
+    "id": "363bfab1-8742-4b13-98ab-f744f6bbe17c",
+    "legacy_id": 113,
+    "record_id": "ee087a54-827e-4ad7-bb70-7d55e56b4af4",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "5",
+      "number": "10"
+    },
+    "total": 10,
+    "created_at": "2026-06-05T08:58:01Z",
+    "updated_at": "2026-06-05T08:58:19Z"
+  },
+  {
+    "id": "15504a8a-d025-4713-8017-48305903c767",
+    "legacy_id": 115,
+    "record_id": "b229908d-9fb9-4f13-99cd-c0307f183cce",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "12",
+      "limestone": "2771234",
+      "CaO": "631.99",
+      "MgO": "15.18",
+      "set": "319870",
+      "CaO2": "38.18",
+      "MgO2": "18.46",
+      "total_clinker": "1000000",
+      "cement": "2901909.8",
+      "clinker": "2394693.5"
+    },
+    "total": null,
+    "created_at": "2026-06-05T09:21:14Z",
+    "updated_at": "2026-06-05T09:21:14Z"
+  },
+  {
+    "id": "6936dd15-ab1a-4ffa-8082-72988c55a6ed",
+    "legacy_id": 117,
+    "record_id": "a571bac3-10f1-40d0-93bf-d8391f44b142",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option2",
+      "value": "5",
+      "amount": "10",
+      "number": "15"
+    },
+    "total": 20,
+    "created_at": "2026-06-05T09:24:30Z",
+    "updated_at": "2026-06-05T09:24:30Z"
+  },
+  {
+    "id": "e60e6320-3054-458a-9393-0d48d119fb0b",
+    "legacy_id": 119,
+    "record_id": "7a97ad70-178a-4e16-98b6-f105ddac2263",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option2",
+      "value": "5",
+      "amount": "10",
+      "number": "15"
+    },
+    "total": 20,
+    "created_at": "2026-06-05T09:24:52Z",
+    "updated_at": "2026-06-05T09:24:52Z"
+  },
+  {
+    "id": "f94a7782-f80f-4f99-95bd-75b612f15fd5",
+    "legacy_id": 120,
+    "record_id": "06e7014b-c789-479e-aa6c-d70b2b79ecd8",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "12",
+      "limestone": "2771234",
+      "CaO": "631.99",
+      "MgO": "15.18",
+      "set": "319870",
+      "CaO2": "38.18",
+      "MgO2": "18.46",
+      "total_clinker": "1000000",
+      "cement": "2901909.8",
+      "clinker": "2394693.5"
+    },
+    "total": null,
+    "created_at": "2026-06-17T17:10:10Z",
+    "updated_at": "2026-06-17T17:10:10Z"
+  },
+  {
+    "id": "87ca136a-a356-40ea-b1b9-78f57ab2d4ee",
+    "legacy_id": 121,
+    "record_id": "927f0007-98c6-442b-ae1c-08e244453329",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "12",
+      "limestone": "2771234",
+      "CaO": "631.99",
+      "MgO": "15.18",
+      "set": "319870",
+      "CaO2": "38.18",
+      "MgO2": "18.46",
+      "total_clinker": "1000000",
+      "cement": "2901909.8",
+      "clinker": "2394693.5"
+    },
+    "total": null,
+    "created_at": "2026-06-17T17:10:36Z",
+    "updated_at": "2026-06-17T17:10:36Z"
+  },
+  {
+    "id": "e9de4993-1671-4d35-90a4-9c4be8105811",
+    "legacy_id": 124,
+    "record_id": "69ce427c-f09c-4d6e-b7a0-21c20843a413",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "12",
+      "limestone": "1662740.4",
+      "CaO": "631.99",
+      "MgO": "15.18",
+      "set": "191922",
+      "CaO2": "38.18",
+      "MgO2": "18.46",
+      "total_clinker": "600000",
+      "cement": "0",
+      "clinker": "0"
+    },
+    "total": null,
+    "created_at": "2026-06-17T17:16:26Z",
+    "updated_at": "2026-06-17T17:16:26Z"
+  },
+  {
+    "id": "b69aeb0b-87d7-4aac-89fb-2aa5727e1c7a",
+    "legacy_id": 125,
+    "record_id": "5be3cb35-8329-4125-97ee-9889a1551fcd",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "1",
+      "limestone": "148273",
+      "CaO": "51.64",
+      "MgO": "1.55",
+      "set": "23516",
+      "CaO2": "3.29",
+      "MgO2": "1.72",
+      "total_clinker": "80000",
+      "cement": "200000",
+      "clinker": "80000"
+    },
+    "total": null,
+    "created_at": "2026-06-17T17:31:16Z",
+    "updated_at": "2026-06-17T17:31:16Z"
+  },
+  {
+    "id": "c135f3e5-bb5b-4019-9b8b-432ddd244614",
+    "legacy_id": 126,
+    "record_id": "1eb377f4-d00a-4ac9-8348-2503747aabb9",
+    "detail_kind": "process_cement",
+    "payload": {
+      "month": "1",
+      "limestone": "107529",
+      "CaO": "51.64",
+      "MgO": "1.55",
+      "set": "13862",
+      "CaO2": "3.29",
+      "MgO2": "1.72",
+      "total_clinker": "70000",
+      "cement": "200000",
+      "clinker": "80000"
+    },
+    "total": null,
+    "created_at": "2026-06-17T17:31:16Z",
+    "updated_at": "2026-06-17T17:32:34Z"
+  },
+  {
+    "id": "03cfa4e7-5d5a-41f9-99a6-0e0185c07e4f",
+    "legacy_id": 127,
+    "record_id": "28453f38-b56c-4584-b2f0-1bd07f584cc4",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "value": "1000",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-06-22T10:07:46Z",
+    "updated_at": "2026-06-22T10:09:57Z"
+  },
+  {
+    "id": "d7f2b12c-899c-41b8-b75a-45ff1fb7e637",
+    "legacy_id": 128,
+    "record_id": "b1a8de0d-a8bd-4989-8b15-d881f8af2186",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "value": "5953.90",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-06-24T02:10:17Z",
+    "updated_at": "2026-06-24T02:12:15Z"
+  },
+  {
+    "id": "b4d9706e-51b9-4e2e-b47c-7443e616a6c9",
+    "legacy_id": 129,
+    "record_id": "04534bfd-4b0a-4282-9e7f-d7ea1d4da4d0",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "value": "4282.3",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-06-24T02:10:17Z",
+    "updated_at": "2026-06-24T02:26:11Z"
+  },
+  {
+    "id": "9beeb189-6e94-4c1f-ba78-2e96b58cfb58",
+    "legacy_id": 130,
+    "record_id": "6d19126d-5325-4c3d-99fb-fad37a78212e",
+    "detail_kind": "leak_xlnt",
+    "payload": {
+      "option": "option1",
+      "value": "32.6",
+      "emission_bod": "40"
+    },
+    "total": null,
+    "created_at": "2026-06-24T02:10:17Z",
+    "updated_at": "2026-06-24T02:26:44Z"
+  },
+  {
+    "id": "dbc5c47f-2fd4-408d-870d-f8adb533d998",
+    "legacy_id": 131,
+    "record_id": "23ed1fb8-988e-4b9f-aab9-794c68604608",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "2",
+      "number": "0"
+    },
+    "total": 58,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "d74165cd-0a93-4f54-ab6a-32cc8e6891d7",
+    "legacy_id": 132,
+    "record_id": "3f5f69ec-052f-4933-bb35-dd87580bbc19",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "5",
+      "number": "128"
+    },
+    "total": 3523,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "791a0cb1-3d1c-492d-884d-785e9641df29",
+    "legacy_id": 133,
+    "record_id": "06cfa278-ef58-4b04-81ce-869b513c1ad1",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "3",
+      "number": "0"
+    },
+    "total": 128,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "7eafe5fa-fd7d-41d7-819a-810752c8283c",
+    "legacy_id": 134,
+    "record_id": "7b55654e-33cf-4ac9-9b2b-4b3dcfee98d1",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "24",
+      "number": "0"
+    },
+    "total": 1,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "a2536c55-b0a4-45f6-9b1d-fbf2dd137327",
+    "legacy_id": 135,
+    "record_id": "4aa507d2-94db-499a-970b-ca346f13f544",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "25",
+      "number": "0"
+    },
+    "total": 2,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "07434d77-1dba-4a2b-a8f7-079e0cd41a00",
+    "legacy_id": 136,
+    "record_id": "01dcdbb7-7947-48c9-88e0-2a4db40dd123",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option1",
+      "value": "5",
+      "amount": "45",
+      "number": "0"
+    },
+    "total": 43,
+    "created_at": "2026-06-24T02:51:46Z",
+    "updated_at": "2026-06-24T02:51:46Z"
+  },
+  {
+    "id": "39b495ff-94e8-4d26-ba2a-1fcb4f7513d0",
+    "legacy_id": 138,
+    "record_id": "d5eba348-67c2-4ec7-9099-bc9582333e5f",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "2754000",
+      "amount_use_2": "8501287",
+      "amount_use_3_1": "5766669",
+      "amount_use_3_2": "5766669",
+      "amount_use_4": "5838362"
+    },
+    "total": null,
+    "created_at": "2026-06-25T07:10:34Z",
+    "updated_at": "2026-06-26T02:33:44Z"
+  },
+  {
+    "id": "1d89ecc7-68e1-46cc-8550-60f3977de667",
+    "legacy_id": 139,
+    "record_id": "a4e4be15-045c-47af-bb93-0d726dba6da5",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "0",
+      "amount_use_2": "123",
+      "amount_use_3_1": "132",
+      "amount_use_3_2": "432",
+      "amount_use_4": "23"
+    },
+    "total": null,
+    "created_at": "2026-06-25T07:23:42Z",
+    "updated_at": "2026-06-25T07:23:42Z"
+  },
+  {
+    "id": "d1a50cd5-5467-43f6-9288-c5a21e44a2aa",
+    "legacy_id": 140,
+    "record_id": "a2188b3c-386d-4ef8-a146-b8596cebd83c",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "2754000",
+      "amount_use_2": "8501287",
+      "amount_use_3_1": "5766669",
+      "amount_use_3_2": "5766669",
+      "amount_use_4": "5838362"
+    },
+    "total": null,
+    "created_at": "2026-06-26T02:36:15Z",
+    "updated_at": "2026-06-26T02:36:15Z"
+  },
+  {
+    "id": "d988ed28-2616-4318-b0af-08bfaf365898",
+    "legacy_id": 141,
+    "record_id": "9d87f970-9d3f-4905-9249-060e766d0171",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "0",
+      "amount_use_2": "0",
+      "amount_use_3_1": "0",
+      "amount_use_3_2": "0",
+      "amount_use_4": "15"
+    },
+    "total": null,
+    "created_at": "2026-06-26T03:49:34Z",
+    "updated_at": "2026-06-26T03:49:34Z"
+  },
+  {
+    "id": "6325f2f5-b513-4136-85fa-46d80b05f71f",
+    "legacy_id": 142,
+    "record_id": "688f1bb3-5fc5-4938-b843-83652e990bbc",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "0",
+      "amount_use_2": "0",
+      "amount_use_3_1": "0",
+      "amount_use_3_2": "0",
+      "amount_use_4": "10"
+    },
+    "total": null,
+    "created_at": "2026-06-26T03:54:03Z",
+    "updated_at": "2026-06-26T03:54:03Z"
+  },
+  {
+    "id": "fee69b3f-171c-43ff-97c9-8f4db174dc8c",
+    "legacy_id": 143,
+    "record_id": "cdd212c1-1770-4fdc-8f70-0f9a56dd0f0b",
+    "detail_kind": "process_coal",
+    "payload": {
+      "option": "yes",
+      "amount_use_1": "0",
+      "amount_use_2": "0",
+      "amount_use_3_1": "0",
+      "amount_use_3_2": "0",
+      "amount_use_4": "330986"
+    },
+    "total": null,
+    "created_at": "2026-06-26T04:52:09Z",
+    "updated_at": "2026-06-26T04:52:42Z"
+  },
+  {
+    "id": "abafa5af-d6e4-43e0-adef-16d6679bd294",
+    "legacy_id": 144,
+    "record_id": "b05a55a7-21bc-42e1-a862-4916e91de4c9",
+    "detail_kind": "steam",
+    "payload": {
+      "amount": "50000",
+      "pressure": "50",
+      "enthalpy": "100",
+      "efficiency": "60"
+    },
+    "total": 24.5,
+    "created_at": "2026-07-22T08:18:37Z",
+    "updated_at": "2026-07-22T08:18:37Z"
+  },
+  {
+    "id": "5c4f6745-281c-43c6-a5be-0b4750a70918",
+    "legacy_id": 145,
+    "record_id": "0203009e-ab8b-4c9e-936c-5646261796b2",
+    "detail_kind": "leak_pccc",
+    "payload": {
+      "option": "option2",
+      "value": "2",
+      "amount": "20",
+      "number": "2"
+    },
+    "total": 40,
+    "created_at": "2026-07-22T08:24:32Z",
+    "updated_at": "2026-07-22T08:24:32Z"
+  },
+  {
+    "id": "f7e69a20-a040-4573-94ab-b5dfa59c90f7",
+    "legacy_id": 146,
+    "record_id": "724ed861-8e6a-4331-8370-d9f4df3b35af",
+    "detail_kind": "leak_mcl",
+    "payload": {
+      "option": "option1",
+      "value": "20"
+    },
+    "total": null,
+    "created_at": "2026-07-22T08:32:34Z",
+    "updated_at": "2026-07-22T08:32:34Z"
+  }
+]

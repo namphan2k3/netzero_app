@@ -19,6 +19,8 @@
 *.key
 id_rsa
 credentials/*.json
+supabase/backups/*
+!supabase/backups/.gitkeep
 
 # Logs
 npm-debug.log*
