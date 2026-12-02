@@ -1,0 +1,58 @@
+# AGENTS.md – Quy chuẩn Bắt buộc cho AI (CIC NetZero Web)
+
+File này định nghĩa toàn bộ quy chuẩn kỹ thuật, kiến trúc và vận hành cho dự án **CIC NetZero (`app.netzero2050.vn`)** viết lại bằng **Next.js (App Router, TypeScript strict) + Supabase (PostgreSQL, Auth, Storage, RLS)** theo chuẩn của `D:\Workspace\robot-web`.
+
+---
+
+## 0. Quy chuẩn Nhật ký & An toàn Production (`docs/11-nhat-ky-update-production.md`)
+- Dự án phát triển giai đoạn đầu trên **Supabase Cloud** và dự kiến chuyển sang **Supabase Self-Host trên VM Viettel (`171.244.61.130`)** chạy chung PostgreSQL với **ERP2** và **CIC Robotics**.
+- Toàn bộ bảng nghiệp vụ bắt buộc cô lập 100% trong schema riêng **`cic_netzero`** (tuyệt đối không chạm `public`, `cic_robotics`, hay `postgres.auth` của ERP2).
+- Mọi phiên làm việc có thay đổi liên quan DB/migration, Auth, Env, Deploy, API/runtime **bắt buộc ghi mục ngày mới `[YYYY-MM-DD]`** vào `docs/11-nhat-ky-update-production.md` và cập nhật tiến độ vào `docs/04-task-board.md`.
+
+---
+
+## 1. Kiến trúc 4 Lớp + GHG Pure Calculation Engine
+```text
+src/app/** & src/components/**  →  src/features/<entity>/service.ts  →  repository.ts  →  mock.repo.ts | db.repo.ts
+                                                ↓
+                                  src/features/ghg-engine/*.ts (Pure TS)
+```
+- **Cấm tuyệt đối** import `mock.repo`, `db.repo`, `src/mocks/data/*.json`, `@/lib/supabase`, hoặc `@supabase/supabase-js` trực tiếp trong `src/app/**` hoặc `src/components/**`.
+- Chọn nguồn dữ liệu (`DATA_SOURCE=mock|db` hoặc override theo entity) ở **một nơi duy nhất**: `src/lib/repo-factory.ts`.
+- Mọi công thức tính phát thải khí nhà kính (Scope 1, Scope 2, Hấp thụ cây xanh) **bắt buộc là hàm thuần (Pure Function)** trong `src/features/ghg-engine/` (không gọi DB, không đọc Request), có Golden Unit Test đối chiếu sai số ≤ `1e-6` với bản PHP cũ ([d:\Workspace\netzero](file:///d:/Workspace/netzero)).
+- Mọi lời gọi `revalidatePath` tập trung duy nhất tại `src/lib/revalidate-public-paths.ts`.
+- Mọi code đụng DB, secrets, Supabase client, hoặc logging server phải có `import "server-only"`.
+
+---
+
+## 2. Giới hạn Kích thước File & Chất lượng Code
+- **Giới hạn cứng `<= 500 dòng`** cho mọi file `.ts` và `.tsx` trong `src/**` (mục tiêu `< 350 dòng`), không có ngoại lệ và **cấm gộp dòng (single-line cramming)** để lách luật.
+- **TypeScript `strict: true` + `noUncheckedIndexedAccess: true`**: cấm dùng `any`; dữ liệu không tin cậy phải qua Zod `.safeParse()` / `.parse()`.
+- **Cấm Hardcode** thông tin liên hệ, email, hotline, tên thương hiệu trong JSX — đọc từ `src/config/site.ts`.
+- **Cấm `window.confirm()`, `window.alert()`, `window.prompt()`** — bắt buộc dùng Modal xác nhận & Floating Toast chuẩn Design System.
+- **Structured Logging bắt buộc**: Mọi API Route Handler và Server Action phải ghi log lỗi/hành động quan trọng qua `logger` (`src/lib/logger.ts`) kèm `requestId` và tuyệt đối không log password/token/secret.
+
+---
+
+## 3. Hệ thống Design Tokens (`tailwind.config.ts`)
+- **Nền trang sáng chuẩn:** `bg-slate-50`, thẻ nội dung `bg-white border border-slate-200`, chữ tối `text-slate-900` / `text-slate-600`.
+- **Màu thương hiệu NetZero:** Bắt buộc dùng token (`bg-brand-primary`, `hover:bg-brand-primary-hover`, `bg-brand-primary-light`, `bg-brand-navy`, `text-scope-one`, `text-scope-two`, `text-scope-tree`). **Cấm gõ mã màu hex cứng (`#...`)** trong `className` ở `src/app/**` và `src/components/**`.
+- **Cỡ chữ tối thiểu `12px` (`text-xs` / `text-caption-min`)**: Cấm dùng `text-[8px]` .. `text-[11px]`.
+- **3 cỡ nút chuẩn (`src/app/globals.css`)**: `btn-sm`, `btn-md`, `btn-lg`.
+- **Bảng dữ liệu quản trị & SaaS**: Không để cuộn ngang trên Desktop `>= 1280px`; trên Mobile `< 1024px` chuyển sang dạng thẻ xếp tầng rõ ràng.
+
+---
+
+## 4. Quy chuẩn Bảo mật & Multi-tenant
+- Mọi thao tác đọc/ghi dữ liệu kiểm kê (`emission_records`) **bắt buộc** đi qua Tenant Guard (`requireCustomerSession` + kiểm tra quyền `view/add/edit/delete` theo `company_id` trong `company_memberships`).
+- Tách biệt hoàn toàn cookie phiên **Customer SaaS** và phiên **Admin CMS**.
+- Minh chứng kiểm kê (`document`: pdf/xlsx/ảnh tối đa 5MB) bắt buộc lưu ở **Private Bucket (`cic-netzero-private-docs`)** và chỉ mở bằng **Signed URL có thời hạn ngắn (60–1800 giây)**.
+- Không bao giờ lưu/commit `.env`, `.env.local`, khóa bí mật hoặc dump dữ liệu khách hàng thật lên Git công khai.
+
+---
+
+## 5. Checklist Bắt buộc Trước Khi Báo Xong (`/before-commit`)
+1. Chạy đầy đủ **`npm run ci:gate`** (Secret Scan → Dependency Audit → Typecheck → ESLint `--max-warnings=0` → Vitest → Smoke Test) — **100% PASS**.
+2. Chạy `npm run build` để đảm bảo build production Next.js không lỗi.
+3. Cập nhật tiến độ tại `docs/04-task-board.md` và ghi log tại `docs/11-nhat-ky-update-production.md`.
+4. Commit message viết bằng **tiếng Anh** theo chuẩn Conventional Commits (`feat(...)`, `fix(...)`, `chore(...)`, `docs(...)`, `test(...)`).
