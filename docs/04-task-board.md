@@ -59,7 +59,8 @@
 - [x] Khung SaaS Shell (Sidebar thu gọn `w-64 ↔ w-16` + Mobile drawer + Top Bar Tin nhanh + Notification chưa đọc + Hỗ trợ CIC + Footer CIC) & Dashboard Tổng quan (`/` – 4 KPI không cắt mép + 3 biểu đồ Recharts không đè trục Y + Hoạt động mới nhất phân trang 5 dòng/trang).
 - [x] Trang Hồ sơ (`/tai-khoan`, 100% tiếng Việt, không đè Footer), Danh sách Cơ sở (`/tai-khoan/danh-sach-cong-ty`, quota pill + ConfirmDialog + Toast) & Tài khoản con (`/tai-khoan/danh-sach-user`, ma trận 5 quyền + thẻ xếp tầng Mobile).
 - [x] Unit/API Tests (`tests/unit/phase3b-apis.test.ts`, `50/50` tests PASS) + `ci:gate` + `next build` + Kiểm thử E2E & đối chiếu Desktop (`1280×800`) / Mobile (`390×844`) bằng Chrome DevTools MCP (**0 lỗi Console, 24/24 Network 200 OK, `overflowX: false`**).
-### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn
+### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn — [Spec 3C](./phases/phase-03c-emissions-results-and-news.md)
+- [x] Khảo sát trực tiếp 10 màn hình trên `https://app.netzero2050.vn` & hoàn thiện đặc tả [phase-03c-emissions-results-and-news.md](./phases/phase-03c-emissions-results-and-news.md) (chờ phê duyệt Phase-Gate).
 - [ ] Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, upload minh chứng Private Bucket + Signed URL, Kết quả phát thải, Blog/Hướng dẫn/Chính sách + `customer_article_reads`.
 
 ## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`0%`)
