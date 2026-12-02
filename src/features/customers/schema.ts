@@ -29,9 +29,34 @@ export const subUserCreateInputSchema = z.object({
   email: z.string().trim().email("Email không hợp lệ"),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
+  password: z
+    .string()
+    .min(6, "Mật khẩu phải có tối thiểu 6 ký tự")
+    .max(128)
+    .optional(),
+  status: z.union([z.literal(0), z.literal(1)]).optional().default(1),
 });
 
-export type SubUserCreateInput = z.infer<typeof subUserCreateInputSchema>;
+export type SubUserCreateInput = z.input<typeof subUserCreateInputSchema>;
+
+export const subUserUpdateInputSchema = z.object({
+  fullName: z.string().trim().min(1, "Vui lòng nhập họ tên").max(255),
+  phoneNumber: z.string().trim().max(30).nullable().optional(),
+  address: z.string().trim().max(500).nullable().optional(),
+  status: z.union([z.literal(0), z.literal(1)]),
+});
+
+export type SubUserUpdateInput = z.infer<typeof subUserUpdateInputSchema>;
+
+export const registerCustomerInputSchema = z.object({
+  fullName: z.string().trim().min(2, "Vui lòng nhập họ tên").max(255),
+  email: z.string().trim().email("Email không hợp lệ"),
+  phoneNumber: z.string().trim().min(8, "Số điện thoại không hợp lệ").max(30),
+  companyName: z.string().trim().max(255).nullable().optional(),
+  password: z.string().min(6, "Mật khẩu phải có tối thiểu 6 ký tự").max(128),
+});
+
+export type RegisterCustomerInput = z.infer<typeof registerCustomerInputSchema>;
 
 export const profileUpdateInputSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ tên").max(255),
@@ -39,6 +64,7 @@ export const profileUpdateInputSchema = z.object({
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
   companyField: z.string().trim().max(255).nullable().optional(),
+  avatarUrl: z.string().trim().max(1000).nullable().optional(),
 });
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateInputSchema>;

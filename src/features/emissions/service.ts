@@ -3,16 +3,31 @@ import {
   calculateFixedCombustion,
   resolveCombustionFactors,
   resolveGwpTriplet,
+  round3,
 } from "@/features/ghg-engine";
 import { masterDataService } from "@/features/master-data/service";
 import { logger } from "@/lib/logger";
 import { getEmissionRepo } from "@/lib/repo-factory";
 import {
   fixedCombustionBatchInputSchema,
+  type DashboardBundle,
   type EmissionListFilter,
   type FixedCombustionBatchInput,
   type NewEmissionRecordPayload,
+  type RecentActivityItem,
+  type YearlyCompanyEmissionRow,
 } from "./schema";
+
+const SCOPE_ROUTE_MAP: Record<string, string> = {
+  "nguon-co-dinh": "/pham-vi-1/nguon-co-dinh",
+  "nguon-di-dong": "/pham-vi-1/nguon-di-dong",
+  "nguon-ro-ri": "/pham-vi-1/nguon-ro-ri",
+  "phat-thai-tu-qua-trinh-san-xuat": "/pham-vi-1/qua-trinh-san-xuat",
+  "phat-thai-gian-tiep-dien": "/pham-vi-2/phat-thai-gian-tiep-dien",
+  "phat-thai-gian-tiep-hoi": "/pham-vi-2/phat-thai-gian-tiep-hoi",
+  "hap-thu-tu-cay-xanh": "/hap-thu-tu-cay-xanh",
+  "ket-qua-tinh-toan": "/ket-qua-phat-thai",
+};
 
 export const emissionsService = {
   async listByFilter(filter: EmissionListFilter) {
@@ -123,5 +138,138 @@ export const emissionsService = {
       getEmissionRepo().getScopeSummary(companyIds, year),
     ]);
     return { year, monthly, byScope };
+  },
+
+  async getDashboardBundle(params: {
+    companyIds: string[];
+    companyNamesById: Record<string, string>;
+    year: number;
+    chartCompanyId?: string;
+    activityCompanyId?: string;
+    activityPage?: number;
+    activityPageSize?: number;
+  }): Promise<DashboardBundle> {
+    const currentYear = new Date().getFullYear();
+    const pageSize = Math.min(Math.max(params.activityPageSize ?? 5, 1), 20);
+    const requestedPage = Math.max(params.activityPage ?? 1, 1);
+
+    const chartCompanyIds =
+      params.chartCompanyId && params.companyIds.includes(params.chartCompanyId)
+        ? [params.chartCompanyId]
+        : params.companyIds;
+
+    const [monthlySeries, byScope, allRecords, masterBundle] =
+      await Promise.all([
+        getEmissionRepo().getMonthlySummary(chartCompanyIds, params.year),
+        getEmissionRepo().getScopeSummary(params.companyIds, params.year),
+        getEmissionRepo().list({ companyIds: params.companyIds, status: 1 }),
+        masterDataService.getMasterBundle(),
+      ]);
+
+    const scopeById = new Map(masterBundle.scopes.map((s) => [s.id, s]));
+
+    const scope1Row = byScope.find((s) => s.parentScopeSlug === "pham-vi-1");
+    const scope2Row = byScope.find((s) => s.parentScopeSlug === "pham-vi-2");
+    const scope3Row = byScope.find((s) => s.parentScopeSlug === "pham-vi-3");
+
+    const scope1 = round3(scope1Row?.currentYearTotal ?? 0);
+    const scope2 = round3(scope2Row?.currentYearTotal ?? 0);
+    const scope3 = round3(scope3Row?.currentYearTotal ?? 0);
+    const prevScope1 = round3(scope1Row?.previousYearTotal ?? 0);
+    const prevScope2 = round3(scope2Row?.previousYearTotal ?? 0);
+    const prevScope3 = round3(scope3Row?.previousYearTotal ?? 0);
+
+    const yearSet = new Set<number>([
+      currentYear,
+      currentYear - 1,
+      currentYear - 2,
+      params.year,
+    ]);
+    const yearlyMap = new Map<number, Record<string, number>>();
+
+    for (const r of allRecords) {
+      if (!r.end_date || !r.company_id) continue;
+      const y = Number(r.end_date.slice(0, 4));
+      if (!Number.isFinite(y) || y < 2015 || y > 2100) continue;
+      yearSet.add(y);
+
+      const bucket = yearlyMap.get(y) ?? {};
+      bucket[r.company_id] = round3((bucket[r.company_id] ?? 0) + r.result);
+      yearlyMap.set(y, bucket);
+    }
+
+    const availableYears = Array.from(yearSet).sort((a, b) => b - a);
+
+    const chartYears = Array.from(yearlyMap.keys()).sort((a, b) => a - b);
+    const yearlyByCompany: YearlyCompanyEmissionRow[] = (
+      chartYears.length > 0 ? chartYears : [params.year - 1, params.year]
+    ).map((y) => {
+      const existing = yearlyMap.get(y) ?? {};
+      const totalsByCompany: Record<string, number> = {};
+      for (const cid of params.companyIds) {
+        totalsByCompany[cid] = round3(existing[cid] ?? 0);
+      }
+      return { year: y, totalsByCompany };
+    });
+
+    const filteredActivities = params.activityCompanyId
+      ? allRecords.filter((r) => r.company_id === params.activityCompanyId)
+      : allRecords;
+
+    const total = filteredActivities.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(requestedPage, totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+
+    const items: RecentActivityItem[] = filteredActivities
+      .slice(startIdx, startIdx + pageSize)
+      .map((r) => {
+        const scope = r.scope_id ? scopeById.get(r.scope_id) : undefined;
+        const companyName =
+          (r.company_id ? params.companyNamesById[r.company_id] : undefined) ??
+          "Cơ sở";
+        const scopeName = scope?.name ?? "Kiểm kê KNK";
+        const scopeHref =
+          (scope?.slug ? SCOPE_ROUTE_MAP[scope.slug] : undefined) ??
+          "/ket-qua-phat-thai";
+
+        return {
+          id: r.id,
+          title:
+            r.name ??
+            `Đã cập nhật dữ liệu của ${companyName} vào ${scopeName}`,
+          companyId: r.company_id ?? "",
+          companyName,
+          scopeName,
+          scopeHref,
+          result: round3(r.result),
+          endDate: r.end_date,
+          createdAt: r.created_at,
+        };
+      });
+
+    return {
+      year: params.year,
+      availableYears,
+      kpi: {
+        total: round3(scope1 + scope2 + scope3),
+        prevTotal: round3(prevScope1 + prevScope2 + prevScope3),
+        scope1,
+        prevScope1,
+        scope2,
+        prevScope2,
+        scope3,
+        prevScope3,
+      },
+      monthlySeries,
+      yearlyByCompany,
+      activities: {
+        items,
+        page: safePage,
+        pageSize,
+        total,
+        totalPages,
+      },
+    };
   },
 };

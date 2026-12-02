@@ -31,15 +31,75 @@ export const mockCustomerRepo: CustomerRepository = {
     );
   },
 
+  async findByIdentifier(identifier) {
+    const normalized = identifier.trim().toLowerCase();
+    return (
+      customersStore.find(
+        (c) =>
+          c.deleted_at === null &&
+          (c.email.toLowerCase() === normalized ||
+            (c.username?.toLowerCase() ?? "") === normalized ||
+            (c.phone_number?.trim() ?? "") === identifier.trim()),
+      ) ?? null
+    );
+  },
+
   async listSubUsers(parentCustomerId) {
     return customersStore.filter(
       (c) => c.parent_customer_id === parentCustomerId && c.deleted_at === null,
     );
   },
 
+  async registerCustomer(input) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    if (
+      customersStore.some(
+        (c) => c.email.toLowerCase() === normalizedEmail && c.deleted_at === null,
+      )
+    ) {
+      throw new Error("Email này đã được sử dụng trong hệ thống.");
+    }
+    const now = new Date().toISOString();
+    const created: CustomerProfileEntity = {
+      id: ensureUuid(),
+      legacy_id: null,
+      parent_customer_id: null,
+      username: normalizedEmail.split("@")[0] ?? normalizedEmail,
+      full_name: input.fullName,
+      last_name: null,
+      email: normalizedEmail,
+      phone_number: input.phoneNumber,
+      address: null,
+      gender: null,
+      birth_date: null,
+      avatar_url: null,
+      company_name: input.companyName ?? null,
+      company_field: null,
+      company_quota: 1,
+      role: 1,
+      oauth_provider: null,
+      oauth_provider_id: null,
+      google_id: null,
+      facebook_id: null,
+      email_verified: false,
+      status: 0,
+      last_login_at: null,
+      session_revoked_at: null,
+      deleted_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    customersStore.push(created);
+    return created;
+  },
+
   async createSubUser(parentCustomerId, input) {
     const normalizedEmail = input.email.trim().toLowerCase();
-    if (customersStore.some((c) => c.email.toLowerCase() === normalizedEmail)) {
+    if (
+      customersStore.some(
+        (c) => c.email.toLowerCase() === normalizedEmail && c.deleted_at === null,
+      )
+    ) {
       throw new Error("Email này đã được sử dụng trong hệ thống.");
     }
     const now = new Date().toISOString();
@@ -65,7 +125,7 @@ export const mockCustomerRepo: CustomerRepository = {
       google_id: null,
       facebook_id: null,
       email_verified: true,
-      status: 1,
+      status: input.status ?? 1,
       last_login_at: null,
       session_revoked_at: null,
       deleted_at: null,
@@ -76,8 +136,13 @@ export const mockCustomerRepo: CustomerRepository = {
     return created;
   },
 
-  async updateProfile(customerId, input) {
-    const idx = customersStore.findIndex((c) => c.id === customerId);
+  async updateSubUser(subUserId, parentCustomerId, input) {
+    const idx = customersStore.findIndex(
+      (c) =>
+        c.id === subUserId &&
+        c.parent_customer_id === parentCustomerId &&
+        c.deleted_at === null,
+    );
     if (idx === -1) return null;
     const prev = customersStore[idx]!;
     const updated: CustomerProfileEntity = {
@@ -85,8 +150,49 @@ export const mockCustomerRepo: CustomerRepository = {
       full_name: input.fullName,
       phone_number: input.phoneNumber ?? prev.phone_number,
       address: input.address ?? prev.address,
-      company_name: input.companyName ?? prev.company_name,
-      company_field: input.companyField ?? prev.company_field,
+      status: input.status,
+      updated_at: new Date().toISOString(),
+    };
+    customersStore[idx] = updated;
+    return updated;
+  },
+
+  async softDeleteSubUser(subUserId, parentCustomerId) {
+    const idx = customersStore.findIndex(
+      (c) =>
+        c.id === subUserId &&
+        c.parent_customer_id === parentCustomerId &&
+        c.deleted_at === null,
+    );
+    if (idx === -1) return false;
+    const now = new Date().toISOString();
+    customersStore[idx] = {
+      ...customersStore[idx]!,
+      status: 0,
+      deleted_at: now,
+      updated_at: now,
+    };
+    return true;
+  },
+
+  async updateProfile(customerId, input) {
+    const idx = customersStore.findIndex((c) => c.id === customerId);
+    if (idx === -1) return null;
+    const prev = customersStore[idx]!;
+    const updated: CustomerProfileEntity = {
+      ...prev,
+      full_name: input.fullName,
+      phone_number:
+        input.phoneNumber !== undefined ? input.phoneNumber : prev.phone_number,
+      address: input.address !== undefined ? input.address : prev.address,
+      company_name:
+        input.companyName !== undefined ? input.companyName : prev.company_name,
+      company_field:
+        input.companyField !== undefined
+          ? input.companyField
+          : prev.company_field,
+      avatar_url:
+        input.avatarUrl !== undefined ? input.avatarUrl : prev.avatar_url,
       updated_at: new Date().toISOString(),
     };
     customersStore[idx] = updated;
@@ -104,6 +210,17 @@ export const mockCustomerRepo: CustomerRepository = {
     };
     customersStore[idx] = updated;
     return updated;
+  },
+
+  async touchLastLogin(customerId) {
+    const idx = customersStore.findIndex((c) => c.id === customerId);
+    if (idx !== -1) {
+      const now = new Date().toISOString();
+      customersStore[idx] = {
+        ...customersStore[idx]!,
+        last_login_at: now,
+      };
+    }
   },
 
   async revokeSessions(customerId) {

@@ -4,6 +4,28 @@
 
 ---
 
+## [2026-12-02] Giai đoạn 3B – Auth UI/API, SaaS Workspace Shell, Dashboard (Recharts) & Quản lý Tài khoản/Cơ sở
+
+### 1. Phạm vi thay đổi
+- **Thư viện & UI Primitives:** Cài đặt `recharts@^3.11.3`, bổ sung `src/components/ui/confirm-dialog.tsx` (thay thế tuyệt đối `window.confirm`), `src/components/ui/toast-banner.tsx` (auto-dismiss + pause on hover) và `src/lib/format.ts` (định dạng số/ngày chuẩn Việt Nam).
+- **Auth & Middleware:** Tạo `src/lib/auth/edge-session.ts` (Web Crypto Edge-safe, fail-closed trên production), `src/middleware.ts`, `src/lib/auth/session-cookie.ts` (xử lý chính xác `iat >= session_revoked_at` khi đổi mật khẩu), `src/lib/auth/supabase-auth.ts`, cùng 9 API `/api/auth/*` (login, register, verify-otp, resend-otp, forgot-password, reset-password, logout, oauth Google/Facebook, callback) và 4 trang `/customer/login`, `/customer/register`, `/customer/active`, `/customer/forget-password`.
+- **SaaS Workspace Shell & Dashboard (`/`):** Xây dựng `SaasShell`, `SaasSidebar` (desktop thu gọn `w-64 ↔ w-16` + mobile drawer), `SaasTopbar` (pill Tin nhanh tự động xoay bài, chuông thông báo đếm bài chưa đọc, popover Hỗ trợ CIC, dropdown tài khoản + Đăng xuất), `SaasFooter` CIC, `GET /api/dashboard` và `DashboardView` + `EmissionCharts` (4 thẻ KPI, 3 biểu đồ Recharts 12 tháng/nhóm năm/cột chồng, Hoạt động mới nhất phân trang 5 dòng/trang).
+- **Quản lý Tài khoản & Đa cơ sở (`/tai-khoan/*`):** Hoàn thiện 5 API `/api/account/*` và 3 trang `/tai-khoan` (Hồ sơ + Đổi mật khẩu), `/tai-khoan/danh-sach-cong-ty` (CRUD cơ sở có kiểm tra `company_quota`), `/tai-khoan/danh-sach-user` (CRUD tài khoản con + ma trận 5 quyền `Xem/Thêm/Sửa/Xoá/Export`, khóa bởi `assertParentCustomer`).
+
+### 2. Khắc phục lỗi UI phát hiện khi so sánh trực tiếp bản gốc `app.netzero2050.vn` & MCP Audit
+- **Đăng nhập:** Khắc phục độ tương phản kém (nhãn xanh trên nền kính mờ) và placeholder bị cắt chữ.
+- **Dashboard:** Sửa lỗi thẻ KPI "Phạm vi 3" bị cắt mép phải ở `1280px` và chữ đè trục Y trên biểu đồ cột; tối ưu `prefetch={false}` cho các route đợt 3C/4 giúp sạch tuyệt đối 0 lỗi 404 console và tắt animation trễ để 3 biểu đồ hiển thị tức thì.
+- **Hồ sơ (`/tai-khoan`):** Việt hóa 100% nhãn (loại bỏ `EDIT PROFILE`, `Upload New Photo`, `Password`) và tách nút `"Lưu thay đổi"` gọn trong thẻ không đè Footer.
+
+### 3. Kết quả kiểm thử
+- `npm run ci:gate`: PASS (`12/12` file test, `50/50` test cases bao gồm `tests/unit/phase3b-apis.test.ts`, `93/93` smoke files, `0` secret leaks, `0` lint warnings).
+- `npm run build`: PASS sạch 100% (`24` routes + Edge Middleware `27 kB`).
+- **Chrome DevTools MCP E2E (`http://localhost:3010`):**
+  - Xác minh redirect Middleware `/` → `/customer/login`, đăng nhập tài khoản mẫu `customer-368@mock.netzero.local` → Dashboard (đổi năm `2026 ↔ 2024`, phân trang Hoạt động) → cập nhật `/tai-khoan` → Thêm/Xóa cơ sở kèm `ConfirmDialog` & `ToastBanner` (quota `1/5 → 2/5 → 1/5`) → Tạo tài khoản con đủ ma trận 5 quyền → Đăng xuất quay về `/customer/login`.
+  - **0 lỗi Console**, **24/24 Network 200 OK**, **`overflowX: false`** trên cả Desktop (`1280×800`) và Mobile (`390×844`).
+
+---
+
 ## [2026-12-02] Giai đoạn 3A – Tầng Data 5-File, Auth/Tenant Guard, Mail/OTP & Kiểm thử MCP
 
 ### 1. Phạm vi thay đổi

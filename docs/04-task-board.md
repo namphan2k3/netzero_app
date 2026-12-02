@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0, 1, 2 & Đợt 3A (Data Layer 5-File + Auth/Tenant Guard + Kiểm thử MCP)** → Sẵn sàng lập spec & triển khai **Đợt 3B**.
+> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0, 1, 2, Đợt 3A & Đợt 3B (Auth UI/API, SaaS Shell, Dashboard 3 biểu đồ Recharts, Hồ sơ/Cơ sở/Tài khoản con + Kiểm thử E2E MCP)** → Sẵn sàng lập spec & triển khai **Đợt 3C**.
 
 ---
 
@@ -48,17 +48,17 @@
 - [x] Viết `tests/unit/ghg-engine/engines.unit.test.ts` (edge cases, dấu phẩy thập phân `,`, đổi `Kcal/kg`, chặn số âm/`efficiency=0`) và `tests/unit/ghg-engine/golden-regression.test.ts` đối chiếu 160 bản ghi production (khớp 100% mọi bản ghi công thức hiện hành across cả 11 nhánh).
 - [x] Bổ sung `calculateProcessCementMonthly` cho luồng Import Excel Xi măng 12 tháng & ghi nhận 4 phát hiện dữ liệu lịch sử trong `docs/11-nhat-ky-update-production.md`.
 
-## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`0%` – Chia 3 đợt `3A → 3B → 3C`) — [Spec](./phases/phase-03-auth-and-saas-frontend.md)
+## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`66%` – Đã xong `3A` & `3B`, còn `3C`) — [Spec](./phases/phase-03-auth-and-saas-frontend.md)
 ### Đợt 3A: Tầng Data 5-File & Auth/Tenant Guard (`100%`) — [Spec 3A](./phases/phase-03a-data-layer-and-auth-guard.md)
 - [x] 5 Feature Modules chuẩn 5 file (`master-data`, `companies`, `customers`, `emissions`, `articles`) + nối `src/lib/repo-factory.ts`.
 - [x] Session Token HMAC + Revocation (`nz_customer_session` / `nz_admin_session`), Tenant Guard 5 cờ quyền (`view/add/edit/delete/export`) + `company_quota`, Mail/OTP service (`mock|smtp`), Logger DB Sink.
 - [x] Unit Tests bảo mật Tenant Guard & Service CRUD (`45/45` pass) + mở rộng `AQ-09` kiểm tra cấu trúc 5 file + kiểm thử live bằng Chrome DevTools MCP (0 lỗi Console, 15/15 Network 200 OK).
-### Đợt 3B: Auth UI, Dashboard & Quản lý Cơ sở / Tài khoản con — [Spec 3B](./phases/phase-03b-auth-dashboard-and-accounts.md)
-- [ ] Cài đặt `recharts` + UI primitives `ConfirmDialog` & `ToastBanner` + `src/middleware.ts`.
-- [ ] API + Giao diện Đăng nhập/Đăng ký OTP/Quên mật khẩu/OAuth (`/customer/*`).
-- [ ] Khung SaaS Shell (Sidebar thu gọn + Top Bar Tin nhanh + Notification chưa đọc + Footer CIC) & Dashboard Tổng quan (`/` – 4 KPI + 3 biểu đồ + Hoạt động mới nhất).
-- [ ] Trang Hồ sơ (`/tai-khoan`), Danh sách Cơ sở (`/tai-khoan/danh-sach-cong-ty`) & Tài khoản con (`/tai-khoan/danh-sach-user`).
-- [ ] Unit/API Tests + `ci:gate` + Kiểm thử E2E & so sánh giao diện Desktop/Mobile với `app.netzero2050.vn` bằng Chrome DevTools MCP.
+### Đợt 3B: Auth UI, Dashboard & Quản lý Cơ sở / Tài khoản con (`100%`) — [Spec 3B](./phases/phase-03b-auth-dashboard-and-accounts.md)
+- [x] Cài đặt `recharts` + UI primitives `ConfirmDialog` & `ToastBanner` + Edge-safe `src/middleware.ts` + `src/lib/auth/edge-session.ts`, `session-cookie.ts`, `supabase-auth.ts`.
+- [x] 9 API Auth + 4 Giao diện `/customer/login`, `/customer/register`, `/customer/active`, `/customer/forget-password` (khắc phục lỗi tương phản & placeholder cắt chữ của bản cũ).
+- [x] Khung SaaS Shell (Sidebar thu gọn `w-64 ↔ w-16` + Mobile drawer + Top Bar Tin nhanh + Notification chưa đọc + Hỗ trợ CIC + Footer CIC) & Dashboard Tổng quan (`/` – 4 KPI không cắt mép + 3 biểu đồ Recharts không đè trục Y + Hoạt động mới nhất phân trang 5 dòng/trang).
+- [x] Trang Hồ sơ (`/tai-khoan`, 100% tiếng Việt, không đè Footer), Danh sách Cơ sở (`/tai-khoan/danh-sach-cong-ty`, quota pill + ConfirmDialog + Toast) & Tài khoản con (`/tai-khoan/danh-sach-user`, ma trận 5 quyền + thẻ xếp tầng Mobile).
+- [x] Unit/API Tests (`tests/unit/phase3b-apis.test.ts`, `50/50` tests PASS) + `ci:gate` + `next build` + Kiểm thử E2E & đối chiếu Desktop (`1280×800`) / Mobile (`390×844`) bằng Chrome DevTools MCP (**0 lỗi Console, 24/24 Network 200 OK, `overflowX: false`**).
 ### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn
 - [ ] Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, upload minh chứng Private Bucket + Signed URL, Kết quả phát thải, Blog/Hướng dẫn/Chính sách + `customer_article_reads`.
 

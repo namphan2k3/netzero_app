@@ -3,24 +3,42 @@ import type {
   CustomerProfileEntity,
   OtpPurpose,
   ProfileUpdateInput,
+  RegisterCustomerInput,
   SubUserCreateInput,
+  SubUserUpdateInput,
 } from "./schema";
 
 export interface CustomerRepository {
   findById(customerId: string): Promise<CustomerProfileEntity | null>;
   findByEmail(email: string): Promise<CustomerProfileEntity | null>;
+  findByIdentifier(identifier: string): Promise<CustomerProfileEntity | null>;
   listSubUsers(parentCustomerId: string): Promise<CustomerProfileEntity[]>;
+  registerCustomer(
+    input: RegisterCustomerInput,
+  ): Promise<CustomerProfileEntity>;
   createSubUser(
     parentCustomerId: string,
     input: SubUserCreateInput,
     actorId?: string | null,
   ): Promise<CustomerProfileEntity>;
+  updateSubUser(
+    subUserId: string,
+    parentCustomerId: string,
+    input: SubUserUpdateInput,
+    actorId?: string | null,
+  ): Promise<CustomerProfileEntity | null>;
+  softDeleteSubUser(
+    subUserId: string,
+    parentCustomerId: string,
+    actorId?: string | null,
+  ): Promise<boolean>;
   updateProfile(
     customerId: string,
     input: ProfileUpdateInput,
     actorId?: string | null,
   ): Promise<CustomerProfileEntity | null>;
   markEmailVerified(customerId: string): Promise<CustomerProfileEntity | null>;
+  touchLastLogin(customerId: string): Promise<void>;
   revokeSessions(customerId: string): Promise<string>;
   createOtp(params: {
     customerId: string;

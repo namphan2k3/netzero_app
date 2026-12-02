@@ -1,6 +1,6 @@
 # Giai đoạn 3B: Giao diện Auth (Email/OTP/OAuth), SaaS Shell, Dashboard & Quản lý Tài khoản/Cơ sở
 
-- **Trạng thái:** ⏭️ Chờ duyệt đặc tả trước khi triển khai
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-02` — PASS 100% `ci:gate` 50/50 tests, `next build` & E2E Chrome DevTools MCP)
 - **Thời gian dự kiến:** 5–6 ngày
 - **Nguồn đối chiếu trực tiếp:** Đã đăng nhập và kiểm tra trực tiếp toàn bộ 5 màn hình thật trên `https://app.netzero2050.vn` bằng Chrome DevTools MCP (`2026-12-02`).
 

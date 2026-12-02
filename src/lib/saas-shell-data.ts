@@ -1,0 +1,81 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { articlesService } from "@/features/articles/service";
+import { companiesService } from "@/features/companies/service";
+import {
+  AuthGuardError,
+  requireCustomerSession,
+} from "@/lib/auth/tenant-guard";
+
+export interface SaasShellUser {
+  id: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string | null;
+  address: string | null;
+  companyName: string | null;
+  companyField: string | null;
+  avatarUrl: string | null;
+  companyQuota: number;
+  isParent: boolean;
+}
+
+export interface SaasShellNewsItem {
+  id: string;
+  title: string;
+  slug: string;
+  articleType: string;
+}
+
+export interface SaasShellContext {
+  user: SaasShellUser;
+  companies: Array<{
+    id: string;
+    name: string;
+    businessField: string | null;
+  }>;
+  latestNews: SaasShellNewsItem[];
+  unreadCount: number;
+}
+
+export async function getSaasShellContext(): Promise<SaasShellContext> {
+  try {
+    const { customer } = await requireCustomerSession();
+    const [memberships, headerFeed] = await Promise.all([
+      companiesService.listForCustomer(customer.id),
+      articlesService.getHeaderFeed(customer.id),
+    ]);
+
+    return {
+      user: {
+        id: customer.id,
+        fullName: customer.full_name ?? customer.username ?? customer.email,
+        email: customer.email,
+        phoneNumber: customer.phone_number,
+        address: customer.address,
+        companyName: customer.company_name,
+        companyField: customer.company_field,
+        avatarUrl: customer.avatar_url,
+        companyQuota: customer.company_quota,
+        isParent: customer.parent_customer_id === null,
+      },
+      companies: memberships.map((m) => ({
+        id: m.company.id,
+        name: m.company.name,
+        businessField: m.company.business_field,
+      })),
+      latestNews: headerFeed.latestNews.map((a) => ({
+        id: a.id,
+        title: a.title,
+        slug: a.slug,
+        articleType: a.article_type,
+      })),
+      unreadCount: headerFeed.unreadCount,
+    };
+  } catch (err) {
+    if (err instanceof AuthGuardError) {
+      redirect("/customer/login");
+    }
+    throw err;
+  }
+}

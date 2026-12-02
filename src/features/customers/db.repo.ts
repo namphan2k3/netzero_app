@@ -30,6 +30,22 @@ export const dbCustomerRepo: CustomerRepository = {
     return data ? customerProfileSchema.parse(data) : null;
   },
 
+  async findByIdentifier(identifier) {
+    const cleaned = identifier.trim();
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .or(
+        `email.ilike.${cleaned},username.ilike.${cleaned},phone_number.eq.${cleaned}`,
+      )
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
   async listSubUsers(parentCustomerId) {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
@@ -40,6 +56,30 @@ export const dbCustomerRepo: CustomerRepository = {
       .order("created_at", { ascending: false });
     if (error) throw new Error(translatePgError(error));
     return z.array(customerProfileSchema).parse(data ?? []);
+  },
+
+  async registerCustomer(input) {
+    const supabase = getSupabaseClient();
+    const email = input.email.trim().toLowerCase();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .insert({
+        id: ensureUuid(),
+        parent_customer_id: null,
+        username: email.split("@")[0] ?? email,
+        full_name: input.fullName,
+        email,
+        phone_number: input.phoneNumber,
+        company_name: input.companyName ?? null,
+        company_quota: 1,
+        role: 1,
+        email_verified: false,
+        status: 0,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(translatePgError(error));
+    return customerProfileSchema.parse(data);
   },
 
   async createSubUser(parentCustomerId, input, actorId) {
@@ -58,7 +98,7 @@ export const dbCustomerRepo: CustomerRepository = {
         company_quota: 0,
         role: 2,
         email_verified: true,
-        status: 1,
+        status: input.status ?? 1,
       })
       .select("*")
       .single();
@@ -66,17 +106,54 @@ export const dbCustomerRepo: CustomerRepository = {
     return customerProfileSchema.parse(data);
   },
 
-  async updateProfile(customerId, input, actorId) {
-    const supabase = createSupabaseActorClient(actorId ?? customerId);
+  async updateSubUser(subUserId, parentCustomerId, input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? parentCustomerId);
     const { data, error } = await supabase
       .from("customer_profiles")
       .update({
         full_name: input.fullName,
         phone_number: input.phoneNumber ?? null,
         address: input.address ?? null,
-        company_name: input.companyName ?? null,
-        company_field: input.companyField ?? null,
+        status: input.status,
       })
+      .eq("id", subUserId)
+      .eq("parent_customer_id", parentCustomerId)
+      .is("deleted_at", null)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async softDeleteSubUser(subUserId, parentCustomerId, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? parentCustomerId);
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update({ status: 0, deleted_at: new Date().toISOString() })
+      .eq("id", subUserId)
+      .eq("parent_customer_id", parentCustomerId)
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return Boolean(data);
+  },
+
+  async updateProfile(customerId, input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? customerId);
+    const payload: Record<string, unknown> = {
+      full_name: input.fullName,
+      phone_number: input.phoneNumber ?? null,
+      address: input.address ?? null,
+      company_name: input.companyName ?? null,
+      company_field: input.companyField ?? null,
+    };
+    if (input.avatarUrl !== undefined) {
+      payload.avatar_url = input.avatarUrl;
+    }
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update(payload)
       .eq("id", customerId)
       .select("*")
       .maybeSingle();
@@ -94,6 +171,14 @@ export const dbCustomerRepo: CustomerRepository = {
       .maybeSingle();
     if (error) throw new Error(translatePgError(error));
     return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async touchLastLogin(customerId) {
+    const supabase = getSupabaseClient();
+    await supabase
+      .from("customer_profiles")
+      .update({ last_login_at: new Date().toISOString() })
+      .eq("id", customerId);
   },
 
   async revokeSessions(customerId) {

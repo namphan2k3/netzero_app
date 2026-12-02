@@ -81,6 +81,47 @@ export interface ScopeSummaryRow {
   previousYearTotal: number;
 }
 
+export interface YearlyCompanyEmissionRow {
+  year: number;
+  totalsByCompany: Record<string, number>;
+}
+
+export interface RecentActivityItem {
+  id: string;
+  title: string;
+  companyId: string;
+  companyName: string;
+  scopeName: string;
+  scopeHref: string;
+  result: number;
+  endDate: string | null;
+  createdAt: string;
+}
+
+export interface DashboardBundle {
+  year: number;
+  availableYears: number[];
+  kpi: {
+    total: number;
+    prevTotal: number;
+    scope1: number;
+    prevScope1: number;
+    scope2: number;
+    prevScope2: number;
+    scope3: number;
+    prevScope3: number;
+  };
+  monthlySeries: MonthlyEmissionPoint[];
+  yearlyByCompany: YearlyCompanyEmissionRow[];
+  activities: {
+    items: RecentActivityItem[];
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
 export const fixedCombustionBatchInputSchema = z.object({
   companyId: z.string().uuid(),
   scopeId: z.string().uuid(),

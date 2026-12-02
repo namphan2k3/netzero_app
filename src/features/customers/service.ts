@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  updateSupabaseAuthPassword,
+  verifySupabasePasswordLogin,
+} from "@/lib/auth/supabase-auth";
+import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import {
   generateNumericOtp,
@@ -8,10 +13,15 @@ import {
 import { getCustomerRepo } from "@/lib/repo-factory";
 import {
   profileUpdateInputSchema,
+  registerCustomerInputSchema,
   subUserCreateInputSchema,
+  subUserUpdateInputSchema,
+  type CustomerProfileEntity,
   type OtpPurpose,
   type ProfileUpdateInput,
+  type RegisterCustomerInput,
   type SubUserCreateInput,
+  type SubUserUpdateInput,
 } from "./schema";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -26,8 +36,95 @@ export const customersService = {
     return getCustomerRepo().findByEmail(email);
   },
 
+  async getByIdentifier(identifier: string) {
+    return getCustomerRepo().findByIdentifier(identifier);
+  },
+
   async listSubUsers(parentCustomerId: string) {
     return getCustomerRepo().listSubUsers(parentCustomerId);
+  },
+
+  async authenticateEmailPassword(params: {
+    identifier: string;
+    password: string;
+    requestId?: string;
+  }): Promise<
+    | { ok: true; customer: CustomerProfileEntity }
+    | { ok: false; code: string; reason: string }
+  > {
+    const cleaned = params.identifier.trim();
+    if (!cleaned || params.password.length < 6) {
+      return {
+        ok: false,
+        code: "INVALID_CREDENTIALS",
+        reason: "Email/tên đăng nhập hoặc mật khẩu không chính xác.",
+      };
+    }
+
+    const customer = await getCustomerRepo().findByIdentifier(cleaned);
+    if (!customer) {
+      return {
+        ok: false,
+        code: "INVALID_CREDENTIALS",
+        reason: "Tài khoản không tồn tại trong hệ thống.",
+      };
+    }
+
+    if (customer.status !== 1) {
+      return {
+        ok: false,
+        code: customer.email_verified ? "ACCOUNT_DISABLED" : "EMAIL_UNVERIFIED",
+        reason: customer.email_verified
+          ? "Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên CIC."
+          : "Tài khoản chưa được kích hoạt OTP qua email.",
+      };
+    }
+
+    if (env.DATA_SOURCE === "db") {
+      const authRes = await verifySupabasePasswordLogin(
+        customer.email,
+        params.password,
+      );
+      if (!authRes.ok) {
+        return {
+          ok: false,
+          code: "INVALID_CREDENTIALS",
+          reason: authRes.error,
+        };
+      }
+    }
+
+    await getCustomerRepo().touchLastLogin(customer.id);
+    logger.info("Customer logged in successfully", {
+      module: "customers",
+      action: "authenticateEmailPassword",
+      requestId: params.requestId,
+      actorId: customer.id,
+      meta: { dataSource: env.DATA_SOURCE },
+    });
+
+    return { ok: true, customer };
+  },
+
+  async registerCustomer(params: {
+    input: RegisterCustomerInput;
+    requestId?: string;
+  }) {
+    const parsed = registerCustomerInputSchema.parse(params.input);
+    const created = await getCustomerRepo().registerCustomer(parsed);
+    const otp = await this.issueOtp({
+      customerId: created.id,
+      email: created.email,
+      purpose: "activate",
+      requestId: params.requestId,
+    });
+    logger.info("Registered new customer pending OTP activation", {
+      module: "customers",
+      action: "registerCustomer",
+      requestId: params.requestId,
+      actorId: created.id,
+    });
+    return { customer: created, otp };
   },
 
   async createSubUser(params: {
@@ -51,6 +148,55 @@ export const customersService = {
     return created;
   },
 
+  async updateSubUser(params: {
+    subUserId: string;
+    parentCustomerId: string;
+    input: SubUserUpdateInput;
+    requestId?: string;
+  }) {
+    const parsed = subUserUpdateInputSchema.parse(params.input);
+    const updated = await getCustomerRepo().updateSubUser(
+      params.subUserId,
+      params.parentCustomerId,
+      parsed,
+      params.parentCustomerId,
+    );
+    if (updated && updated.status === 0) {
+      await getCustomerRepo().revokeSessions(updated.id);
+    }
+    logger.info("Updated sub-user account", {
+      module: "customers",
+      action: "updateSubUser",
+      requestId: params.requestId,
+      actorId: params.parentCustomerId,
+      meta: { subUserId: params.subUserId },
+    });
+    return updated;
+  },
+
+  async deleteSubUser(params: {
+    subUserId: string;
+    parentCustomerId: string;
+    requestId?: string;
+  }) {
+    const deleted = await getCustomerRepo().softDeleteSubUser(
+      params.subUserId,
+      params.parentCustomerId,
+      params.parentCustomerId,
+    );
+    if (deleted) {
+      await getCustomerRepo().revokeSessions(params.subUserId);
+    }
+    logger.info("Deleted sub-user account", {
+      module: "customers",
+      action: "deleteSubUser",
+      requestId: params.requestId,
+      actorId: params.parentCustomerId,
+      meta: { subUserId: params.subUserId, deleted },
+    });
+    return deleted;
+  },
+
   async updateProfile(params: {
     customerId: string;
     input: ProfileUpdateInput;
@@ -69,6 +215,30 @@ export const customersService = {
       actorId: params.customerId,
     });
     return updated;
+  },
+
+  async changePassword(params: {
+    customerId: string;
+    newPassword: string;
+    requestId?: string;
+  }) {
+    if (params.newPassword.length < 6) {
+      throw new Error("Mật khẩu mới phải có tối thiểu 6 ký tự.");
+    }
+    if (env.DATA_SOURCE === "db") {
+      const res = await updateSupabaseAuthPassword(
+        params.customerId,
+        params.newPassword,
+      );
+      if (!res.ok) {
+        throw new Error(res.error ?? "Không thể cập nhật mật khẩu trên hệ thống.");
+      }
+    }
+    const revokedAt = await this.revokeAllSessions(
+      params.customerId,
+      params.requestId,
+    );
+    return { revokedAt };
   },
 
   async revokeAllSessions(customerId: string, requestId?: string) {
@@ -112,9 +282,12 @@ export const customersService = {
       requestId: params.requestId,
     });
 
+    const exposeDevCode =
+      env.NODE_ENV !== "production" || env.DATA_SOURCE === "mock";
+
     return {
       expiresAt,
-      ...(process.env.NODE_ENV !== "production" ? { devCode: code } : {}),
+      ...(exposeDevCode ? { devCode: code } : {}),
     };
   },
 
