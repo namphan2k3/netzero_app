@@ -8,7 +8,10 @@ export const siteConfig = {
   defaultUrl: "https://app.netzero2050.vn",
   contact: {
     email: "info@cic.com.vn",
+    phone: "0866 059 659",
+    address: "Tầng 4, VG Building, số 235 Nguyễn Trãi, P. Khương Đình, TP. Hà Nội",
     website: "https://www.cic.com.vn",
+    landingUrl: "https://netzero2050.vn",
     supportLabel: "Bộ phận Hỗ trợ NetZero – CIC",
   },
   migration: {

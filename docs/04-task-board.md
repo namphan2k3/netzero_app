@@ -53,8 +53,12 @@
 - [x] 5 Feature Modules chuẩn 5 file (`master-data`, `companies`, `customers`, `emissions`, `articles`) + nối `src/lib/repo-factory.ts`.
 - [x] Session Token HMAC + Revocation (`nz_customer_session` / `nz_admin_session`), Tenant Guard 5 cờ quyền (`view/add/edit/delete/export`) + `company_quota`, Mail/OTP service (`mock|smtp`), Logger DB Sink.
 - [x] Unit Tests bảo mật Tenant Guard & Service CRUD (`45/45` pass) + mở rộng `AQ-09` kiểm tra cấu trúc 5 file + kiểm thử live bằng Chrome DevTools MCP (0 lỗi Console, 15/15 Network 200 OK).
-### Đợt 3B: Auth UI, Dashboard & Quản lý Công ty / Tài khoản con
-- [ ] Giao diện & API Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ), `/tai-khoan/*`.
+### Đợt 3B: Auth UI, Dashboard & Quản lý Cơ sở / Tài khoản con — [Spec 3B](./phases/phase-03b-auth-dashboard-and-accounts.md)
+- [ ] Cài đặt `recharts` + UI primitives `ConfirmDialog` & `ToastBanner` + `src/middleware.ts`.
+- [ ] API + Giao diện Đăng nhập/Đăng ký OTP/Quên mật khẩu/OAuth (`/customer/*`).
+- [ ] Khung SaaS Shell (Sidebar thu gọn + Top Bar Tin nhanh + Notification chưa đọc + Footer CIC) & Dashboard Tổng quan (`/` – 4 KPI + 3 biểu đồ + Hoạt động mới nhất).
+- [ ] Trang Hồ sơ (`/tai-khoan`), Danh sách Cơ sở (`/tai-khoan/danh-sach-cong-ty`) & Tài khoản con (`/tai-khoan/danh-sach-user`).
+- [ ] Unit/API Tests + `ci:gate` + Kiểm thử E2E & so sánh giao diện Desktop/Mobile với `app.netzero2050.vn` bằng Chrome DevTools MCP.
 ### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn
 - [ ] Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, upload minh chứng Private Bucket + Signed URL, Kết quả phát thải, Blog/Hướng dẫn/Chính sách + `customer_article_reads`.
 
