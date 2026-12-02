@@ -48,11 +48,15 @@
 - [x] Viết `tests/unit/ghg-engine/engines.unit.test.ts` (edge cases, dấu phẩy thập phân `,`, đổi `Kcal/kg`, chặn số âm/`efficiency=0`) và `tests/unit/ghg-engine/golden-regression.test.ts` đối chiếu 160 bản ghi production (khớp 100% mọi bản ghi công thức hiện hành across cả 11 nhánh).
 - [x] Bổ sung `calculateProcessCementMonthly` cho luồng Import Excel Xi măng 12 tháng & ghi nhận 4 phát hiện dữ liệu lịch sử trong `docs/11-nhat-ky-update-production.md`.
 
-## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`0%`)
-- [ ] Auth Khách hàng (Email/Password, OTP, Google OAuth, Facebook OAuth) + Tài khoản cha–con + `company_memberships` Guard.
-- [ ] Dashboard tổng quan (biểu đồ tháng/năm/phạm vi/công ty).
-- [ ] Toàn bộ màn hình nhập/sửa/xóa Scope 1, Scope 2, Cây xanh + upload minh chứng vào Private Bucket.
-- [ ] Trang Kết quả phát thải (`/ket-qua-phat-thai`) + Blog/Hướng dẫn/Chính sách (`/tin-tuc`, `/bai-viet/[slug]`) kèm `customer_article_reads`.
+## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`0%` – Chia 3 đợt `3A → 3B → 3C`) — [Spec](./phases/phase-03-auth-and-saas-frontend.md)
+### Đợt 3A: Tầng Data 5-File & Auth/Tenant Guard — [Spec 3A](./phases/phase-03a-data-layer-and-auth-guard.md)
+- [ ] 5 Feature Modules chuẩn 5 file (`master-data`, `companies`, `customers`, `emissions`, `articles`) + nối `src/lib/repo-factory.ts`.
+- [ ] Session Token HMAC + Revocation (`nz_customer_session` / `nz_admin_session`), Tenant Guard 5 cờ quyền (`view/add/edit/delete/export`) + `company_quota`, Mail/OTP service (`mock|smtp`), Logger DB Sink.
+- [ ] Unit Tests bảo mật Tenant Guard & Service CRUD + mở rộng `AQ-01` kiểm tra cấu trúc 5 file.
+### Đợt 3B: Auth UI, Dashboard & Quản lý Công ty / Tài khoản con
+- [ ] Giao diện & API Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ), `/tai-khoan/*`.
+### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn
+- [ ] Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, upload minh chứng Private Bucket + Signed URL, Kết quả phát thải, Blog/Hướng dẫn/Chính sách + `customer_article_reads`.
 
 ## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`0%`)
 - [ ] 10 bộ template Excel 2 sheet (`Data` + `Reference` dropdown) & 10 bộ Import (`exceljs` + Zod row validation).

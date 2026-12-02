@@ -1,8 +1,16 @@
 # Giai đoạn 3: Xác thực Multi-tenant, Phân quyền & Toàn bộ SaaS Frontend
 
-- **Trạng thái:** ⬜ Chờ Giai đoạn 2
+- **Trạng thái:** ⏭️ Đang triển khai theo 3 đợt (`3A → 3B → 3C`)
 - **Thời gian dự kiến:** 12–15 ngày
 - **Đầu vào:** Hoàn thành Giai đoạn 1 (DB + Seed) và Giai đoạn 2 (GHG Engine đã kiểm chứng 100%).
+
+## Lộ trình chia 3 đợt triển khai & kiểm chứng độc lập
+
+| Đợt | Tài liệu chi tiết | Phạm vi bàn giao | Trạng thái |
+| :--- | :--- | :--- | :---: |
+| **Đợt 3A** | [phase-03a-data-layer-and-auth-guard.md](./phase-03a-data-layer-and-auth-guard.md) | 5 Feature Modules 5-file (`master-data`, `companies`, `customers`, `emissions`, `articles`), Session Token + Revocation, Tenant Guard (5 cờ quyền + quota), Mail/OTP service & Unit Tests | ⏭️ Kế tiếp |
+| **Đợt 3B** | *(Sẽ lập spec `phase-03b-*.md` trước khi code)* | API + UI Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ tháng/năm/phạm vi), Quản lý Công ty & Tài khoản con (`/tai-khoan/*`) | ⬜ Chờ 3A |
+| **Đợt 3C** | *(Sẽ lập spec `phase-03c-*.md` trước khi code)* | Toàn bộ màn hình nhập/sửa/xóa Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, Kết quả phát thải, Upload minh chứng Private Storage + Signed URL, Tin tức/Hướng dẫn/Chính sách | ⬜ Chờ 3B |
 
 ---
 
