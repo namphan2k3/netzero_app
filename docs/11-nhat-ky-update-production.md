@@ -4,6 +4,24 @@
 
 ---
 
+## [2026-12-02] Giai đoạn 2 – GHG Pure Calculation Engine (11 Nhánh) & Golden Regression Audit
+
+### 1. Phạm vi thay đổi
+- Triển khai 14 tệp thuần TypeScript trong `src/features/ghg-engine/` (0 import DB/Next/React, giới hạn `<= 350` dòng/tệp được khóa tự động bằng `AQ-08` trong `tests/unit/architecture-quality.test.ts`):
+  - `shared/units.ts`, `shared/gwp.ts`
+  - Scope 1: `fixed-combustion.ts`, `mobile-combustion.ts`, `leak-mcl.ts`, `leak-pccc.ts`, `leak-xlnt.ts`, `process-cement.ts` (kèm `calculateProcessCementMonthly`), `process-steel.ts`, `process-coal.ts`
+  - Scope 2: `electricity.ts`, `steam.ts`
+  - Hấp thụ cây xanh: `green-tree.ts`
+- Bổ sung 2 bộ kiểm thử `tests/unit/ghg-engine/engines.unit.test.ts` & `golden-regression.test.ts` đối chiếu trực tiếp toàn bộ 160 bản ghi production.
+
+### 2. Phát hiện quan trọng từ Golden Regression Audit trên dữ liệu thật (`netzerlwfeoj_db`)
+1. **Lỗi chính tả trong bảng `factors` thật (`legacy_id = 18`):** Dầu Diesel (DO) – Công nghiệp năng lượng đang ghi tên khí là `'N20'` (số 0) thay vì `'N2O'` (chữ O) với giá trị `0.6`, khiến PHP cũ bỏ qua và rơi về mặc định `1.0`. Cần rà soát chuẩn hóa tên thành `'N2O'` khi Cutover Production (sau khi xác nhận với chuyên gia GHG CIC).
+2. **Thay đổi công thức lịch sử trước tháng 06/2026:** Bản ghi Đốt cố định/di động trước `2026-06-01` dùng thang chia `/1e9`, còn toàn bộ `24/24` bản ghi từ `2026-06-01` trở đi khớp công thức hiện hành (`/1000`).
+3. **Bản ghi Khai thác than trước `2026-06-19` (`253, 259, 260, 281, 282`):** Được lưu trước khi PHP sửa `processCoal` nhân `coef * 0.00067`.
+4. **Import Xi măng 12 tháng (`CementSourceImport.php`):** Cộng phát thải từng tháng riêng lẻ rồi lưu tổng `CaO%` 12 tháng; đã tách sẵn hàm `calculateProcessCementMonthly` cho Giai đoạn 4.
+
+---
+
 ## [2026-12-02] Giai đoạn 1 – SQL Migrations (`0001`..`0007`), Seed & Script chuyển đổi từ MySQL
 
 ### 1. Phạm vi thay đổi

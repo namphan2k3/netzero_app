@@ -12,8 +12,8 @@ export const siteConfig = {
     supportLabel: "Bộ phận Hỗ trợ NetZero – CIC",
   },
   migration: {
-    currentPhase: "Giai đoạn 1 – Database Migrations & Seed (Hoàn thành)",
-    nextPhase: "Giai đoạn 2 – GHG Pure Calculation Engine & Golden Tests",
+    currentPhase: "Giai đoạn 2 – GHG Pure Calculation Engine & Golden Tests (Hoàn thành)",
+    nextPhase: "Giai đoạn 3 – Auth Multi-tenant & SaaS Frontend",
     targetSchema: "cic_netzero",
   },
 } as const;

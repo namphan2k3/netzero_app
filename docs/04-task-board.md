@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0 & Giai đoạn 1 (SQL Migrations, RLS, Audit, Seed & Mock JSON)** → Chờ duyệt [phase-02-ghg-calculation-engine.md](./phases/phase-02-ghg-calculation-engine.md) để bắt đầu **Giai đoạn 2** (và sẵn sàng chạy `npm run db:migrate -- --seed` khi bạn cung cấp `DATABASE_URL` Supabase Cloud).
+> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0, 1 & 2 (GHG Pure Calculation Engine 11 nhánh + Golden Regression Tests 160 bản ghi)** → Chờ duyệt [phase-03-auth-and-saas-frontend.md](./phases/phase-03-auth-and-saas-frontend.md) để bắt đầu **Giai đoạn 3**.
 
 ---
 
@@ -43,9 +43,10 @@
 - [x] Viết `src/lib/db-schemas.ts` + 4 bộ test `tests/unit/db.schema.test.ts`, `db.rls.test.ts`, `db.audit.test.ts`, `seed.test.ts` (tích hợp `db:seed:check` vào `ci:gate`).
 - [ ] Đẩy migration & seed lên **Supabase Cloud** (`npm run db:migrate -- --seed` khi cung cấp `DATABASE_URL` Supabase Cloud + bật Exposed schema `cic_netzero`).
 
-## Giai đoạn 2: GHG Pure Calculation Engine & Golden Tests (`0%`)
-- [ ] Xây 9 module tính toán thuần TypeScript trong `src/features/ghg-engine/` (Fixed, Mobile, Leak MCL/PCCC/XLNT, Process Cement/Steel/Coal, Electricity, Steam, Green Tree).
-- [ ] Viết Golden Regression Tests đối chiếu khớp 100% kết quả với 160 bản ghi thật từ DB production (sai số <= `1e-6`).
+## Giai đoạn 2: GHG Pure Calculation Engine & Golden Tests (`100%`) — [Spec](./phases/phase-02-ghg-calculation-engine.md)
+- [x] Xây 11 module tính toán thuần TypeScript + 2 module dùng chung (`units.ts`, `gwp.ts`) trong `src/features/ghg-engine/` (mọi file `<= 350` dòng, 0 import DB/Next/React, khóa tự động bằng `AQ-08`).
+- [x] Viết `tests/unit/ghg-engine/engines.unit.test.ts` (edge cases, dấu phẩy thập phân `,`, đổi `Kcal/kg`, chặn số âm/`efficiency=0`) và `tests/unit/ghg-engine/golden-regression.test.ts` đối chiếu 160 bản ghi production (khớp 100% mọi bản ghi công thức hiện hành across cả 11 nhánh).
+- [x] Bổ sung `calculateProcessCementMonthly` cho luồng Import Excel Xi măng 12 tháng & ghi nhận 4 phát hiện dữ liệu lịch sử trong `docs/11-nhat-ky-update-production.md`.
 
 ## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`0%`)
 - [ ] Auth Khách hàng (Email/Password, OTP, Google OAuth, Facebook OAuth) + Tài khoản cha–con + `company_memberships` Guard.

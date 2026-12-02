@@ -1,6 +1,6 @@
 # Giai đoạn 2: GHG Pure Calculation Engine & Bộ Golden Tests Đối chiếu 100%
 
-- **Trạng thái:** ⬜ Chờ Giai đoạn 1
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-02`)
 - **Thời gian dự kiến:** 5–7 ngày
 - **Đầu vào:** Hoàn thành Giai đoạn 1 (10 bảng hệ số phát thải + 160 bản ghi `sources` gốc có `legacy_id` để làm Golden Dataset).
 

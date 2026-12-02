@@ -48,6 +48,20 @@ const REQUIRED_FILES = [
   "src/lib/repo-factory.ts",
   "src/lib/revalidate-public-paths.ts",
   "src/features/system/service.ts",
+  "src/features/ghg-engine/index.ts",
+  "src/features/ghg-engine/shared/units.ts",
+  "src/features/ghg-engine/shared/gwp.ts",
+  "src/features/ghg-engine/scope1/fixed-combustion.ts",
+  "src/features/ghg-engine/scope1/mobile-combustion.ts",
+  "src/features/ghg-engine/scope1/leak-mcl.ts",
+  "src/features/ghg-engine/scope1/leak-pccc.ts",
+  "src/features/ghg-engine/scope1/leak-xlnt.ts",
+  "src/features/ghg-engine/scope1/process-cement.ts",
+  "src/features/ghg-engine/scope1/process-steel.ts",
+  "src/features/ghg-engine/scope1/process-coal.ts",
+  "src/features/ghg-engine/scope2/electricity.ts",
+  "src/features/ghg-engine/scope2/steam.ts",
+  "src/features/ghg-engine/absorption/green-tree.ts",
   "src/app/layout.tsx",
   "src/app/page.tsx",
   "src/app/api/health/route.ts",
@@ -66,5 +80,5 @@ if (missing.length > 0) {
 }
 
 console.log(
-  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0–1.`,
+  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0–2.`,
 );

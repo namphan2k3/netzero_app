@@ -8,8 +8,8 @@
 | :--- | :--- | :--- | :---: |
 | **Giai đoạn 0** | [phase-00-foundation.md](./phase-00-foundation.md) | Khởi tạo repo, Design Tokens, Structured Logger, Supabase Layer (Cloud → Viettel), CI Quality Gates | ✅ Hoàn thành (`0d8a6c5`) |
 | **Giai đoạn 1** | [phase-01-database-and-migration.md](./phase-01-database-and-migration.md) | 7 SQL Migrations (`cic_netzero`), RLS, Audit Triggers, Atomic RPCs, Script migrate dữ liệu thật từ `netzerlwfeoj_db_2026-12-02.sql` → `seed.sql` + mock JSON | ✅ Hoàn thành code & tests *(chờ `DATABASE_URL` để push Cloud)* |
-| **Giai đoạn 2** | [phase-02-ghg-calculation-engine.md](./phase-02-ghg-calculation-engine.md) | 11 nhánh công thức tính phát thải thuần TypeScript (`ghg-engine`) + Golden Regression Tests đối chiếu 160 bản ghi production | ⏭️ Sẵn sàng duyệt & triển khai |
-| **Giai đoạn 3** | [phase-03-auth-and-saas-frontend.md](./phase-03-auth-and-saas-frontend.md) | Auth Khách hàng (OTP, Google/Facebook OAuth, cha–con, 5 quyền công ty), Dashboard, Scope 1/2, Cây xanh, Kết quả, Blog/Hướng dẫn/Chính sách | ⬜ Chờ Giai đoạn 2 |
+| **Giai đoạn 2** | [phase-02-ghg-calculation-engine.md](./phase-02-ghg-calculation-engine.md) | 11 nhánh công thức tính phát thải thuần TypeScript (`ghg-engine`) + Golden Regression Tests đối chiếu 160 bản ghi production | ✅ Hoàn thành |
+| **Giai đoạn 3** | [phase-03-auth-and-saas-frontend.md](./phase-03-auth-and-saas-frontend.md) | Auth Khách hàng (OTP, Google/Facebook OAuth, cha–con, 5 quyền công ty), Dashboard, Scope 1/2, Cây xanh, Kết quả, Blog/Hướng dẫn/Chính sách | ⏭️ Sẵn sàng duyệt & triển khai |
 | **Giai đoạn 4** | [phase-04-spreadsheets-and-reports.md](./phase-04-spreadsheets-and-reports.md) | 11 bộ Excel Template (`Data` + `Reference` dropdown), 11 luồng Import (`exceljs` + Zod), 3 bộ Export Excel & Word (`docx`) | ⬜ Chờ Giai đoạn 3 |
 | **Giai đoạn 5** | [phase-05-admin-cms-and-deploy.md](./phase-05-admin-cms-and-deploy.md) | Admin CMS 3 vai trò (`admin`/`staff`/`user`), CRUD 10 bảng hệ số, CMS bài viết, chuyển Supabase Cloud → Viettel Self-Host & Cutover | ⬜ Chờ Giai đoạn 4 |
 

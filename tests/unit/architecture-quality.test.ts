@@ -160,4 +160,23 @@ describe("CIC NetZero Architecture & Code Quality Guards", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it("AQ-08: keeps src/features/ghg-engine/** strictly pure (zero DB, Supabase, Next.js, or React imports; <= 350 lines)", () => {
+    const engineFiles = walkFiles(path.join(SRC_ROOT, "features/ghg-engine"));
+    expect(engineFiles.length).toBeGreaterThanOrEqual(14);
+
+    const violations: string[] = [];
+    for (const file of engineFiles) {
+      const rel = toRel(file);
+      const content = fs.readFileSync(file, "utf8");
+      const lineCount = content.split(/\r?\n/).length;
+      if (lineCount > 350) {
+        violations.push(`${rel}: exceeds 350-line pure engine budget (${lineCount} lines)`);
+      }
+      if (/from\s+["'](?:@\/lib\/supabase|@supabase\/supabase-js|next\/|react|server-only)/.test(content)) {
+        violations.push(`${rel}: forbidden framework/DB import in pure ghg-engine`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });
