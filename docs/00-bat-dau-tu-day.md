@@ -6,6 +6,7 @@ Dự án viết lại hệ thống kiểm kê khí nhà kính **CIC NetZero (`ap
 | Tài liệu | Nội dung |
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Luật bắt buộc về kiến trúc, thiết kế, bảo mật và CI |
+| [docs/phases/README.md](./phases/README.md) | **Tài liệu thiết kế chi tiết từng Giai đoạn (Phase 0 → Phase 5)** – bắt buộc duyệt trước khi code |
 | [docs/02-data-model.md](./02-data-model.md) | Ánh xạ 31 bảng MySQL cũ → Schema PostgreSQL `cic_netzero` |
 | [docs/03-kien-truc.md](./03-kien-truc.md) | Sơ đồ 4 lớp + GHG Engine + Lộ trình Cloud → Viettel Self-Host |
 | [docs/04-task-board.md](./04-task-board.md) | **Bảng theo dõi tiến độ trực tiếp** từ Giai đoạn 0 → Giai đoạn 5 |

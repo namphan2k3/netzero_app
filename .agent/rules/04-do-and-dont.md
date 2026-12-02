@@ -9,6 +9,7 @@
 - Không ghi dữ liệu vào schema `public` hoặc `cic_robotics` trên Supabase Self-Host.
 
 ## Luôn luôn
+- Đọc và duyệt tài liệu giai đoạn trong `docs/phases/phase-0X-*.md` trước khi viết code của giai đoạn đó (Phase-Gate).
 - Chạy `npm run ci:gate` và `npm run build` trước khi báo xong task.
 - Cập nhật tiến độ tại `docs/04-task-board.md` sau mỗi hạng mục hoàn thành.
 - Ghi mục mới vào `docs/11-nhat-ky-update-production.md` khi có thay đổi DB, Auth, Env, API hoặc Deploy.

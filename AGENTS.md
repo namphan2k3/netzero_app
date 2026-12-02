@@ -4,7 +4,8 @@ File này định nghĩa toàn bộ quy chuẩn kỹ thuật, kiến trúc và v
 
 ---
 
-## 0. Quy chuẩn Nhật ký & An toàn Production (`docs/11-nhat-ky-update-production.md`)
+## 0. Quy chuẩn Phase-Gate & Nhật ký Production (`docs/phases/`, `docs/11-nhat-ky-update-production.md`)
+- **Luật Phase-Gate bắt buộc:** Trước khi viết code cho bất kỳ giai đoạn nào, bắt buộc phải có và đọc kỹ tài liệu thiết kế tương ứng tại `docs/phases/phase-0X-*.md` (đã xác nhận phạm vi, schema, và tiêu chí nghiệm thu DoD).
 - Dự án phát triển giai đoạn đầu trên **Supabase Cloud** và dự kiến chuyển sang **Supabase Self-Host trên VM Viettel (`171.244.61.130`)** chạy chung PostgreSQL với **ERP2** và **CIC Robotics**.
 - Toàn bộ bảng nghiệp vụ bắt buộc cô lập 100% trong schema riêng **`cic_netzero`** (tuyệt đối không chạm `public`, `cic_robotics`, hay `postgres.auth` của ERP2).
 - Mọi phiên làm việc có thay đổi liên quan DB/migration, Auth, Env, Deploy, API/runtime **bắt buộc ghi mục ngày mới `[YYYY-MM-DD]`** vào `docs/11-nhat-ky-update-production.md` và cập nhật tiến độ vào `docs/04-task-board.md`.

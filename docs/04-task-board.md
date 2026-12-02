@@ -1,10 +1,21 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0 (Foundation & Quality Gates)** → Sẵn sàng vào **Giai đoạn 1 (SQL Migrations & Seed từ Production Dump)**.
+> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0 & Đủ bộ Tài liệu Thiết kế Giai đoạn 0→5 (`docs/phases/`)** → Chờ duyệt [phase-01-database-and-migration.md](./phases/phase-01-database-and-migration.md) để bắt đầu **Giai đoạn 1**.
 
 ---
 
-## Giai đoạn 0: Khởi tạo Khung Dự án Chuẩn `robot-web` (`100%`)
+## Tài liệu Đặc tả Giai đoạn (`docs/phases/`) (`100%`)
+- [x] [docs/phases/README.md](./phases/README.md) – Quy tắc Phase-Gate & tổng quan 6 giai đoạn.
+- [x] [docs/phases/phase-00-foundation.md](./phases/phase-00-foundation.md) – Tổng kết Giai đoạn 0.
+- [x] [docs/phases/phase-01-database-and-migration.md](./phases/phase-01-database-and-migration.md) – Đặc tả chi tiết 7 Migrations, RLS, Audit, Atomic RPC & Script migrate từ MySQL.
+- [x] [docs/phases/phase-02-ghg-calculation-engine.md](./phases/phase-02-ghg-calculation-engine.md) – Đặc tả 11 module GHG Pure Engine & Golden Tests.
+- [x] [docs/phases/phase-03-auth-and-saas-frontend.md](./phases/phase-03-auth-and-saas-frontend.md) – Đặc tả Auth Multi-tenant, 5 quyền công ty & SaaS Frontend.
+- [x] [docs/phases/phase-04-spreadsheets-and-reports.md](./phases/phase-04-spreadsheets-and-reports.md) – Đặc tả 11 bộ Excel Template/Import & 3 bộ Export Excel/Word.
+- [x] [docs/phases/phase-05-admin-cms-and-deploy.md](./phases/phase-05-admin-cms-and-deploy.md) – Đặc tả Admin CMS 3 vai trò & Cutover Cloud → Viettel Self-Host.
+
+---
+
+## Giai đoạn 0: Khởi tạo Khung Dự án Chuẩn `robot-web` (`100%`) — [Spec](./phases/phase-00-foundation.md)
 - [x] Khởi tạo repo Git độc lập tại `D:\Workspace\netzero-web` (giữ nguyên `d:\Workspace\netzero` làm bản đối chiếu).
 - [x] Thiết lập `package.json`, `tsconfig.json` (`strict` + `noUncheckedIndexedAccess`), `next.config.mjs` (CSP, HSTS, `poweredByHeader: false`, `bodySizeLimit`), `tailwind.config.ts` (NetZero Design Tokens), `vitest.config.ts`, `.eslintrc.json`.
 - [x] Tạo bộ quản trị & tài liệu chuẩn `robot-web`: `AGENTS.md`, `.agent/rules/01..04`, `.agent/workflows/*`, `docs/00`, `docs/02`, `docs/03`, `docs/04`, `docs/11`.
