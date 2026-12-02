@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, LogIn, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
 
 interface LoginFormProps {
   nextPath?: string;
@@ -70,45 +71,41 @@ export function LoginForm({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-caption-pill font-medium text-rose-800"
+          className="rounded-xl border border-rose-300/60 bg-rose-950/75 px-4 py-2.5 text-caption-pill font-medium text-rose-100"
         >
           {error}
         </div>
       )}
 
       {isMockMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-brand-primary-light px-3.5 py-2.5 text-caption-min text-emerald-900">
-          <div className="flex items-center gap-2">
-            <Sparkles
-              className="h-4 w-4 shrink-0 text-brand-primary"
-              aria-hidden="true"
-            />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/60 px-3.5 py-2 text-caption-min text-emerald-100">
+          <div className="flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
             <span>
-              Chế độ dữ liệu mẫu:{" "}
-              <strong className="font-bold">customer-368@mock.netzero.local</strong>
+              Mẫu: <strong>customer-368@mock.netzero.local</strong>
             </span>
           </div>
           <button
             type="button"
             onClick={fillDemoAccount}
-            className="rounded-lg bg-brand-primary px-2.5 py-1 text-caption-min font-bold text-white transition hover:bg-brand-primary-hover"
+            className="rounded-full bg-emerald-500 px-3 py-0.5 text-caption-min font-bold text-white transition hover:bg-emerald-400"
           >
             Điền nhanh
           </button>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label
             htmlFor="login-identifier"
-            className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+            className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
           >
-            Email, tên đăng nhập hoặc số điện thoại
+            Thông tin đăng nhập <span className="text-rose-400">*</span>
           </label>
           <input
             id="login-identifier"
@@ -118,26 +115,18 @@ export function LoginForm({
             required
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="Nhập email, tên đăng nhập hoặc số điện thoại"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            placeholder="Nhập email, họ tên hoặc số điện thoại"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
           />
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label
-              htmlFor="login-password"
-              className="block text-caption-pill font-semibold text-slate-700"
-            >
-              Mật khẩu
-            </label>
-            <Link
-              href="/customer/forget-password"
-              className="text-caption-min font-semibold text-brand-primary hover:text-brand-primary-hover hover:underline"
-            >
-              Quên mật khẩu?
-            </Link>
-          </div>
+          <label
+            htmlFor="login-password"
+            className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
+          >
+            Mật khẩu <span className="text-rose-400">*</span>
+          </label>
           <div className="relative">
             <input
               id="login-password"
@@ -148,14 +137,14 @@ export function LoginForm({
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Nhập mật khẩu của bạn"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              placeholder="Nhập mật khẩu"
+              className="w-full rounded-full border border-white/40 bg-white/10 py-2.5 pl-5 pr-12 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700"
+              className="absolute inset-y-0 right-1 flex items-center px-3 text-white/80 hover:text-white"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -166,64 +155,83 @@ export function LoginForm({
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-caption-pill text-slate-600">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-          />
-          <span>Nhớ tài khoản đăng nhập</span>
-        </label>
+        <div className="flex items-center justify-between pt-0.5 text-caption-pill">
+          <label className="flex cursor-pointer items-center gap-2 text-white">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-4 w-4 rounded border-white/50 text-emerald-500 focus:ring-emerald-400"
+            />
+            <span>Nhớ tài khoản</span>
+          </label>
+          <Link
+            href="/customer/forget-password"
+            className="font-medium text-emerald-300 hover:text-emerald-200 hover:underline"
+          >
+            Quên mật khẩu?
+          </Link>
+        </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="btn-lg inline-flex w-full items-center justify-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
         >
-          {submitting ? (
+          {submitting && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <LogIn className="h-4 w-4" aria-hidden="true" />
           )}
           <span>{submitting ? "Đang xác thực..." : "Đăng nhập"}</span>
         </button>
       </form>
 
-      <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-slate-200" />
-        <span className="mx-3 shrink-0 text-caption-min font-medium text-slate-500">
-          Hoặc đăng nhập bằng
+      <div className="relative flex items-center py-0.5">
+        <div className="flex-grow border-t border-white/30" />
+        <span className="mx-4 shrink-0 text-caption-pill font-medium text-white/90">
+          Hoặc
         </span>
-        <div className="flex-grow border-t border-slate-200" />
+        <div className="flex-grow border-t border-white/30" />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* Stacked full-width Google / Facebook / Đăng ký buttons matching app.netzero2050.vn */}
+      <div className="space-y-2.5">
         <a
           href="/api/auth/oauth/google"
-          className="btn-sm inline-flex items-center justify-center gap-2 border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
-          <span className="font-black text-rose-600">G</span>
+          <Image
+            src="/images/devicon_google.png"
+            alt="Google"
+            width={20}
+            height={20}
+            unoptimized
+            className="h-5 w-5"
+          />
           <span>Google</span>
         </a>
+
         <a
           href="/api/auth/oauth/facebook"
-          className="btn-sm inline-flex items-center justify-center gap-2 border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
-          <span className="font-black text-sky-600">f</span>
+          <Image
+            src="/images/Facebook.png"
+            alt="Facebook"
+            width={20}
+            height={20}
+            unoptimized
+            className="h-5 w-5"
+          />
           <span>Facebook</span>
         </a>
-      </div>
 
-      <p className="text-center text-caption-pill text-slate-600">
-        Chưa có tài khoản doanh nghiệp?{" "}
         <Link
           href="/customer/register"
-          className="font-bold text-brand-primary hover:text-brand-primary-hover hover:underline"
+          className="flex w-full items-center justify-center rounded-full bg-slate-950/75 py-2.5 text-body-sub font-semibold text-white transition hover:bg-slate-950"
         >
-          Đăng ký ngay
+          Đăng ký
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   });
 
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg>
       <DashboardView
         initialCompanies={shell.companies}
         initialDashboard={initialDashboard}

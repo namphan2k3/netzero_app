@@ -7,6 +7,10 @@
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
+
+  html.dark-theme body {
+    @apply bg-slate-900 text-slate-100;
+  }
 }
 
 @layer components {
@@ -21,4 +25,49 @@
   .btn-lg {
     @apply rounded-xl px-6 py-3 text-body-sub font-bold;
   }
+
+  .nz-btn-green {
+    background: linear-gradient(90deg, #079e7a 0%, #5fb13a 100%);
+    @apply text-white font-semibold transition hover:opacity-95 disabled:opacity-60;
+  }
+
+  .nz-card-total {
+    background: linear-gradient(135deg, #079e7a 0%, #5fb13a 100%);
+  }
+
+  .nz-bg-dashboard {
+    background-image:
+      linear-gradient(
+        rgba(255, 255, 255, 0.84),
+        rgba(255, 255, 255, 0.9)
+      ),
+      url("/images/background-dashboard.png");
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+  }
+
+  html.dark-theme .nz-bg-dashboard {
+    background-image: none;
+    @apply bg-slate-900;
+  }
+}
+
+@keyframes nz-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.nz-marquee-track {
+  display: inline-flex;
+  width: max-content;
+  animation: nz-marquee 38s linear infinite;
+}
+
+.nz-marquee-track:hover {
+  animation-play-state: paused;
 }

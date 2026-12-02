@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 
 interface OtpActivateFormProps {
   initialEmail?: string;
@@ -35,10 +35,7 @@ export function OtpActivateForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code, purpose: "activate" }),
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-      };
+      const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
         setError(data.error ?? "Xác thực OTP thất bại.");
         return;
@@ -90,20 +87,20 @@ export function OtpActivateForm({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-caption-pill font-medium text-rose-800"
+          className="rounded-xl border border-rose-300/60 bg-rose-950/75 px-4 py-2.5 text-caption-pill text-rose-100"
         >
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-caption-pill font-medium text-emerald-800">
+        <div className="rounded-xl border border-emerald-300/60 bg-emerald-950/75 px-4 py-2.5 text-caption-pill text-emerald-100">
           {notice}
         </div>
       )}
       {devCode && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-caption-min text-amber-900">
-          Mã OTP kiểm thử (chế độ dev/mock):{" "}
-          <strong className="font-mono text-body-sub font-black tracking-widest">
+        <div className="rounded-xl border border-amber-300/50 bg-amber-950/70 px-4 py-2.5 text-caption-min text-amber-100">
+          Mã OTP (chế độ dev/mock):{" "}
+          <strong className="font-mono text-body-sub tracking-widest">
             {devCode}
           </strong>
         </div>
@@ -113,9 +110,9 @@ export function OtpActivateForm({
         <div>
           <label
             htmlFor="otp-email"
-            className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+            className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
           >
-            Email đăng ký
+            Địa chỉ Email <span className="text-rose-400">*</span>
           </label>
           <input
             id="otp-email"
@@ -123,17 +120,17 @@ export function OtpActivateForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ten@doanhnghiep.vn"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            placeholder="Nhập email đã đăng ký"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="otp-code"
-            className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+            className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
           >
-            Mã xác thực OTP (6 chữ số)
+            Nhập mã xác thực <span className="text-rose-400">*</span>
           </label>
           <input
             id="otp-code"
@@ -142,46 +139,48 @@ export function OtpActivateForm({
             maxLength={6}
             required
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="000000"
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center font-mono text-heading-card font-bold tracking-[0.4em] text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            onChange={(e) =>
+              setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            placeholder="Nhập mã xác thực 6 chữ số"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-center font-mono text-title-card font-bold tracking-[0.35em] text-white placeholder:font-sans placeholder:text-body-sub placeholder:tracking-normal placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
           />
         </div>
+
+        <p className="text-caption-pill text-white/90">
+          Không nhận được mã?{" "}
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resending}
+            className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Gửi lại</span>
+          </button>
+        </p>
 
         <button
           type="submit"
           disabled={submitting}
-          className="btn-lg inline-flex w-full items-center justify-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
+          className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
         >
-          {submitting ? (
+          {submitting && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{submitting ? "Đang xác thực..." : "Kích hoạt tài khoản"}</span>
+          <span>{submitting ? "Đang xác thực..." : "Xác thực"}</span>
         </button>
-      </form>
 
-      <div className="flex items-center justify-between pt-2 text-caption-pill">
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={resending}
-          className="inline-flex items-center gap-1.5 font-semibold text-brand-primary hover:text-brand-primary-hover disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Gửi lại mã OTP</span>
-        </button>
         <Link
           href="/customer/login"
-          className="font-semibold text-slate-600 hover:text-slate-900"
+          className="flex w-full items-center justify-center rounded-full bg-slate-950/75 py-2.5 text-body-sub font-semibold text-white transition hover:bg-slate-950"
         >
-          Về trang đăng nhập
+          Đăng nhập
         </Link>
-      </div>
+      </form>
     </div>
   );
 }

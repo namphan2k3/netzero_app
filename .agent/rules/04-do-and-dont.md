@@ -1,6 +1,8 @@
 # Rule 04 – Nên / Không nên
 
 ## Không bao giờ
+- Không bịa giao diện hoặc tự ý đổi bố cục khác với bản gốc `https://app.netzero2050.vn` (`d:\Workspace\netzero`) — phải khảo sát trực tiếp bản thật + Blade template trước khi viết đặc tả và code.
+- Không sao chép mù quáng các lỗi của bản cũ (vỡ responsive, dính/đè phần tử, thẻ bị cắt mép, chữ đè trục biểu đồ, tương phản kém khó đọc) — giao diện giống hệt nhưng mọi lỗi UX/responsive/bảo mật đều phải được sửa sạch.
 - Không bịa số liệu hệ số phát thải hay công thức GHG — mọi công thức phải đối chiếu 100% với bản PHP tham chiếu `d:\Workspace\netzero` và khóa bằng Golden Unit Test.
 - Không import `mock.repo` / `db.repo` / Supabase trong `src/app/**` hoặc `src/components/**`.
 - Không commit `.env`, `.env.local`, mật khẩu, API key, token, hay dữ liệu cá nhân khách hàng lên Git.

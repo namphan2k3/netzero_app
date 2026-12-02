@@ -2,6 +2,16 @@ import "server-only";
 import { getArticleRepo } from "@/lib/repo-factory";
 import type { ArticleEntity, ArticleListFilter } from "./schema";
 
+export interface HeaderNewsItem {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  articleType: ArticleEntity["article_type"];
+  createdAt: string;
+  isRead: boolean;
+}
+
 export const articlesService = {
   async listPublished(filter?: ArticleListFilter) {
     return getArticleRepo().listPublished(filter);
@@ -20,7 +30,8 @@ export const articlesService = {
   },
 
   async getHeaderFeed(customerId: string): Promise<{
-    latestNews: ArticleEntity[];
+    latestNews: HeaderNewsItem[];
+    guides: Array<{ id: string; title: string; slug: string }>;
     unreadCount: number;
   }> {
     const [allPublished, readIds] = await Promise.all([
@@ -28,10 +39,29 @@ export const articlesService = {
       getArticleRepo().listReadArticleIds(customerId),
     ]);
     const readSet = new Set(readIds);
-    const unreadCount = allPublished.filter((a) => !readSet.has(a.id)).length;
-    const latestNews = allPublished
-      .filter((a) => a.article_type === "news" || a.article_type === "guide")
-      .slice(0, 5);
-    return { latestNews, unreadCount };
+    const newsItems = allPublished.filter((a) => a.article_type === "news");
+    const guideItems = allPublished.filter((a) => a.article_type === "guide");
+
+    const latestNews: HeaderNewsItem[] = newsItems.slice(0, 15).map((a) => ({
+      id: a.id,
+      title: a.title,
+      slug: a.slug,
+      summary: a.summary,
+      articleType: a.article_type,
+      createdAt: a.created_at,
+      isRead: readSet.has(a.id),
+    }));
+
+    const unreadCount = newsItems.filter((a) => !readSet.has(a.id)).length;
+
+    return {
+      latestNews,
+      guides: guideItems.map((g) => ({
+        id: g.id,
+        title: g.title,
+        slug: g.slug,
+      })),
+      unreadCount,
+    };
   },
 };

@@ -16,6 +16,7 @@
 ## Tiêu chuẩn mở & đóng mỗi Giai đoạn
 1. **Đầu vào (Entry Gate):** Giai đoạn trước đạt `100%` DoD; tài liệu `phase-0X-*.md` được xác nhận phạm vi.
 2. **Đầu ra (Exit Gate):**
+   - **Tương đồng giao diện 1:1 + Sửa lỗi thực tế:** Với mọi màn hình UI, bố cục/màu sắc/logo/ảnh nền/trường dữ liệu phải giống hệt bản gốc `https://app.netzero2050.vn`, KHÔNG tự bịa thiết kế khác; đồng thời chủ động sửa triệt để các lỗi thật của web cũ (responsive tràn ngang, dính/đè phần tử lên Footer, cắt mép thẻ KPI, đè chữ biểu đồ, tương phản kém).
    - `npm run ci:gate` PASS 100% (Secret Scan, Dependency Audit, Typecheck, ESLint 0 warning, Vitest, Seed Check, Smoke Test).
    - `npm run build` PASS 100%.
    - **Kiểm thử thực tế bằng Chrome DevTools MCP:** mở app chạy thật tại `localhost:3000`, xác minh 0 lỗi Console/Network, test luồng chức năng và chụp ảnh đối chiếu giao diện Desktop/Mobile (với các đợt có UI: đối chiếu trực tiếp với bản gốc `app.netzero2050.vn`).

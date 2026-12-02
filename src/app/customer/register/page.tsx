@@ -10,10 +10,7 @@ export const metadata: Metadata = {
 
 export default function CustomerRegisterPage() {
   return (
-    <AuthSplitShell
-      title="Đăng ký tài khoản"
-      subtitle="Khởi tạo không gian kiểm kê khí nhà kính chuẩn ISO 14064-1 cho doanh nghiệp của bạn."
-    >
+    <AuthSplitShell title="Đăng ký">
       <RegisterForm />
     </AuthSplitShell>
   );

@@ -10,10 +10,7 @@ export const metadata: Metadata = {
 
 export default function CustomerForgetPasswordPage() {
   return (
-    <AuthSplitShell
-      title="Quên mật khẩu"
-      subtitle="Nhập email đã đăng ký để nhận mã xác thực OTP và thiết lập mật khẩu mới."
-    >
+    <AuthSplitShell title="Cấp lại mật khẩu">
       <ForgetPasswordForm />
     </AuthSplitShell>
   );

@@ -16,6 +16,7 @@ const companyPatchBodySchema = z.object({
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   fax: z.string().trim().max(30).nullable().optional(),
   detail: z.string().trim().max(2000).nullable().optional(),
+  logoUrl: z.string().trim().max(200000).nullable().optional(),
 });
 
 function emptyToNull(val: string | null | undefined): string | null {
@@ -48,6 +49,9 @@ export async function PATCH(
         phoneNumber: emptyToNull(parsed.phoneNumber),
         fax: emptyToNull(parsed.fax),
         detail: emptyToNull(parsed.detail),
+        ...(parsed.logoUrl !== undefined
+          ? { logoUrl: emptyToNull(parsed.logoUrl) }
+          : {}),
       },
       requestId,
     });

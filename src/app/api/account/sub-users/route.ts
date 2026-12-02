@@ -15,15 +15,16 @@ const createSubUserBodySchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ và tên").max(255),
   email: z.string().trim().email("Email không hợp lệ"),
   phoneNumber: z.string().trim().min(8, "Số điện thoại không hợp lệ").max(30),
+  address: z.string().trim().max(500).nullable().optional(),
   password: z.string().min(6, "Mật khẩu phải có tối thiểu 6 ký tự").max(128),
   status: z.union([z.literal(0), z.literal(1)]).default(1),
   companyId: z.string().uuid("Vui lòng chọn cơ sở được phân quyền"),
   permissions: membershipPermissionsInputSchema.default({
     canView: true,
-    canAdd: false,
-    canEdit: false,
-    canDelete: false,
-    canExport: false,
+    canAdd: true,
+    canEdit: true,
+    canDelete: true,
+    canExport: true,
   }),
 });
 
@@ -48,6 +49,7 @@ export async function GET() {
           fullName: sub.full_name ?? sub.email,
           email: sub.email,
           phoneNumber: sub.phone_number,
+          address: sub.address,
           status: sub.status,
           createdAt: sub.created_at,
           memberships: assigned.map((m) => ({
@@ -100,6 +102,7 @@ export async function POST(request: Request) {
         fullName: parsed.fullName,
         email: parsed.email,
         phoneNumber: parsed.phoneNumber,
+        address: parsed.address?.trim() || null,
         password: parsed.password,
         status: parsed.status,
       },

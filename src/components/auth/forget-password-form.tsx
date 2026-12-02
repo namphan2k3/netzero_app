@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, Send } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export function ForgetPasswordForm() {
   const router = useRouter();
@@ -62,10 +62,7 @@ export function ForgetPasswordForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code, newPassword }),
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-      };
+      const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
         setError(data.error ?? "Đặt lại mật khẩu thất bại.");
         return;
@@ -83,20 +80,20 @@ export function ForgetPasswordForm() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-caption-pill font-medium text-rose-800"
+          className="rounded-xl border border-rose-300/60 bg-rose-950/75 px-4 py-2.5 text-caption-pill text-rose-100"
         >
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-caption-pill font-medium text-emerald-800">
+        <div className="rounded-xl border border-emerald-300/60 bg-emerald-950/75 px-4 py-2.5 text-caption-pill text-emerald-100">
           {notice}
         </div>
       )}
       {devCode && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-caption-min text-amber-900">
-          Mã OTP kiểm thử (chế độ dev/mock):{" "}
-          <strong className="font-mono text-body-sub font-black tracking-widest">
+        <div className="rounded-xl border border-amber-300/50 bg-amber-950/70 px-4 py-2.5 text-caption-min text-amber-100">
+          Mã OTP (chế độ dev/mock):{" "}
+          <strong className="font-mono text-body-sub tracking-widest">
             {devCode}
           </strong>
         </div>
@@ -107,9 +104,9 @@ export function ForgetPasswordForm() {
           <div>
             <label
               htmlFor="fp-email"
-              className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+              className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
             >
-              Email đã đăng ký tài khoản
+              Địa chỉ Email <span className="text-rose-400">*</span>
             </label>
             <input
               id="fp-email"
@@ -117,32 +114,39 @@ export function ForgetPasswordForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ten@doanhnghiep.vn"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              placeholder="Nhập địa chỉ email đã đăng ký của bạn"
+              className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-lg inline-flex w-full items-center justify-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
+            className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
           >
-            {submitting ? (
+            {submitting && (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Send className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{submitting ? "Đang gửi mã..." : "Gửi mã xác thực OTP"}</span>
+            <span>
+              {submitting ? "Đang gửi mã..." : "Cập nhật mật khẩu"}
+            </span>
           </button>
+
+          <Link
+            href="/customer/login"
+            className="flex w-full items-center justify-center rounded-full bg-slate-950/75 py-2.5 text-body-sub font-semibold text-white transition hover:bg-slate-950"
+          >
+            Đăng nhập
+          </Link>
         </form>
       ) : (
-        <form onSubmit={handleReset} className="space-y-4">
+        <form onSubmit={handleReset} className="space-y-3.5">
           <div>
             <label
               htmlFor="fp-code"
-              className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+              className="mb-1 block text-caption-pill font-semibold text-emerald-300"
             >
-              Mã OTP 6 số
+              Mã OTP 6 chữ số <span className="text-rose-400">*</span>
             </label>
             <input
               id="fp-code"
@@ -155,16 +159,16 @@ export function ForgetPasswordForm() {
                 setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
               placeholder="000000"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-center font-mono text-title-card font-bold tracking-[0.35em] text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-center font-mono text-title-card tracking-[0.35em] text-white focus:border-emerald-300 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="fp-new-pass"
-              className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+              className="mb-1 block text-caption-pill font-semibold text-emerald-300"
             >
-              Mật khẩu mới
+              Mật khẩu mới <span className="text-rose-400">*</span>
             </label>
             <input
               id="fp-new-pass"
@@ -173,17 +177,17 @@ export function ForgetPasswordForm() {
               minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Tối thiểu 6 ký tự"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              placeholder="Nhập mật khẩu mới"
+              className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="fp-confirm-pass"
-              className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
+              className="mb-1 block text-caption-pill font-semibold text-emerald-300"
             >
-              Xác nhận mật khẩu mới
+              Nhập lại mật khẩu mới <span className="text-rose-400">*</span>
             </label>
             <input
               id="fp-confirm-pass"
@@ -193,36 +197,31 @@ export function ForgetPasswordForm() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu mới"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-lg inline-flex w-full items-center justify-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
+            className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
           >
-            {submitting ? (
+            {submitting && (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
             )}
             <span>
-              {submitting ? "Đang cập nhật..." : "Xác nhận đặt lại mật khẩu"}
+              {submitting ? "Đang cập nhật..." : "Xác nhận đổi mật khẩu"}
             </span>
           </button>
+
+          <Link
+            href="/customer/login"
+            className="flex w-full items-center justify-center rounded-full bg-slate-950/75 py-2.5 text-body-sub font-semibold text-white transition hover:bg-slate-950"
+          >
+            Đăng nhập
+          </Link>
         </form>
       )}
-
-      <p className="text-center text-caption-pill text-slate-600">
-        Nhớ lại mật khẩu?{" "}
-        <Link
-          href="/customer/login"
-          className="font-bold text-brand-primary hover:text-brand-primary-hover hover:underline"
-        >
-          Quay lại đăng nhập
-        </Link>
-      </p>
     </div>
   );
 }

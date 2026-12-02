@@ -30,6 +30,7 @@ export default async function SubUsersPage() {
           fullName: sub.full_name ?? sub.email,
           email: sub.email,
           phoneNumber: sub.phone_number,
+          address: sub.address,
           status: sub.status,
           createdAt: sub.created_at,
           memberships: assigned.map((m) => ({

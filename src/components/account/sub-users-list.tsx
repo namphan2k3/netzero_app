@@ -17,6 +17,7 @@ export interface SubUserItemView {
   fullName: string;
   email: string;
   phoneNumber: string | null;
+  address: string | null;
   status: number;
   createdAt: string;
   memberships: SubUserMembershipView[];
@@ -28,102 +29,81 @@ interface SubUsersListProps {
   onDelete: (item: SubUserItemView) => void;
 }
 
-function PermissionBadges({ m }: { m: SubUserMembershipView }) {
-  return (
-    <div className="mt-1 flex flex-wrap gap-1">
-      {m.canView && (
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-caption-min font-medium text-slate-700">
-          Xem
-        </span>
-      )}
-      {m.canAdd && (
-        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-caption-min font-medium text-emerald-700">
-          Thêm
-        </span>
-      )}
-      {m.canEdit && (
-        <span className="rounded bg-sky-50 px-1.5 py-0.5 text-caption-min font-medium text-sky-700">
-          Sửa
-        </span>
-      )}
-      {m.canDelete && (
-        <span className="rounded bg-rose-50 px-1.5 py-0.5 text-caption-min font-medium text-rose-700">
-          Xoá
-        </span>
-      )}
-      {m.canExport && (
-        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-caption-min font-medium text-amber-700">
-          Export
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-body-sub text-slate-500">
-        Chưa có tài khoản con nào được khởi tạo.
+      <div className="py-10 text-center text-body-sub text-slate-500">
+        Chưa có tài khoản khách hàng nào được tạo.
       </div>
     );
   }
 
   return (
     <>
+      {/* Desktop Table matching users.blade.php exact columns */}
       <div className="hidden lg:block">
         <table className="w-full table-fixed border-collapse text-left">
           <thead>
-            <tr className="border-b border-slate-200 text-caption-min font-bold uppercase tracking-wider text-slate-500">
-              <th className="w-[20%] py-3 pr-3">Họ và tên</th>
-              <th className="w-[22%] py-3 pr-3">Email &amp; SĐT</th>
-              <th className="w-[36%] py-3 pr-3">Cơ sở &amp; Phân quyền</th>
-              <th className="w-[12%] py-3 pr-3">Trạng thái</th>
-              <th className="w-[10%] py-3 text-right">Thao tác</th>
+            <tr className="bg-slate-50 text-caption-pill font-bold text-brand-primary">
+              <th className="w-[22%] px-5 py-3.5">Tên user</th>
+              <th className="w-[26%] px-4 py-3.5 text-center">Địa chỉ</th>
+              <th className="w-[16%] px-4 py-3.5 text-center">Số điện thoại</th>
+              <th className="w-[24%] px-4 py-3.5 text-center">Email</th>
+              <th className="w-[12%] px-5 py-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-caption-pill">
-            {items.map((item) => (
-              <tr key={item.id} className="hover:bg-slate-50">
-                <td className="break-words py-3.5 pr-3 font-bold text-slate-900">
-                  {item.fullName}
+          <tbody className="divide-y divide-slate-100 text-caption-pill text-slate-800">
+            {items.map((item, idx) => (
+              <tr
+                key={item.id}
+                className={idx % 2 === 1 ? "bg-slate-50/50" : "bg-white"}
+              >
+                <td className="break-words px-5 py-4 font-medium">
+                  <p>{item.fullName}</p>
+                  {item.memberships[0] && (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-caption-min text-slate-600">
+                        {item.memberships[0].companyName}
+                      </span>
+                      {item.memberships[0].canAdd && (
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-caption-min text-emerald-700">
+                          Thêm
+                        </span>
+                      )}
+                      {item.memberships[0].canEdit && (
+                        <span className="rounded bg-sky-50 px-1.5 py-0.5 text-caption-min text-sky-700">
+                          Sửa
+                        </span>
+                      )}
+                      {item.memberships[0].canDelete && (
+                        <span className="rounded bg-rose-50 px-1.5 py-0.5 text-caption-min text-rose-700">
+                          Xoá
+                        </span>
+                      )}
+                      {item.memberships[0].canExport && (
+                        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-caption-min text-amber-700">
+                          Export
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </td>
-                <td className="break-all py-3.5 pr-3 text-slate-600">
-                  <p>{item.email}</p>
-                  <p className="text-caption-min text-slate-500">
-                    {item.phoneNumber ?? "—"}
-                  </p>
+                <td className="break-words px-4 py-4 text-center">
+                  {item.address ?? "—"}
                 </td>
-                <td className="py-3.5 pr-3">
-                  <div className="space-y-1.5">
-                    {item.memberships.map((m) => (
-                      <div key={m.companyId}>
-                        <p className="text-caption-min font-semibold text-slate-800">
-                          {m.companyName}
-                        </p>
-                        <PermissionBadges m={m} />
-                      </div>
-                    ))}
-                  </div>
+                <td className="px-4 py-4 text-center">
+                  {item.phoneNumber ?? "—"}
                 </td>
-                <td className="py-3.5 pr-3">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-caption-min font-bold ${
-                      item.status === 1
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {item.status === 1 ? "Kích hoạt" : "Tạm khóa"}
-                  </span>
+                <td className="break-all px-4 py-4 text-center">
+                  {item.email}
                 </td>
-                <td className="py-3.5 text-right">
-                  <div className="inline-flex items-center gap-1">
+                <td className="px-5 py-4 text-right">
+                  <div className="inline-flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onEdit(item)}
                       aria-label={`Sửa ${item.fullName}`}
-                      className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-brand-primary"
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-primary"
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -131,7 +111,7 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
                       type="button"
                       onClick={() => onDelete(item)}
                       aria-label={`Xóa ${item.fullName}`}
-                      className="rounded-lg p-1.5 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 hover:text-rose-600"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -143,7 +123,8 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
         </table>
       </div>
 
-      <div className="space-y-3 lg:hidden">
+      {/* Mobile Stacked Cards */}
+      <div className="space-y-3 p-4 lg:hidden">
         {items.map((item) => (
           <article
             key={item.id}
@@ -165,20 +146,12 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
                     : "bg-slate-200 text-slate-700"
                 }`}
               >
-                {item.status === 1 ? "Kích hoạt" : "Tạm khóa"}
+                {item.status === 1 ? "Kích hoạt" : "Không kích hoạt"}
               </span>
             </div>
-
-            {item.memberships.map((m) => (
-              <div
-                key={m.companyId}
-                className="rounded-lg bg-white p-2.5 text-caption-min"
-              >
-                <p className="font-semibold text-slate-800">{m.companyName}</p>
-                <PermissionBadges m={m} />
-              </div>
-            ))}
-
+            <p className="text-caption-min text-slate-600">
+              Địa chỉ: {item.address ?? "—"} · SĐT: {item.phoneNumber ?? "—"}
+            </p>
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"

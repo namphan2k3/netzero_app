@@ -35,9 +35,11 @@ src/app/** & src/components/**  →  src/features/<entity>/service.ts  →  repo
 
 ---
 
-## 3. Hệ thống Design Tokens (`tailwind.config.ts`)
-- **Nền trang sáng chuẩn:** `bg-slate-50`, thẻ nội dung `bg-white border border-slate-200`, chữ tối `text-slate-900` / `text-slate-600`.
-- **Màu thương hiệu NetZero:** Bắt buộc dùng token (`bg-brand-primary`, `hover:bg-brand-primary-hover`, `bg-brand-primary-light`, `bg-brand-navy`, `text-scope-one`, `text-scope-two`, `text-scope-tree`). **Cấm gõ mã màu hex cứng (`#...`)** trong `className` ở `src/app/**` và `src/components/**`.
+## 3. Quy chuẩn Tương đồng Giao diện 1:1 & Design Tokens (`tailwind.config.ts`)
+- **Nguyên tắc Vàng về Giao diện & Chức năng (BẮT BUỘC):**
+  - **Giống hệt 1:1 với bản gốc `https://app.netzero2050.vn` (`d:\Workspace\netzero`):** Tuyệt đối không tự ý bịa ra bố cục/phong cách khác; phải tái hiện đúng bố cục, cấu trúc menu (Sidebar trắng + logo xanh `logo-app-green.png`, Top Bar Tin nhanh marquee + chuông lọc `Tất cả/Chưa đọc` + Hướng dẫn + Sáng/Tối + Menu phải), ảnh nền (`banner_1751862532.png`, `background-dashboard.png`), bộ nhận diện thương hiệu CIC/NetZero, thứ tự trường dữ liệu, bảng thống kê và biểu đồ.
+  - **Nhưng KHÔNG sao chép lỗi của web cũ:** Mọi lỗi thực tế trên bản cũ (vỡ responsive, tràn ngang bảng/thẻ KPI ở `1280px` hoặc Mobile, phần tử bị dính/đè lên Footer, chữ đè lên trục biểu đồ, độ tương phản nhãn quá thấp khó đọc, placeholder bị cắt cụt, trộn lẫn tiếng Anh/Việt, `window.confirm` cũ, lỗ hổng bảo mật) **BẮT BUỘC phải sửa gọn gàng** trong khi vẫn giữ nguyên diện mạo gốc.
+- **Màu thương hiệu NetZero:** Bắt buộc dùng token (`bg-brand-primary`, `hover:bg-brand-primary-hover`, `bg-brand-primary-light`, `.nz-btn-green`, `.nz-card-total`) trong `tailwind.config.ts` & `src/app/globals.css`. **Cấm gõ mã màu hex cứng (`#...`)** trong `className` ở `src/app/**` và `src/components/**`.
 - **Cỡ chữ tối thiểu `12px` (`text-xs` / `text-caption-min`)**: Cấm dùng `text-[8px]` .. `text-[11px]`.
 - **3 cỡ nút chuẩn (`src/app/globals.css`)**: `btn-sm`, `btn-md`, `btn-lg`.
 - **Bảng dữ liệu quản trị & SaaS**: Không để cuộn ngang trên Desktop `>= 1280px`; trên Mobile `< 1024px` chuyển sang dạng thẻ xếp tầng rõ ràng.

@@ -3,16 +3,17 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, UserPlus } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 export function RegisterForm() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
+  const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [companyName, setCompanyName] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [acceptedPolicy, setAcceptedPolicy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,8 +21,8 @@ export function RegisterForm() {
     e.preventDefault();
     setError(null);
 
-    if (password !== confirmPassword) {
-      setError("Xác nhận mật khẩu không khớp.");
+    if (!acceptedPolicy) {
+      setError("Vui lòng đồng ý với Điều khoản & điều kiện và Chính sách Quyền riêng tư.");
       return;
     }
 
@@ -34,7 +35,7 @@ export function RegisterForm() {
           fullName,
           email,
           phoneNumber,
-          companyName: companyName || null,
+          companyName,
           password,
         }),
       });
@@ -63,23 +64,23 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-caption-pill font-medium text-rose-800"
+          className="rounded-xl border border-rose-300/60 bg-rose-950/75 px-4 py-2.5 text-caption-pill font-medium text-rose-100"
         >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3.5">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label
             htmlFor="reg-fullname"
-            className="mb-1 block text-caption-pill font-semibold text-slate-700"
+            className="mb-1 block text-caption-pill font-semibold text-emerald-300"
           >
-            Họ và tên <span className="text-rose-600">*</span>
+            Họ và tên <span className="text-rose-400">*</span>
           </label>
           <input
             id="reg-fullname"
@@ -87,125 +88,137 @@ export function RegisterForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Nhập họ tên người phụ trách"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            placeholder="Nhập họ tên của bạn"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none"
           />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="reg-email"
-              className="mb-1 block text-caption-pill font-semibold text-slate-700"
-            >
-              Email công việc <span className="text-rose-600">*</span>
-            </label>
-            <input
-              id="reg-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ten@doanhnghiep.vn"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="reg-phone"
-              className="mb-1 block text-caption-pill font-semibold text-slate-700"
-            >
-              Số điện thoại <span className="text-rose-600">*</span>
-            </label>
-            <input
-              id="reg-phone"
-              type="tel"
-              required
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="09xx xxx xxx"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-            />
-          </div>
         </div>
 
         <div>
           <label
             htmlFor="reg-company"
-            className="mb-1 block text-caption-pill font-semibold text-slate-700"
+            className="mb-1 block text-caption-pill font-semibold text-emerald-300"
           >
-            Tên doanh nghiệp / tổ chức
+            Đơn vị công tác <span className="text-rose-400">*</span>
           </label>
           <input
             id="reg-company"
             type="text"
+            required
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
-            placeholder="Công ty TNHH / Cổ phần..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            placeholder="Nhập tên đơn vị công tác"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="reg-password"
-              className="mb-1 block text-caption-pill font-semibold text-slate-700"
-            >
-              Mật khẩu <span className="text-rose-600">*</span>
-            </label>
+        <div>
+          <label
+            htmlFor="reg-email"
+            className="mb-1 block text-caption-pill font-semibold text-emerald-300"
+          >
+            Email <span className="text-rose-400">*</span>
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Nhập email của bạn"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-phone"
+            className="mb-1 block text-caption-pill font-semibold text-emerald-300"
+          >
+            Số điện thoại <span className="text-rose-400">*</span>
+          </label>
+          <input
+            id="reg-phone"
+            type="tel"
+            required
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+            placeholder="Nhập số điện thoại của bạn"
+            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-password"
+            className="mb-1 block text-caption-pill font-semibold text-emerald-300"
+          >
+            Mật khẩu <span className="text-rose-400">*</span>
+          </label>
+          <div className="relative">
             <input
               id="reg-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Tối thiểu 6 ký tự"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              placeholder="Tạo mật khẩu"
+              className="w-full rounded-full border border-white/40 bg-white/10 py-2 pl-5 pr-12 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:bg-white/15 focus:outline-none"
             />
-          </div>
-          <div>
-            <label
-              htmlFor="reg-confirm"
-              className="mb-1 block text-caption-pill font-semibold text-slate-700"
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              className="absolute inset-y-0 right-1 flex items-center px-3 text-white/80 hover:text-white"
             >
-              Xác nhận mật khẩu <span className="text-rose-600">*</span>
-            </label>
-            <input
-              id="reg-confirm"
-              type="password"
-              required
-              minLength={6}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Nhập lại mật khẩu"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-            />
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
+
+        <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-caption-min text-white/90">
+          <input
+            type="checkbox"
+            required
+            checked={acceptedPolicy}
+            onChange={(e) => setAcceptedPolicy(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-white/50 text-emerald-500"
+          />
+          <span>
+            Tôi đồng ý với các mục và chính sách dưới đây{" "}
+            <span className="font-semibold text-emerald-300">
+              Điều khoản &amp; điều kiện
+            </span>{" "}
+            và{" "}
+            <span className="font-semibold text-emerald-300">
+              Chính sách Quyền riêng tư
+            </span>
+          </span>
+        </label>
 
         <button
           type="submit"
           disabled={submitting}
-          className="btn-lg mt-2 inline-flex w-full items-center justify-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
+          className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
         >
-          {submitting ? (
+          {submitting && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{submitting ? "Đang tạo tài khoản..." : "Đăng ký tài khoản"}</span>
+          <span>{submitting ? "Đang tạo tài khoản..." : "Đăng ký"}</span>
         </button>
       </form>
 
-      <p className="text-center text-caption-pill text-slate-600">
-        Đã có tài khoản?{" "}
+      <p className="pt-1 text-center text-caption-pill text-white/90">
+        Bạn đã có tài khoản?{" "}
         <Link
           href="/customer/login"
-          className="font-bold text-brand-primary hover:text-brand-primary-hover hover:underline"
+          className="font-bold text-emerald-300 hover:underline"
         >
-          Quay lại đăng nhập
+          Đăng nhập
         </Link>
       </p>
     </div>

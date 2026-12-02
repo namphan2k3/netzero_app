@@ -13,10 +13,7 @@ interface ActivePageProps {
 
 export default function CustomerActivePage({ searchParams }: ActivePageProps) {
   return (
-    <AuthSplitShell
-      title="Kích hoạt tài khoản"
-      subtitle="Nhập mã xác thực OTP 6 chữ số đã được gửi tới email đăng ký của bạn."
-    >
+    <AuthSplitShell title="Xác thực tài khoản">
       <OtpActivateForm
         initialEmail={searchParams.email}
         initialDevCode={searchParams.devCode}

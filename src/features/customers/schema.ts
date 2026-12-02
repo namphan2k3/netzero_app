@@ -64,7 +64,7 @@ export const profileUpdateInputSchema = z.object({
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
   companyField: z.string().trim().max(255).nullable().optional(),
-  avatarUrl: z.string().trim().max(1000).nullable().optional(),
+  avatarUrl: z.string().trim().max(250000).nullable().optional(),
 });
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateInputSchema>;

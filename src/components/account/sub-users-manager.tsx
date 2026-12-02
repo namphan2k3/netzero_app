@@ -1,13 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, ShieldAlert, UserPlus, X } from "lucide-react";
+import { Loader2, ShieldAlert, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
-import {
-  SubUsersList,
-  type SubUserItemView,
-} from "./sub-users-list";
+import { SubUsersList, type SubUserItemView } from "./sub-users-list";
 
 export type { SubUserItemView };
 
@@ -23,6 +20,7 @@ interface SubUserFormState {
   email: string;
   password: string;
   companyId: string;
+  address: string;
   status: 0 | 1;
   canAdd: boolean;
   canEdit: boolean;
@@ -44,10 +42,11 @@ export function SubUsersManager({
     email: "",
     password: "",
     companyId: defaultCompanyId,
+    address: "",
     status: 1,
     canAdd: true,
-    canEdit: false,
-    canDelete: false,
+    canEdit: true,
+    canDelete: true,
     canExport: true,
   });
   const [submitting, setSubmitting] = useState(false);
@@ -79,10 +78,11 @@ export function SubUsersManager({
       email: "",
       password: "",
       companyId: defaultCompanyId,
+      address: "",
       status: 1,
       canAdd: true,
-      canEdit: false,
-      canDelete: false,
+      canEdit: true,
+      canDelete: true,
       canExport: true,
     });
   }
@@ -96,6 +96,7 @@ export function SubUsersManager({
       email: item.email,
       password: "",
       companyId: firstMem?.companyId ?? defaultCompanyId,
+      address: item.address ?? "",
       status: item.status === 1 ? 1 : 0,
       canAdd: firstMem?.canAdd ?? false,
       canEdit: firstMem?.canEdit ?? false,
@@ -123,6 +124,7 @@ export function SubUsersManager({
         ? {
             fullName: form.fullName,
             phoneNumber: form.phoneNumber,
+            address: form.address,
             status: form.status,
             ...(form.companyId ? { companyId: form.companyId, permissions } : {}),
           }
@@ -130,6 +132,7 @@ export function SubUsersManager({
             fullName: form.fullName,
             email: form.email,
             phoneNumber: form.phoneNumber,
+            address: form.address,
             password: form.password,
             status: form.status,
             companyId: form.companyId,
@@ -147,12 +150,12 @@ export function SubUsersManager({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        showToast("error", data.error ?? "Không thể lưu tài khoản con.");
+        showToast("error", data.error ?? "Không thể lưu tài khoản.");
         return;
       }
       await reloadList();
       resetForm();
-      showToast("success", data.message ?? "Đã lưu tài khoản con thành công.");
+      showToast("success", data.message ?? "Đã lưu tài khoản thành công.");
     } catch {
       showToast("error", "Không thể kết nối tới máy chủ.");
     } finally {
@@ -173,12 +176,12 @@ export function SubUsersManager({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        showToast("error", data.error ?? "Không thể xóa tài khoản con.");
+        showToast("error", data.error ?? "Không thể xóa tài khoản.");
         return;
       }
       if (editingId === deletingTarget.id) resetForm();
       await reloadList();
-      showToast("success", data.message ?? "Đã xóa tài khoản con.");
+      showToast("success", data.message ?? "Đã xóa tài khoản.");
     } catch {
       showToast("error", "Không thể kết nối tới máy chủ.");
     } finally {
@@ -200,8 +203,8 @@ export function SubUsersManager({
               Không đủ quyền truy cập
             </h1>
             <p className="mt-1 text-body-sub">
-              Chỉ tài khoản quản trị chính của doanh nghiệp mới có quyền khởi
-              tạo và phân quyền tài khoản con.
+              Chỉ tài khoản quản trị chính của doanh nghiệp mới có quyền quản lý
+              tài khoản khách hàng con.
             </p>
           </div>
         </div>
@@ -211,238 +214,236 @@ export function SubUsersManager({
 
   return (
     <div className="space-y-6 pb-8">
-      <div>
-        <h1 className="text-heading-section font-black tracking-tight text-slate-900">
-          Quản lý tài khoản con
-        </h1>
-        <p className="text-body-sub text-slate-600">
-          Cấp tài khoản cho nhân sự nhập liệu và phân quyền chi tiết theo từng
-          cơ sở (Xem, Thêm, Sửa, Xoá, Export).
-        </p>
-      </div>
+      <h1 className="text-heading-card font-black uppercase tracking-tight text-slate-900">
+        THÊM KHÁCH HÀNG
+      </h1>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-title-card font-bold text-slate-900">
-            {editingId ? "Cập nhật tài khoản con" : "Thêm tài khoản con mới"}
+      {/* Form Card matching users.blade.php */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h2 className="text-body-std font-bold text-brand-primary">
+            {editingId ? "Cập nhật thông tin khách hàng" : "Thông tin khách hàng"}
           </h2>
           {editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="btn-sm inline-flex items-center gap-1 border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-caption-min font-semibold text-slate-600 hover:bg-slate-50"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Hủy sửa</span>
             </button>
           )}
         </div>
 
-        {companies.length === 0 ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-caption-pill text-amber-900">
-            Vui lòng tạo ít nhất 1 cơ sở trong mục &quot;Danh sách cơ sở&quot;
-            trước khi thêm tài khoản con.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="sub-fullname"
-                  className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                >
-                  Họ và tên <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  id="sub-fullname"
-                  type="text"
-                  required
-                  value={form.fullName}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, fullName: e.target.value }))
-                  }
-                  placeholder="Nguyễn Văn A"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sub-phone"
-                  className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                >
-                  Số điện thoại <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  id="sub-phone"
-                  type="tel"
-                  required
-                  value={form.phoneNumber}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, phoneNumber: e.target.value }))
-                  }
-                  placeholder="09xx xxx xxx"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sub-email"
-                  className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                >
-                  Email <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  id="sub-email"
-                  type="email"
-                  required
-                  disabled={Boolean(editingId)}
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, email: e.target.value }))
-                  }
-                  placeholder="nhanvien@doanhnghiep.vn"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                />
-              </div>
-
-              {!editingId && (
-                <div>
-                  <label
-                    htmlFor="sub-password"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Mật khẩu <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    id="sub-password"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={form.password}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, password: e.target.value }))
-                    }
-                    placeholder="Tối thiểu 6 ký tự"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label
-                  htmlFor="sub-company"
-                  className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                >
-                  Chọn cơ sở <span className="text-rose-600">*</span>
-                </label>
-                <select
-                  id="sub-company"
-                  required
-                  value={form.companyId}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, companyId: e.target.value }))
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                >
-                  {companies.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="sub-status"
-                  className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                >
-                  Trạng thái
-                </label>
-                <select
-                  id="sub-status"
-                  value={form.status}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      status: Number(e.target.value) === 1 ? 1 : 0,
-                    }))
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                >
-                  <option value={1}>Kích hoạt</option>
-                  <option value={0}>Không kích hoạt</option>
-                </select>
-              </div>
+        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+          {/* Top 3-column row matching users.blade.php */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label
+                htmlFor="sub-fullname"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Họ và tên <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="sub-fullname"
+                type="text"
+                required
+                value={form.fullName}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, fullName: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="mb-2.5 text-caption-pill font-bold text-slate-800">
-                Phân quyền thao tác trên cơ sở
-              </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2.5 text-caption-pill text-slate-700">
-                <label className="inline-flex items-center gap-2 text-slate-500">
+            <div>
+              <label
+                htmlFor="sub-phone"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Số điện thoại <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="sub-phone"
+                type="tel"
+                required
+                value={form.phoneNumber}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, phoneNumber: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="sub-email"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Email <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="sub-email"
+                type="email"
+                required
+                disabled={Boolean(editingId)}
+                value={form.email}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, email: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 disabled:bg-slate-50 disabled:text-slate-500 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+          </div>
+
+          {!editingId && (
+            <div>
+              <label
+                htmlFor="sub-password"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Mật khẩu <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="sub-password"
+                type="password"
+                required
+                minLength={6}
+                value={form.password}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, password: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="sub-company"
+              className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+            >
+              Chọn công ty <span className="text-rose-600">*</span>
+            </label>
+            <select
+              id="sub-company"
+              required
+              value={form.companyId}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, companyId: e.target.value }))
+              }
+              className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            >
+              {companies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="sub-address"
+              className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+            >
+              Địa chỉ
+            </label>
+            <input
+              id="sub-address"
+              type="text"
+              value={form.address}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, address: e.target.value }))
+              }
+              className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            />
+          </div>
+
+          <div>
+            <p className="mb-2 text-caption-pill font-semibold text-slate-800">
+              Phân quyền
+            </p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-caption-pill text-slate-800">
+              {(
+                [
+                  ["canAdd", "Thêm"],
+                  ["canEdit", "Sửa"],
+                  ["canDelete", "Xoá"],
+                  ["canExport", "Export"],
+                ] as const
+              ).map(([key, label]) => (
+                <label
+                  key={key}
+                  className="inline-flex cursor-pointer items-center gap-2"
+                >
                   <input
                     type="checkbox"
-                    checked
-                    disabled
-                    className="h-4 w-4 rounded border-slate-300 text-brand-primary"
+                    checked={form[key]}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, [key]: e.target.checked }))
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                   />
-                  <span>Xem (mặc định)</span>
+                  <span>{label}</span>
                 </label>
-                {(
-                  [
-                    ["canAdd", "Thêm"],
-                    ["canEdit", "Sửa"],
-                    ["canDelete", "Xoá"],
-                    ["canExport", "Export"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label
-                    key={key}
-                    className="inline-flex cursor-pointer items-center gap-2"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={form[key]}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, [key]: e.target.checked }))
-                      }
-                      className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
+              ))}
             </div>
+          </div>
 
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-md inline-flex items-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span>
-                  {submitting
-                    ? "Đang lưu..."
-                    : editingId
-                      ? "Cập nhật tài khoản"
-                      : "Tạo tài khoản con"}
-                </span>
-              </button>
-            </div>
-          </form>
-        )}
+          <div>
+            <label
+              htmlFor="sub-status"
+              className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+            >
+              Trạng thái
+            </label>
+            <select
+              id="sub-status"
+              value={form.status}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  status: Number(e.target.value) === 1 ? 1 : 0,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            >
+              <option value={1}>Kích hoạt</option>
+              <option value={0}>Không kích hoạt</option>
+            </select>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="nz-btn-green inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-caption-pill shadow-sm"
+            >
+              {submitting && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              <span>
+                {submitting
+                  ? "Đang lưu..."
+                  : editingId
+                    ? "Cập nhật"
+                    : "Thêm mới"}
+              </span>
+            </button>
+          </div>
+        </form>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 text-title-card font-bold text-slate-900">
-          Danh sách tài khoản con ({items.length})
-        </h2>
+      {/* Table Card matching users.blade.php */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="px-6 py-4">
+          <h2 className="text-body-std font-bold text-brand-primary">
+            Bảng thống kê
+          </h2>
+        </div>
         <SubUsersList
           items={items}
           onEdit={startEdit}
@@ -453,10 +454,10 @@ export function SubUsersManager({
       <ConfirmDialog
         open={Boolean(deletingTarget)}
         tone="danger"
-        title="Xác nhận xóa tài khoản con"
+        title="Xác nhận xóa tài khoản"
         description={
           deletingTarget
-            ? `Bạn có chắc chắn muốn xóa tài khoản "${deletingTarget.fullName}" (${deletingTarget.email})? Toàn bộ phiên đăng nhập của tài khoản này sẽ bị thu hồi ngay lập tức.`
+            ? `Bạn có chắc chắn muốn xoá user "${deletingTarget.fullName}" (${deletingTarget.email})?`
             : ""
         }
         confirmLabel="Xóa tài khoản"

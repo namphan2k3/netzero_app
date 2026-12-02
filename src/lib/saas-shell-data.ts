@@ -24,7 +24,16 @@ export interface SaasShellNewsItem {
   id: string;
   title: string;
   slug: string;
+  summary: string | null;
   articleType: string;
+  createdAt: string;
+  isRead: boolean;
+}
+
+export interface SaasShellGuideItem {
+  id: string;
+  title: string;
+  slug: string;
 }
 
 export interface SaasShellContext {
@@ -35,6 +44,7 @@ export interface SaasShellContext {
     businessField: string | null;
   }>;
   latestNews: SaasShellNewsItem[];
+  guides: SaasShellGuideItem[];
   unreadCount: number;
 }
 
@@ -64,12 +74,8 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
         name: m.company.name,
         businessField: m.company.business_field,
       })),
-      latestNews: headerFeed.latestNews.map((a) => ({
-        id: a.id,
-        title: a.title,
-        slug: a.slug,
-        articleType: a.article_type,
-      })),
+      latestNews: headerFeed.latestNews,
+      guides: headerFeed.guides,
       unreadCount: headerFeed.unreadCount,
     };
   } catch (err) {

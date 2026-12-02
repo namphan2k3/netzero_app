@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Building2, Loader2, Plus, X } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import Image from "next/image";
+import { Loader2, Pencil, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import type { CompanyWithMembership } from "@/features/companies/schema";
@@ -20,6 +21,7 @@ interface CompanyFormState {
   email: string;
   phoneNumber: string;
   fax: string;
+  logoUrl: string | null;
 }
 
 const EMPTY_FORM: CompanyFormState = {
@@ -29,6 +31,7 @@ const EMPTY_FORM: CompanyFormState = {
   email: "",
   phoneNumber: "",
   fax: "",
+  logoUrl: null,
 };
 
 export function CompaniesManager({
@@ -36,6 +39,7 @@ export function CompaniesManager({
   companyQuota,
   isParent,
 }: CompaniesManagerProps) {
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState(initialItems);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<CompanyFormState>(EMPTY_FORM);
@@ -50,6 +54,22 @@ export function CompaniesManager({
 
   function showToast(tone: ToastMessage["tone"], message: string) {
     setToast({ id: String(Date.now()), tone, message });
+  }
+
+  function handleLogoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 180_000) {
+      showToast("warning", "Logo cơ sở nên nhỏ hơn 180KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        setForm((prev) => ({ ...prev, logoUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   async function reloadList() {
@@ -71,6 +91,7 @@ export function CompaniesManager({
       email: entry.company.email ?? "",
       phoneNumber: entry.company.phone_number ?? "",
       fax: entry.company.fax ?? "",
+      logoUrl: entry.company.logo_url ?? null,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -141,193 +162,205 @@ export function CompaniesManager({
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-heading-section font-black tracking-tight text-slate-900">
-            Danh sách cơ sở
-          </h1>
-          <p className="text-body-sub text-slate-600">
-            Quản lý các công ty, nhà máy và chi nhánh tham gia kiểm kê phát thải
-            khí nhà kính.
-          </p>
-        </div>
-        <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-emerald-200 bg-brand-primary-light px-4 py-2 text-caption-pill font-bold text-brand-primary sm:self-auto">
-          <Building2 className="h-4 w-4" aria-hidden="true" />
-          <span>
-            Đang sử dụng {usedCount} / {companyQuota} cơ sở
-          </span>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-heading-card font-black uppercase tracking-tight text-slate-900">
+          DANH SÁCH CƠ SỞ
+        </h1>
+        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-caption-min font-bold text-brand-primary">
+          Đang sử dụng {usedCount} / {companyQuota} cơ sở
+        </span>
       </div>
 
-      {isParent && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-title-card font-bold text-slate-900">
-              {editingId ? "Cập nhật thông tin cơ sở" : "Thêm cơ sở mới"}
+      {/* Form Card matching company.blade.php */}
+      {isParent && (editingId || !quotaReached) && (
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 className="text-body-std font-bold text-brand-primary">
+              {editingId ? "Cập nhật thông tin cơ sở" : "Thông tin cơ sở"}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="btn-sm inline-flex items-center gap-1 border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-caption-min font-semibold text-slate-600 hover:bg-slate-50"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hủy sửa</span>
               </button>
             )}
           </div>
 
-          {!editingId && quotaReached ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-caption-pill font-medium text-amber-900">
-              Bạn đã đạt hạn mức tối đa ({companyQuota} cơ sở) theo gói tài
-              khoản hiện tại. Vui lòng liên hệ CIC để nâng hạn mức hoặc chỉnh
-              sửa cơ sở hiện có.
+          <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            {/* Centered Company Logo Upload Circle matching company.blade.php */}
+            <div className="flex justify-center pb-2">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                aria-label="Tải logo cơ sở"
+                className="relative h-20 w-20 rounded-full border border-slate-200 bg-slate-50 shadow-sm"
+              >
+                <Image
+                  src={form.logoUrl || "/images/avatar.png"}
+                  alt="Logo cơ sở"
+                  width={80}
+                  height={80}
+                  unoptimized
+                  className="h-20 w-20 rounded-full object-cover"
+                />
+                <span className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm">
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </button>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label
-                    htmlFor="company-name"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Tên cơ sở / công ty <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    id="company-name"
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, name: e.target.value }))
-                    }
-                    placeholder="Ví dụ: Nhà máy Sản xuất Miền Bắc"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="company-field"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Lĩnh vực hoạt động
-                  </label>
-                  <input
-                    id="company-field"
-                    type="text"
-                    value={form.businessField}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, businessField: e.target.value }))
-                    }
-                    placeholder="Sản xuất xi măng, thép, dệt may..."
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="company-email"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Email cơ sở <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    id="company-email"
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, email: e.target.value }))
-                    }
-                    placeholder="coso@doanhnghiep.vn"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="company-address"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Địa chỉ <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    id="company-address"
-                    type="text"
-                    required
-                    value={form.address}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, address: e.target.value }))
-                    }
-                    placeholder="Khu công nghiệp, Tỉnh/Thành phố"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="company-phone"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Số điện thoại
-                  </label>
-                  <input
-                    id="company-phone"
-                    type="tel"
-                    value={form.phoneNumber}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, phoneNumber: e.target.value }))
-                    }
-                    placeholder="024 xxxx xxxx"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="company-tax"
-                    className="mb-1.5 block text-caption-pill font-semibold text-slate-700"
-                  >
-                    Mã số thuế
-                  </label>
-                  <input
-                    id="company-tax"
-                    type="text"
-                    value={form.fax}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, fax: e.target.value }))
-                    }
-                    placeholder="010xxxxxxx"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-body-sub text-slate-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-                  />
-                </div>
-              </div>
 
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-md inline-flex items-center gap-2 bg-brand-primary text-white shadow-sm transition hover:bg-brand-primary-hover disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  <span>
-                    {submitting
-                      ? "Đang lưu..."
-                      : editingId
-                        ? "Lưu cập nhật cơ sở"
-                        : "Thêm cơ sở"}
-                  </span>
-                </button>
-              </div>
-            </form>
-          )}
+            {/* Vertically stacked full-width inputs matching company.blade.php */}
+            <div>
+              <label
+                htmlFor="company-name"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Tên cơ sở <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="company-name"
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="company-field"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Lĩnh vực hoạt động
+              </label>
+              <input
+                id="company-field"
+                type="text"
+                value={form.businessField}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, businessField: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="company-address"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Địa chỉ <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="company-address"
+                type="text"
+                required
+                value={form.address}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, address: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="company-email"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Email <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="company-email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, email: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="company-phone"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Số điện thoại
+              </label>
+              <input
+                id="company-phone"
+                type="tel"
+                value={form.phoneNumber}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, phoneNumber: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="company-tax"
+                className="mb-1.5 block text-caption-pill font-semibold text-slate-800"
+              >
+                Mã số thuế
+              </label>
+              <input
+                id="company-tax"
+                type="text"
+                value={form.fax}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, fax: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-body-sub text-slate-800 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="nz-btn-green inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-caption-pill shadow-sm"
+              >
+                {submitting && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>
+                  {submitting
+                    ? "Đang lưu..."
+                    : editingId
+                      ? "Cập nhật"
+                      : "Thêm mới"}
+                </span>
+              </button>
+            </div>
+          </form>
         </section>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 text-title-card font-bold text-slate-900">
-          Bảng thống kê cơ sở ({items.length})
-        </h2>
+      {/* Table Card matching company.blade.php */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="px-6 py-4">
+          <h2 className="text-body-std font-bold text-brand-primary">
+            Bảng thống kê
+          </h2>
+        </div>
         <CompaniesList
           items={items}
           onEdit={startEdit}
@@ -341,7 +374,7 @@ export function CompaniesManager({
         title="Xác nhận xóa cơ sở"
         description={
           deletingTarget
-            ? `Bạn có chắc chắn muốn xóa cơ sở "${deletingTarget.company.name}"? Thao tác này sẽ ẩn cơ sở khỏi danh sách làm việc.`
+            ? `Bạn có chắc chắn muốn xoá cơ sở "${deletingTarget.company.name}"?`
             : ""
         }
         confirmLabel="Xóa cơ sở"

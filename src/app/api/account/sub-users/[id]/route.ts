@@ -14,6 +14,7 @@ import { createRequestId } from "@/lib/logger";
 const patchSubUserBodySchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ và tên").max(255),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
+  address: z.string().trim().max(500).nullable().optional(),
   status: z.union([z.literal(0), z.literal(1)]),
   companyId: z.string().uuid().optional(),
   permissions: membershipPermissionsInputSchema.optional(),
@@ -38,6 +39,7 @@ export async function PATCH(
       input: {
         fullName: parsed.fullName,
         phoneNumber: parsed.phoneNumber ?? null,
+        address: parsed.address?.trim() || null,
         status: parsed.status,
       },
       requestId,

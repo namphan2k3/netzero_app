@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-02] Đồng bộ Giao diện 1:1 với `app.netzero2050.vn` (Phase 3B Alignment) & Cập nhật Quy chuẩn Docs
+
+### 1. Phạm vi thay đổi
+- **Quy chuẩn bắt buộc mới trong Docs (`AGENTS.md`, `.agent/rules/04-do-and-dont.md`, `docs/phases/README.md`):** Quy định nguyên tắc **"Giao diện & chức năng giống hệt 1:1 bản gốc `app.netzero2050.vn`, đồng thời chủ động sửa triệt để các lỗi thực tế của web cũ (responsive, dính/đè phần tử, cắt mép, tương phản kém)"**.
+- **Tài nguyên gốc (`public/images/`):** Đồng bộ đủ 21 tệp logo/ảnh nền/icon gốc từ `d:\Workspace\netzero\public/` (`logo-cic-orange.png`, `logo-app-white.png`, `logo-app-green.png`, `logo-cic.png`, `banner_1751862532.png`, `background-dashboard.png`, `avatar.png`, `devicon_google.png`, `Facebook.png`, `facebook-img.png`, `youtube-img.png`, `linkedin-img.png`, `notification.png`, `head-icon.png`, `mode-icon.png`, `moon-icon.png`).
+- **Đồng bộ 1:1 cả 5 màn hình Phase 3B (giữ nguyên diện mạo gốc + sửa sạch các lỗi cũ):**
+  - `/customer/*`: Nền toàn màn hình ảnh rừng–đô thị `banner_1751862532.png` + cột trái kính mờ + logo đôi CIC & NetZero 2050 + input pill + nút gradient xanh + Google/Facebook/Đăng ký xếp dọc + floating MXH phải; sửa độ tương phản nhãn & lỗi đè chữ copyright đáy; bổ sung trường `"Đơn vị công tác *"` và checkbox điều khoản đúng `register.blade.php`.
+  - **SaaS Shell:** Chuyển Sidebar sang nền trắng dùng `logo-app-green.png` khớp 100% `left_menu.blade.php`; Top Bar có nút `"Tin nhanh"` gradient + marquee chạy chữ + chuông thông báo lọc `Tất cả / Chưa đọc` + tai nghe liệt kê bài **Hướng dẫn** + nút chuyển **Sáng/Tối** + menu phải (`Thông tin`, `Quản lý cơ sở`, `Quản lý account`, `Đăng xuất`); Footer dùng `logo-cic.png` xanh + floating MXH phải.
+  - **Dashboard (`/`):** Nền `background-dashboard.png` phủ lớp sáng dịu, 4 thẻ KPI (thẻ tổng gradient 3 cột Phạm vi + 3 thẻ trắng có sparkline 5 cột đứng, sửa lỗi cắt mép phải ở `1280px`), 3 biểu đồ Recharts xếp dọc full-width 1 hàng/biểu đồ (không đè chữ trục Y), Hoạt động mới nhất dạng thẻ bo tròn chữ xanh + phân trang đánh số `← 1 2 3 ... →`.
+  - **Hồ sơ (`/tai-khoan`), Cơ sở (`/tai-khoan/danh-sach-cong-ty`), Khách hàng (`/tai-khoan/danh-sach-user`):** Khớp 1:1 bố cục `profile.blade.php`, `company.blade.php` (có vòng tròn upload logo cơ sở + 6 ô dọc + bảng tiêu đề xanh lá) và `users.blade.php` (bổ sung trường **`Địa chỉ`** trong form, API và bảng + 4 checkbox phân quyền mặc định tick), vẫn giữ nguyên Modal xác nhận `ConfirmDialog` & `ToastBanner`, không đè Footer và responsive Mobile thẻ xếp tầng.
+
+---
+
 ## [2026-12-02] Giai đoạn 3B – Auth UI/API, SaaS Workspace Shell, Dashboard (Recharts) & Quản lý Tài khoản/Cơ sở
 
 ### 1. Phạm vi thay đổi
