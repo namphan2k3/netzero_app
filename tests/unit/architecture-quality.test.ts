@@ -179,4 +179,50 @@ describe("CIC NetZero Architecture & Code Quality Guards", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it("AQ-09: enforces complete 5-file structure for all domain feature modules and blocks cross-feature repo imports", () => {
+    const requiredFeatures = [
+      "master-data",
+      "companies",
+      "customers",
+      "emissions",
+      "articles",
+    ];
+    const requiredFiles = [
+      "schema.ts",
+      "repository.ts",
+      "mock.repo.ts",
+      "db.repo.ts",
+      "service.ts",
+    ];
+
+    const missing: string[] = [];
+    for (const feat of requiredFeatures) {
+      for (const reqFile of requiredFiles) {
+        const full = path.join(SRC_ROOT, "features", feat, reqFile);
+        if (!fs.existsSync(full)) {
+          missing.push(`features/${feat}/${reqFile}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+
+    const crossFeatureViolations: string[] = [];
+    for (const file of allFiles) {
+      const rel = toRel(file);
+      const featMatch = rel.match(/^features\/([^/]+)\//);
+      if (!featMatch) continue;
+      const currentFeature = featMatch[1];
+      const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+      for (const line of lines) {
+        const imp = line.match(
+          /@\/features\/([^/]+)\/(repository|mock\.repo|db\.repo)\b/,
+        );
+        if (imp && imp[1] !== currentFeature) {
+          crossFeatureViolations.push(`${rel}: ${line.trim()}`);
+        }
+      }
+    }
+    expect(crossFeatureViolations).toEqual([]);
+  });
 });

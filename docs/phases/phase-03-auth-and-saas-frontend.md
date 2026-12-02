@@ -8,8 +8,8 @@
 
 | Đợt | Tài liệu chi tiết | Phạm vi bàn giao | Trạng thái |
 | :--- | :--- | :--- | :---: |
-| **Đợt 3A** | [phase-03a-data-layer-and-auth-guard.md](./phase-03a-data-layer-and-auth-guard.md) | 5 Feature Modules 5-file (`master-data`, `companies`, `customers`, `emissions`, `articles`), Session Token + Revocation, Tenant Guard (5 cờ quyền + quota), Mail/OTP service & Unit Tests | ⏭️ Kế tiếp |
-| **Đợt 3B** | *(Sẽ lập spec `phase-03b-*.md` trước khi code)* | API + UI Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ tháng/năm/phạm vi), Quản lý Công ty & Tài khoản con (`/tai-khoan/*`) | ⬜ Chờ 3A |
+| **Đợt 3A** | [phase-03a-data-layer-and-auth-guard.md](./phase-03a-data-layer-and-auth-guard.md) | 5 Feature Modules 5-file (`master-data`, `companies`, `customers`, `emissions`, `articles`), Session Token + Revocation, Tenant Guard (5 cờ quyền + quota), Mail/OTP service & Unit Tests | ✅ Hoàn thành |
+| **Đợt 3B** | *(Sẽ lập spec `phase-03b-*.md` trước khi code)* | API + UI Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ tháng/năm/phạm vi), Quản lý Công ty & Tài khoản con (`/tai-khoan/*`) | ⏭️ Kế tiếp |
 | **Đợt 3C** | *(Sẽ lập spec `phase-03c-*.md` trước khi code)* | Toàn bộ màn hình nhập/sửa/xóa Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, Kết quả phát thải, Upload minh chứng Private Storage + Signed URL, Tin tức/Hướng dẫn/Chính sách | ⬜ Chờ 3B |
 
 ---

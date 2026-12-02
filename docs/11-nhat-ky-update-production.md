@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-02] Giai đoạn 3A – Tầng Data 5-File, Auth/Tenant Guard, Mail/OTP & Kiểm thử MCP
+
+### 1. Phạm vi thay đổi
+- Khóa quy chuẩn kiểm thử thực tế bắt buộc sau mỗi đợt bằng **Chrome DevTools MCP** (0 lỗi Console/Network, test E2E, so sánh giao diện Desktop/Mobile với `app.netzero2050.vn`) vào `AGENTS.md`, `.agent/workflows/before-commit.md`, `.agent/rules/04-do-and-dont.md` và `docs/phases/README.md`.
+- Xây đủ 5 Feature Modules chuẩn 5 file (`schema.ts`, `repository.ts`, `mock.repo.ts`, `db.repo.ts`, `service.ts`) nối qua `src/lib/repo-factory.ts`: `master-data`, `companies`, `customers`, `emissions`, `articles` (khóa cứng bằng `AQ-09`).
+- Xây lớp bảo mật & tiện ích server-only: `src/lib/auth/session-token.ts` (HMAC-SHA256 tách cookie `nz_customer_session` vs `nz_admin_session` + `session_revoked_at`), `src/lib/auth/tenant-guard.ts` (5 cờ quyền công ty `view/add/edit/delete/export`, chặn sub-user & `company_quota`), `src/lib/mail.ts` (`mock|smtp`), `src/lib/logger-db-sink.ts` (đẩy lỗi vào `cic_netzero.system_error_logs`).
+- Bổ sung `GET /api/master-data/summary`, `src/app/icon.svg` & `public/favicon.ico` (khắc phục lỗi 404 `/favicon.ico` được phát hiện trong lúc chạy Chrome DevTools MCP).
+
+### 2. Kết quả kiểm thử
+- `npm run ci:gate`: PASS (`11/11` file test, `45/45` test cases, `0` secret leaks, `0` lint warnings).
+- `npm run build`: PASS (`/`, `/_not-found`, `/api/health`, `/api/master-data/summary`, `/icon.svg`).
+- Chrome DevTools MCP (`http://127.0.0.1:3000`): **0 lỗi Console**, **15/15 Network 200 OK**, `/api/health` và `/api/master-data/summary` trả 200 kèm `X-Request-Id` và structured JSON log, `overflowX: false`.
+
+---
+
 ## [2026-12-02] Giai đoạn 2 – GHG Pure Calculation Engine (11 Nhánh) & Golden Regression Audit
 
 ### 1. Phạm vi thay đổi

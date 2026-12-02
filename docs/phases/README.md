@@ -16,7 +16,8 @@
 ## Tiêu chuẩn mở & đóng mỗi Giai đoạn
 1. **Đầu vào (Entry Gate):** Giai đoạn trước đạt `100%` DoD; tài liệu `phase-0X-*.md` được xác nhận phạm vi.
 2. **Đầu ra (Exit Gate):**
-   - `npm run ci:gate` PASS 100% (Secret Scan, Dependency Audit, Typecheck, ESLint 0 warning, Vitest, Smoke Test).
+   - `npm run ci:gate` PASS 100% (Secret Scan, Dependency Audit, Typecheck, ESLint 0 warning, Vitest, Seed Check, Smoke Test).
    - `npm run build` PASS 100%.
+   - **Kiểm thử thực tế bằng Chrome DevTools MCP:** mở app chạy thật tại `localhost:3000`, xác minh 0 lỗi Console/Network, test luồng chức năng và chụp ảnh đối chiếu giao diện Desktop/Mobile (với các đợt có UI: đối chiếu trực tiếp với bản gốc `app.netzero2050.vn`).
    - Cập nhật trạng thái trong [docs/04-task-board.md](../04-task-board.md) và ghi nhật ký mới trong [docs/11-nhat-ky-update-production.md](../11-nhat-ky-update-production.md).
    - Commit sạch theo chuẩn Conventional Commits tiếng Anh.

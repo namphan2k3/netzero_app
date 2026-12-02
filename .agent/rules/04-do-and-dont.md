@@ -11,6 +11,7 @@
 ## Luôn luôn
 - Đọc và duyệt tài liệu giai đoạn trong `docs/phases/phase-0X-*.md` trước khi viết code của giai đoạn đó (Phase-Gate).
 - Chạy `npm run ci:gate` và `npm run build` trước khi báo xong task.
+- Sau mỗi đợt/giai đoạn, khởi chạy app cục bộ và kiểm thử thực tế bằng **Chrome DevTools MCP** (0 lỗi Console/Network, test chức năng đầu-cuối, so sánh giao diện Desktop/Mobile với bản gốc khi làm UI).
 - Cập nhật tiến độ tại `docs/04-task-board.md` sau mỗi hạng mục hoàn thành.
 - Ghi mục mới vào `docs/11-nhat-ky-update-production.md` khi có thay đổi DB, Auth, Env, API hoặc Deploy.
 - Viết commit message tiếng Anh theo chuẩn Conventional Commits.

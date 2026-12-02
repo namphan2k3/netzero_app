@@ -47,7 +47,17 @@ const REQUIRED_FILES = [
   "src/lib/supabase.ts",
   "src/lib/repo-factory.ts",
   "src/lib/revalidate-public-paths.ts",
+  "src/lib/auth/session-token.ts",
+  "src/lib/auth/tenant-guard.ts",
+  "src/lib/mail.ts",
+  "src/lib/logger-db-sink.ts",
   "src/features/system/service.ts",
+  "src/features/master-data/service.ts",
+  "src/features/companies/service.ts",
+  "src/features/customers/service.ts",
+  "src/features/emissions/service.ts",
+  "src/features/articles/service.ts",
+  "src/app/api/master-data/summary/route.ts",
   "src/features/ghg-engine/index.ts",
   "src/features/ghg-engine/shared/units.ts",
   "src/features/ghg-engine/shared/gwp.ts",
@@ -80,5 +90,5 @@ if (missing.length > 0) {
 }
 
 console.log(
-  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0–2.`,
+  `[CI Smoke Test] PASSED – Đầy đủ ${REQUIRED_FILES.length}/${REQUIRED_FILES.length} tệp nền tảng Phase 0–3A.`,
 );

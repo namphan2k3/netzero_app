@@ -52,8 +52,13 @@ src/app/** & src/components/**  →  src/features/<entity>/service.ts  →  repo
 
 ---
 
-## 5. Checklist Bắt buộc Trước Khi Báo Xong (`/before-commit`)
-1. Chạy đầy đủ **`npm run ci:gate`** (Secret Scan → Dependency Audit → Typecheck → ESLint `--max-warnings=0` → Vitest → Smoke Test) — **100% PASS**.
+## 5. Checklist Bắt buộc Trước Khi Báo Xong (`/before-commit` & Kiểm thử Thực tế bằng MCP)
+1. Chạy đầy đủ **`npm run ci:gate`** (Secret Scan → Dependency Audit → Typecheck → ESLint `--max-warnings=0` → Vitest → Seed Check → Smoke Test) — **100% PASS**.
 2. Chạy `npm run build` để đảm bảo build production Next.js không lỗi.
-3. Cập nhật tiến độ tại `docs/04-task-board.md` và ghi log tại `docs/11-nhat-ky-update-production.md`.
-4. Commit message viết bằng **tiếng Anh** theo chuẩn Conventional Commits (`feat(...)`, `fix(...)`, `chore(...)`, `docs(...)`, `test(...)`).
+3. **Kiểm thử trực tiếp trên trình duyệt bằng Chrome DevTools MCP (BẮT BUỘC sau mỗi đợt/giai đoạn):**
+   - Khởi chạy server Next.js cục bộ (`localhost:3000`), dùng MCP `chrome-devtools` mở từng màn hình/API mới làm để kiểm tra:
+     - **0 lỗi Console** và **0 lỗi Network (4xx/5xx ngoài ý muốn)**.
+     - **Test chức năng đầu-cuối (E2E):** tương tác trực tiếp form, bộ lọc, phân quyền, trạng thái loading/rỗng/lỗi.
+     - **So sánh giao diện (Visual Parity):** với các đợt có UI (3B, 3C, 5), chụp ảnh màn hình Desktop & Mobile đối chiếu trực tiếp với bản gốc `app.netzero2050.vn` / Design System NetZero, đảm bảo không vỡ layout, không cuộn ngang bảng.
+4. Cập nhật tiến độ tại `docs/04-task-board.md` và ghi log tại `docs/11-nhat-ky-update-production.md`.
+5. Commit message viết bằng **tiếng Anh** theo chuẩn Conventional Commits (`feat(...)`, `fix(...)`, `chore(...)`, `docs(...)`, `test(...)`).

@@ -1,6 +1,6 @@
 # Giai đoạn 3A: Tầng Dữ liệu 5-File, Session/OTP Auth & Multi-Tenant Guard
 
-- **Trạng thái:** ⏭️ Sẵn sàng triển khai (Sub-phase đầu tiên của Giai đoạn 3: `3A → 3B → 3C`)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-02` — `ci:gate` PASS `45/45` tests + Chrome DevTools MCP 0 Console errors / 15/15 Network 200 OK)
 - **Thời gian dự kiến:** 3–4 ngày
 - **Phạm vi:** Xây dựng toàn bộ tầng backend domain chuẩn 5 file (`schema.ts`, `repository.ts`, `mock.repo.ts`, `db.repo.ts`, `service.ts`) + tầng bảo mật Auth & Multi-tenant Guard + Mail/OTP abstraction, **chưa làm UI phức tạp** — kiểm thử 100% ở mức service/guard/repository trước khi gắn giao diện ở Đợt 3B & 3C.
 

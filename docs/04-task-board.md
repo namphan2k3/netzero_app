@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0, 1 & 2 (GHG Pure Calculation Engine 11 nhánh + Golden Regression Tests 160 bản ghi)** → Chờ duyệt [phase-03-auth-and-saas-frontend.md](./phases/phase-03-auth-and-saas-frontend.md) để bắt đầu **Giai đoạn 3**.
+> Cập nhật lần cuối: **2026-12-02** | Trạng thái tổng thể: **Hoàn thành Giai đoạn 0, 1, 2 & Đợt 3A (Data Layer 5-File + Auth/Tenant Guard + Kiểm thử MCP)** → Sẵn sàng lập spec & triển khai **Đợt 3B**.
 
 ---
 
@@ -49,10 +49,10 @@
 - [x] Bổ sung `calculateProcessCementMonthly` cho luồng Import Excel Xi măng 12 tháng & ghi nhận 4 phát hiện dữ liệu lịch sử trong `docs/11-nhat-ky-update-production.md`.
 
 ## Giai đoạn 3: Auth, Multi-tenant & SaaS Frontend (`0%` – Chia 3 đợt `3A → 3B → 3C`) — [Spec](./phases/phase-03-auth-and-saas-frontend.md)
-### Đợt 3A: Tầng Data 5-File & Auth/Tenant Guard — [Spec 3A](./phases/phase-03a-data-layer-and-auth-guard.md)
-- [ ] 5 Feature Modules chuẩn 5 file (`master-data`, `companies`, `customers`, `emissions`, `articles`) + nối `src/lib/repo-factory.ts`.
-- [ ] Session Token HMAC + Revocation (`nz_customer_session` / `nz_admin_session`), Tenant Guard 5 cờ quyền (`view/add/edit/delete/export`) + `company_quota`, Mail/OTP service (`mock|smtp`), Logger DB Sink.
-- [ ] Unit Tests bảo mật Tenant Guard & Service CRUD + mở rộng `AQ-01` kiểm tra cấu trúc 5 file.
+### Đợt 3A: Tầng Data 5-File & Auth/Tenant Guard (`100%`) — [Spec 3A](./phases/phase-03a-data-layer-and-auth-guard.md)
+- [x] 5 Feature Modules chuẩn 5 file (`master-data`, `companies`, `customers`, `emissions`, `articles`) + nối `src/lib/repo-factory.ts`.
+- [x] Session Token HMAC + Revocation (`nz_customer_session` / `nz_admin_session`), Tenant Guard 5 cờ quyền (`view/add/edit/delete/export`) + `company_quota`, Mail/OTP service (`mock|smtp`), Logger DB Sink.
+- [x] Unit Tests bảo mật Tenant Guard & Service CRUD (`45/45` pass) + mở rộng `AQ-09` kiểm tra cấu trúc 5 file + kiểm thử live bằng Chrome DevTools MCP (0 lỗi Console, 15/15 Network 200 OK).
 ### Đợt 3B: Auth UI, Dashboard & Quản lý Công ty / Tài khoản con
 - [ ] Giao diện & API Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (biểu đồ), `/tai-khoan/*`.
 ### Đợt 3C: Nhập liệu Phạm vi 1/2, Cây xanh, Kết quả & Tin tức/Hướng dẫn

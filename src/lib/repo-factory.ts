@@ -1,4 +1,19 @@
 import "server-only";
+import { dbArticleRepo } from "@/features/articles/db.repo";
+import { mockArticleRepo } from "@/features/articles/mock.repo";
+import type { ArticleRepository } from "@/features/articles/repository";
+import { dbCompanyRepo } from "@/features/companies/db.repo";
+import { mockCompanyRepo } from "@/features/companies/mock.repo";
+import type { CompanyRepository } from "@/features/companies/repository";
+import { dbCustomerRepo } from "@/features/customers/db.repo";
+import { mockCustomerRepo } from "@/features/customers/mock.repo";
+import type { CustomerRepository } from "@/features/customers/repository";
+import { dbEmissionRepo } from "@/features/emissions/db.repo";
+import { mockEmissionRepo } from "@/features/emissions/mock.repo";
+import type { EmissionRepository } from "@/features/emissions/repository";
+import { dbMasterDataRepo } from "@/features/master-data/db.repo";
+import { mockMasterDataRepo } from "@/features/master-data/mock.repo";
+import type { MasterDataRepository } from "@/features/master-data/repository";
 import { env } from "@/lib/env";
 
 export type DataSourceMode = "mock" | "db";
@@ -19,4 +34,30 @@ export function resolveDataSource(
     }
   }
   return env.DATA_SOURCE;
+}
+
+export function getMasterDataRepo(): MasterDataRepository {
+  return resolveDataSource("MASTER_DATA") === "db"
+    ? dbMasterDataRepo
+    : mockMasterDataRepo;
+}
+
+export function getCompanyRepo(): CompanyRepository {
+  return resolveDataSource("COMPANIES") === "db" ? dbCompanyRepo : mockCompanyRepo;
+}
+
+export function getCustomerRepo(): CustomerRepository {
+  return resolveDataSource("CUSTOMERS") === "db"
+    ? dbCustomerRepo
+    : mockCustomerRepo;
+}
+
+export function getEmissionRepo(): EmissionRepository {
+  return resolveDataSource("EMISSIONS") === "db"
+    ? dbEmissionRepo
+    : mockEmissionRepo;
+}
+
+export function getArticleRepo(): ArticleRepository {
+  return resolveDataSource("ARTICLES") === "db" ? dbArticleRepo : mockArticleRepo;
 }

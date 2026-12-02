@@ -1,0 +1,165 @@
+import "server-only";
+import { z } from "zod";
+import { createSupabaseActorClient, getSupabaseClient } from "@/lib/supabase";
+import { ensureUuid, translatePgError } from "@/lib/types";
+import type { CustomerRepository } from "./repository";
+import { customerOtpSchema, customerProfileSchema } from "./schema";
+
+export const dbCustomerRepo: CustomerRepository = {
+  async findById(customerId) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .eq("id", customerId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async findByEmail(email) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .ilike("email", email.trim())
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async listSubUsers(parentCustomerId) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .eq("parent_customer_id", parentCustomerId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(translatePgError(error));
+    return z.array(customerProfileSchema).parse(data ?? []);
+  },
+
+  async createSubUser(parentCustomerId, input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? parentCustomerId);
+    const email = input.email.trim().toLowerCase();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .insert({
+        id: ensureUuid(),
+        parent_customer_id: parentCustomerId,
+        username: email.split("@")[0] ?? email,
+        full_name: input.fullName,
+        email,
+        phone_number: input.phoneNumber ?? null,
+        address: input.address ?? null,
+        company_quota: 0,
+        role: 2,
+        email_verified: true,
+        status: 1,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(translatePgError(error));
+    return customerProfileSchema.parse(data);
+  },
+
+  async updateProfile(customerId, input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? customerId);
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update({
+        full_name: input.fullName,
+        phone_number: input.phoneNumber ?? null,
+        address: input.address ?? null,
+        company_name: input.companyName ?? null,
+        company_field: input.companyField ?? null,
+      })
+      .eq("id", customerId)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async markEmailVerified(customerId) {
+    const supabase = createSupabaseActorClient(customerId);
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update({ email_verified: true, status: 1 })
+      .eq("id", customerId)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async revokeSessions(customerId) {
+    const revokedAt = new Date().toISOString();
+    const supabase = createSupabaseActorClient(customerId);
+    const { error } = await supabase
+      .from("customer_profiles")
+      .update({ session_revoked_at: revokedAt })
+      .eq("id", customerId);
+    if (error) throw new Error(translatePgError(error));
+    return revokedAt;
+  },
+
+  async createOtp(params) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_otps")
+      .insert({
+        id: ensureUuid(),
+        customer_id: params.customerId,
+        email: params.email.trim().toLowerCase(),
+        code_hash: params.codeHash,
+        purpose: params.purpose,
+        expires_at: params.expiresAt,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(translatePgError(error));
+    return customerOtpSchema.parse(data);
+  },
+
+  async findLatestActiveOtp(email, purpose) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_otps")
+      .select("*")
+      .eq("email", email.trim().toLowerCase())
+      .eq("purpose", purpose)
+      .is("consumed_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerOtpSchema.parse(data) : null;
+  },
+
+  async incrementOtpAttempts(otpId) {
+    const supabase = getSupabaseClient();
+    const { data: current } = await supabase
+      .from("customer_otps")
+      .select("attempts")
+      .eq("id", otpId)
+      .maybeSingle();
+    const next = ((current as { attempts?: number } | null)?.attempts ?? 0) + 1;
+    await supabase
+      .from("customer_otps")
+      .update({ attempts: next })
+      .eq("id", otpId);
+    return next;
+  },
+
+  async consumeOtp(otpId) {
+    const supabase = getSupabaseClient();
+    await supabase
+      .from("customer_otps")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("id", otpId);
+  },
+};
