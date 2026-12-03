@@ -348,8 +348,8 @@ export const CATALOG_CONFIGS: Record<
     },
     columns: [
       { key: "name", label: "Tên phạm vi / Nguồn" },
-      { key: "parent_id", label: "Phạm vi cha", kind: "relation", relationSource: "parentScopes" },
-      { key: "slug", label: "Slug" },
+      { key: "description", label: "Giới thiệu" },
+      { key: "note", label: "Lưu ý" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],

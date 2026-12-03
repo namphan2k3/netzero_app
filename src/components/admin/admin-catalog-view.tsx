@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -47,7 +46,16 @@ function formatCellText(
       ? String(val)
       : new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(val);
   }
-  return String(val);
+  const text = String(val);
+  if (col.key === "description" || col.key === "note") {
+    const raw =
+      typeof window !== "undefined"
+        ? new DOMParser().parseFromString(text, "text/html").body.textContent ?? ""
+        : text.replace(/<[^>]+>/g, " ");
+    const clean = raw.replace(/\s+/g, " ").trim();
+    return clean || "—";
+  }
+  return text;
 }
 
 export function AdminCatalogView({
@@ -228,22 +236,6 @@ export function AdminCatalogView({
         </button>
       </div>
 
-      {/* Quick cross-links for emissions */}
-      {resource === "emissions" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-xs">
-          <span className="font-semibold text-emerald-900">Bảng hệ số liên kết:</span>
-          <Link href="/admin/factors" className="rounded-lg bg-white px-2.5 py-1 font-semibold text-emerald-700 shadow-sm hover:bg-emerald-100">
-            Hệ số phát thải (EF)
-          </Link>
-          <Link href="/admin/leakages" className="rounded-lg bg-white px-2.5 py-1 font-semibold text-emerald-700 shadow-sm hover:bg-emerald-100">
-            Hệ số rò rỉ (MCL/XLNT)
-          </Link>
-          <Link href="/admin/processes" className="rounded-lg bg-white px-2.5 py-1 font-semibold text-emerald-700 shadow-sm hover:bg-emerald-100">
-            Hệ số Quá trình SX
-          </Link>
-        </div>
-      )}
-
       {/* Main Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         {/* Vietnamese Filter Toolbar */}
@@ -325,7 +317,7 @@ export function AdminCatalogView({
                         {col.label}
                       </th>
                     ))}
-                    <th className="w-28 rounded-tr-xl px-3 py-3 text-center font-bold">
+                    <th className="w-40 rounded-tr-xl px-3 py-3 text-center font-bold">
                       Hành động
                     </th>
                   </tr>
@@ -360,6 +352,10 @@ export function AdminCatalogView({
                             >
                               {row[col.key] === 1 ? "Hiển thị" : "Ẩn"}
                             </span>
+                          ) : col.key === "description" || col.key === "note" ? (
+                            <p className="line-clamp-2 max-w-xs text-slate-600">
+                              {formatCellText(row, col, optionLabelMaps)}
+                            </p>
                           ) : (
                             formatCellText(row, col, optionLabelMaps)
                           )}
@@ -374,17 +370,19 @@ export function AdminCatalogView({
                               setEditingRow(row);
                               setModalOpen(true);
                             }}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="h-3 w-3" />
+                            Sửa
                           </button>
                           <button
                             type="button"
                             aria-label="Xóa"
                             onClick={() => setDeletingRow(row)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3 w-3" />
+                            Xóa
                           </button>
                         </div>
                       </td>

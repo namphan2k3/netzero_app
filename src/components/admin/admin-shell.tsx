@@ -9,17 +9,16 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Droplets,
   ExternalLink,
-  Factory,
   Flame,
   Gauge,
   Globe,
   Layers,
   LayoutDashboard,
   LogOut,
+  Maximize2,
   Menu,
-  Sliders,
+  Settings,
   TreePine,
   User,
   Users,
@@ -54,12 +53,6 @@ function renderNavIcon(icon: AdminNavItem["icon"], className = "h-4 w-4 shrink-0
       return <Calendar className={className} />;
     case "emission":
       return <Gauge className={className} />;
-    case "factor":
-      return <Sliders className={className} />;
-    case "leakage":
-      return <Droplets className={className} />;
-    case "process":
-      return <Factory className={className} />;
     case "tree":
       return <TreePine className={className} />;
     case "steel":
@@ -265,27 +258,60 @@ export function AdminWorkspaceShell({
               href={href}
               title={item.label}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                 active
                   ? "bg-emerald-600 text-white shadow-sm"
                   : "text-slate-700 hover:bg-slate-100"
               }`}
             >
               {renderNavIcon(item.icon)}
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {!collapsed && <span className="leading-snug">{item.label}</span>}
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-2.5">
+      {/* Bottom green utility bar matching legacy app.netzero2050.vn/admin 1:1 */}
+      <div className="grid grid-cols-4 bg-emerald-600 text-white">
+        <Link
+          href="/admin/profile"
+          title="Hồ sơ & Cài đặt"
+          className="flex h-11 items-center justify-center hover:bg-emerald-700"
+        >
+          <Settings className="h-4 w-4" />
+        </Link>
         <button
           type="button"
-          onClick={() => void handleLogout()}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+          title="Toàn màn hình"
+          onClick={() => {
+            if (typeof document !== "undefined") {
+              if (!document.fullscreenElement) {
+                void document.documentElement.requestFullscreen?.();
+              } else {
+                void document.exitFullscreen?.();
+              }
+            }
+          }}
+          className="flex h-11 items-center justify-center hover:bg-emerald-700"
         >
-          <LogOut className="h-4 w-4 shrink-0" />
-          {!collapsed && <span>Đăng xuất quản trị</span>}
+          <Maximize2 className="h-4 w-4" />
+        </button>
+        <Link
+          href="/"
+          prefetch={false}
+          title="Truy cập trang SaaS"
+          className="flex h-11 items-center justify-center hover:bg-emerald-700"
+        >
+          <ExternalLink className="h-4 w-4" />
+        </Link>
+        <button
+          type="button"
+          title="Đăng xuất quản trị"
+          aria-label="Đăng xuất quản trị"
+          onClick={() => void handleLogout()}
+          className="flex h-11 items-center justify-center hover:bg-rose-600"
+        >
+          <LogOut className="h-4 w-4" />
         </button>
       </div>
     </div>

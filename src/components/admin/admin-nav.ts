@@ -17,9 +17,6 @@ export interface AdminNavItem {
     | "gas"
     | "annual"
     | "emission"
-    | "factor"
-    | "leakage"
-    | "process"
     | "tree"
     | "steel"
     | "scope"
@@ -30,10 +27,15 @@ export interface AdminNavItem {
   children?: AdminNavChild[];
 }
 
+/**
+ * Cây menu 1:1 với sidebar của `https://app.netzero2050.vn/admin`
+ * (bổ sung mục Tổng quan ở đầu để khắc phục lỗi HTTP 500 `/admin/dashboards` bản gốc).
+ * 3 bảng hệ số liên kết (`factors`, `leakages`, `processes`) đi vào trực tiếp từ nút `Hệ số PT` trong `Quản lý loại hình phát thải`.
+ */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
     id: "dashboards",
-    label: "Tổng quan hệ thống",
+    label: "Tổng quan",
     href: "/admin/dashboards",
     icon: "dashboard",
     roles: ["admin", "staff"],
@@ -72,30 +74,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     implemented: true,
   },
   {
-    id: "factors",
-    label: "Hệ số phát thải (EF)",
-    href: "/admin/factors",
-    icon: "factor",
-    roles: ["admin", "staff"],
-    implemented: true,
-  },
-  {
-    id: "leakages",
-    label: "Hệ số rò rỉ (MCL/XLNT)",
-    href: "/admin/leakages",
-    icon: "leakage",
-    roles: ["admin", "staff"],
-    implemented: true,
-  },
-  {
-    id: "processes",
-    label: "Quá trình sản xuất",
-    href: "/admin/processes",
-    icon: "process",
-    roles: ["admin", "staff"],
-    implemented: true,
-  },
-  {
     id: "green_trees",
     label: "Quản lý hệ số hấp thụ cây",
     href: "/admin/green_trees",
@@ -117,7 +95,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     icon: "scope",
     roles: ["admin", "staff"],
     children: [
-      { label: "Tất cả phạm vi", href: "/admin/scopes", roles: ["admin", "staff"], implemented: true },
       { label: "Phạm vi 1", href: "/admin/scopes?id=1", roles: ["admin", "staff"], implemented: true },
       { label: "Phạm vi 2", href: "/admin/scopes?id=2", roles: ["admin", "staff"], implemented: true },
       { label: "Phạm vi 3", href: "/admin/scopes?id=3", roles: ["admin", "staff"], implemented: true },
@@ -146,7 +123,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
       { label: "Quản lý chuyển hướng", href: "/admin/redirects", roles: ["admin", "staff", "user"], implemented: false },
       { label: "Quản lý sitemap", href: "/admin/sitemaps", roles: ["admin"], implemented: false },
       { label: "Quản lý người dùng", href: "/admin/users", roles: ["admin"], implemented: false },
-      { label: "Cài đặt website", href: "/admin/info", roles: ["admin", "staff"], implemented: false },
+      { label: "Cài đặt", href: "/admin/info", roles: ["admin", "staff"], implemented: false },
     ],
   },
 ];

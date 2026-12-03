@@ -3,10 +3,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminCatalogView } from "@/components/admin/admin-catalog-view";
 import {
+  AdminGroupedCatalogView,
+  type GroupedCatalogResource,
+} from "@/components/admin/admin-grouped-catalog-view";
+import {
   CATALOG_CONFIGS,
   isAdminCatalogResource,
 } from "@/features/admin-catalogs/registry";
 import { requireAdminSession } from "@/lib/auth/tenant-guard";
+
+const GROUPED_RESOURCES = new Set<string>(["gases", "emissions", "steels"]);
 
 export async function generateMetadata({
   params,
@@ -44,7 +50,13 @@ export default async function AdminCatalogPage({
 
   return (
     <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-200/70" />}>
-      <AdminCatalogView resource={params.resource} />
+      {GROUPED_RESOURCES.has(params.resource) ? (
+        <AdminGroupedCatalogView
+          resource={params.resource as GroupedCatalogResource}
+        />
+      ) : (
+        <AdminCatalogView resource={params.resource} />
+      )}
     </Suspense>
   );
 }

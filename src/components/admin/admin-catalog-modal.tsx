@@ -60,6 +60,7 @@ export function AdminCatalogModal({
   }, [open, config, editingRow]);
 
   if (!open) return null;
+  const isEdit = Boolean(editingRow?.id);
 
   async function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
@@ -94,7 +95,7 @@ export function AdminCatalogModal({
             id="catalog-modal-title"
             className="text-base font-bold text-slate-900"
           >
-            {editingRow
+            {isEdit
               ? `Cập nhật ${config.singular}`
               : `Thêm mới ${config.singular}`}
           </h2>
@@ -269,7 +270,7 @@ export function AdminCatalogModal({
               className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold shadow-sm disabled:opacity-60"
             >
               <Save className="h-3.5 w-3.5" />
-              {saving ? "Đang lưu..." : editingRow ? "Lưu cập nhật" : "Thêm mới"}
+              {saving ? "Đang lưu..." : isEdit ? "Lưu cập nhật" : "Thêm mới"}
             </button>
           </div>
         </form>

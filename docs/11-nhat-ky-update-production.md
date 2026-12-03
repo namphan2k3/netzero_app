@@ -24,6 +24,15 @@
   - Đăng nhập `admin` / `admin_cic` → `/admin/dashboards` khớp chính xác số liệu production (`29` khách hàng, `22` cơ sở, `3` admin, `23` nhiên liệu, `2` hệ số năm, `8` quá trình, `60` mốc cây xanh, `120` hệ số EF, `137` GWP, `14` rò rỉ, `13` thép, `12` phạm vi, `8` audit logs).
   - Kiểm thử trực tiếp 13/13 tuyến `/admin/*` trả HTTP `200`; bấm trực tiếp nút Thêm (`2031: 0,5432`) → Sửa (`0,5111`) → Xóa qua `ConfirmDialog` trên `/admin/annuals` (PostgreSQL `cic_netzero`), kiểm thử phân trang `/admin/green_trees` (`Trang 1/4 → 2/4`) & Mobile drawer — **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`**.
 
+### 4. Đối chiếu 1:1 từng màn hình với `app.netzero2050.vn/admin` & Tinh chỉnh Đợt 5A
+- **Bảng nhóm cha-con 1:1 (`src/components/admin/admin-grouped-catalog-view.tsx`):** Thay bảng phẳng bằng bố cục cha-con giống hệt web cũ cho 3 màn hình:
+  - `/admin/gases`: 2 nhóm cha (`AR5`, `AR6`) → danh sách cuộn khí bên trong (`CO2 = 1 [Sửa] [Xóa]`) + nút `+ Thêm khí` tự điền sẵn nhóm cha.
+  - `/admin/emissions`: 7 nhóm nguồn phát thải cha → danh sách loại hình con kèm nút xanh **`Hệ số PT`** / **`Hệ số rò rỉ`** / **`Quá trình SX`** dẫn thẳng sang `/admin/factors?emissionId=...`, `/admin/leakages`, `/admin/processes` + nút `+ Thêm loại hình phát thải`.
+  - `/admin/steels`: 4 giai đoạn luyện thép → danh sách hệ số `CO₂ / CH₄` + nút `+ Thêm hệ số`.
+- **Sidebar 1:1 & Thanh tiện ích xanh đáy (`admin-nav.ts`, `admin-shell.tsx`):** Gỡ 3 mục dư trên menu trái (truy cập qua nút `Hệ số PT` trong `Loại hình phát thải` đúng bản cũ, vẫn giữ đường dẫn trực tiếp & thẻ nhanh trên Dashboard), sửa triệt để chữ `"Quản lý hệ số phát thải n..."` bị cắt (`truncated: false` cho toàn bộ menu) và bổ sung thanh 4 nút tiện ích xanh đáy Sidebar (`Cài đặt`, `Toàn màn hình`, `Trang SaaS`, `Đăng xuất`).
+- **Nút hành động & Cột Phạm vi (`admin-catalog-view.tsx`, `registry.ts`):** Đổi nút biểu tượng sang nút có nhãn rõ ràng **`Sửa`** (xanh dương) & **`Xóa`** (đỏ); bổ sung 2 cột **`Giới thiệu`** & **`Lưu ý`** trên `/admin/scopes?id=1|2|3|12` kèm giải mã HTML entity (`DOMParser`) để hiển thị tiếng Việt có dấu sạch hoàn toàn (`v&agrave;` → `và`, `Lưu &yacute;` → `Lưu ý`).
+- **Kiểm chứng lại sau tinh chỉnh:** `npm run ci:gate` + `npm run build` PASS 100%, xác minh trực tiếp qua Chrome DevTools MCP các màn `/admin/gases`, `/admin/emissions` → click `Hệ số PT` sang `/admin/factors?emissionId=...` (tự lọc đúng 33 hệ số `Công nghiệp năng lượng`), `/admin/steels`, `/admin/scopes?id=1`, `/admin/fueles` trên Desktop (`1280×800`) và Mobile (`390×844`) — **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`**.
+
 ---
 
 ## [2026-12-03] Giai đoạn 4 – Đợt 4B: 3 Bộ Xuất Báo cáo Kiểm kê (Word `.docx` A4 2 Trang, Excel Chi tiết `.xlsx` 2 Sheet, Admin Khách hàng `.xlsx`)
