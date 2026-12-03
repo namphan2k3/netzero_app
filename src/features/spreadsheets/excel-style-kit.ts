@@ -243,8 +243,20 @@ export function buildReferenceSheet(
 }
 
 /**
+ * Chooses clean Excel number format without trailing comma on integers
+ * (avoids Excel displaying `10,` or `148.273,` when using `#,##0.##`).
+ */
+export function smartNumericFormat(value: unknown): string {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Number.isInteger(value) ? "#,##0" : "#,##0.00";
+  }
+  return "General";
+}
+
+/**
  * Computes explicit padded widths for EVERY column so Vietnamese text and dropdowns
- * NEVER open squished ("dính 1 cục") in Excel or LibreOffice.
+ * NEVER open squished ("dính 1 cục") in Excel or LibreOffice, and configures A4
+ * Landscape Fit-to-1-Page-Wide print layout.
  */
 export function applySmartColumnWidths(
   sheet: ExcelJS.Worksheet,
@@ -278,6 +290,23 @@ export function applySmartColumnWidths(
     const computed = Math.ceil(longest * 1.25 + 6 + dropdownBonus);
     col.width = Math.min(maxW, Math.max(minW, computed));
   }
+
+  sheet.pageSetup = {
+    paperSize: 9, // A4
+    orientation: "landscape",
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+    horizontalCentered: true,
+    margins: {
+      left: 0.35,
+      right: 0.35,
+      top: 0.45,
+      bottom: 0.45,
+      header: 0.2,
+      footer: 0.2,
+    },
+  };
 }
 
 export interface DataValidationSpec {
@@ -356,7 +385,7 @@ export function buildStandardDataSheet(
         wrapText: true,
       };
       if (numericSet.has(colNumber)) {
-        cell.numFmt = "#,##0.##";
+        cell.numFmt = smartNumericFormat(cell.value);
       } else if (dateSet.has(colNumber)) {
         cell.numFmt = "@";
       }

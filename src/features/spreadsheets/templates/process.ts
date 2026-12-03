@@ -7,6 +7,7 @@ import {
   EXCEL_COLORS,
   formatVnTemplateDate,
   REF_SHEET_NAME,
+  smartNumericFormat,
   THIN_BORDER,
 } from "../excel-style-kit";
 import {
@@ -127,7 +128,7 @@ export function buildProcessCementTemplateWorkbook(
         cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
       } else if (colNumber >= 4 && typeof cell.value === "number") {
         cell.alignment = { horizontal: "right", vertical: "middle" };
-        cell.numFmt = "#,##0.##";
+        cell.numFmt = smartNumericFormat(cell.value);
       } else {
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       }

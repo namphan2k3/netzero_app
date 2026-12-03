@@ -3,6 +3,7 @@ import {
   applySmartColumnWidths,
   EXCEL_COLORS,
   sanitizeFormulaCell,
+  smartNumericFormat,
   THIN_BORDER,
 } from "@/features/spreadsheets/excel-style-kit";
 import { formatReportVnDate, type ResultsReportInput } from "./types";
@@ -313,7 +314,7 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
       if (numericCols.has(col)) {
         cell.alignment = { horizontal: col === 1 ? "center" : "right", vertical: "middle" };
         if (typeof cell.value === "number" && col !== 1 && col !== 23) {
-          cell.numFmt = "#,##0.##";
+          cell.numFmt = smartNumericFormat(cell.value);
         }
       } else if (leftCols.has(col)) {
         cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };

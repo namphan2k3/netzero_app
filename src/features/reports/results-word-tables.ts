@@ -119,9 +119,9 @@ export function buildResultsSummaryTable(input: ResultsReportInput): Table {
     tableHeader: true,
     children: [
       { label: "Phạm vi", width: 22, align: AlignmentType.CENTER },
-      { label: "Nguồn phát thải", width: 42, align: AlignmentType.LEFT },
+      { label: "Nguồn phát thải", width: 38, align: AlignmentType.LEFT },
       { label: "Lượng phát thải (tấn CO₂e)", width: 24, align: AlignmentType.RIGHT },
-      { label: "%", width: 12, align: AlignmentType.RIGHT },
+      { label: "%", width: 16, align: AlignmentType.RIGHT },
     ].map(
       (col) =>
         new TableCell({
@@ -172,7 +172,7 @@ export function buildResultsSummaryTable(input: ResultsReportInput): Table {
               ],
             }),
             new TableCell({
-              width: { size: 42, type: WidthType.PERCENTAGE },
+              width: { size: 38, type: WidthType.PERCENTAGE },
               borders: WORD_THIN_BORDER,
               margins: WORD_CELL_MARGINS,
               verticalAlign: VerticalAlign.CENTER,
@@ -191,7 +191,7 @@ export function buildResultsSummaryTable(input: ResultsReportInput): Table {
               ],
             }),
             new TableCell({
-              width: { size: 12, type: WidthType.PERCENTAGE },
+              width: { size: 16, type: WidthType.PERCENTAGE },
               borders: WORD_THIN_BORDER,
               margins: WORD_CELL_MARGINS,
               verticalAlign: VerticalAlign.CENTER,
