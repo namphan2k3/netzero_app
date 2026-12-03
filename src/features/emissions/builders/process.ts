@@ -5,6 +5,7 @@ import {
   calculateProcessCement,
   calculateProcessCoal,
   calculateProcessSteel,
+  parseDecimalInput,
   resolveSteelStageChildren,
 } from "@/features/ghg-engine";
 import type { NewEmissionRecordPayload } from "../schema";
@@ -167,7 +168,7 @@ export function buildProcessPayloads(
       ch4Factor: number;
     }> = [];
 
-    if (gd1Row && Number(input.cokeAmount) > 0) {
+    if (gd1Row && parseDecimalInput(input.cokeAmount) > 0) {
       stages.push({
         steelId: gd1Row.id,
         amount: input.cokeAmount,
@@ -175,7 +176,7 @@ export function buildProcessPayloads(
         ch4Factor: gd1Row.ch4_factor ?? 0,
       });
     }
-    if (gd2Row && Number(input.sinterAmount) > 0) {
+    if (gd2Row && parseDecimalInput(input.sinterAmount) > 0) {
       stages.push({
         steelId: gd2Row.id,
         amount: input.sinterAmount,
@@ -183,7 +184,7 @@ export function buildProcessPayloads(
         ch4Factor: gd2Row.ch4_factor ?? 0,
       });
     }
-    if (gd3ProductRow && Number(input.ironProductAmount) > 0) {
+    if (gd3ProductRow && parseDecimalInput(input.ironProductAmount) > 0) {
       stages.push({
         steelId: gd3ProductRow.id,
         amount: input.ironProductAmount,
@@ -191,7 +192,7 @@ export function buildProcessPayloads(
         ch4Factor: gd3ProductRow.ch4_factor ?? 0,
       });
     }
-    if (gd3TransferRow && Number(input.ironToSteelAmount) > 0) {
+    if (gd3TransferRow && parseDecimalInput(input.ironToSteelAmount) > 0) {
       stages.push({
         steelId: gd3TransferRow.id,
         amount: input.ironToSteelAmount,
@@ -202,7 +203,7 @@ export function buildProcessPayloads(
 
     for (const row of input.furnaceRows) {
       const furnace = gd4.find((s) => s.id === row.steelId);
-      if (furnace && Number(row.amount) > 0) {
+      if (furnace && parseDecimalInput(row.amount) > 0) {
         stages.push({
           steelId: furnace.id,
           amount: row.amount,

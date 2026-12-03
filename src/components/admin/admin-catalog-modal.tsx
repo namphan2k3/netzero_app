@@ -181,6 +181,7 @@ export function AdminCatalogModal({
                     </label>
                     <select
                       id={id}
+                      required={field.required}
                       value={String(values[field.name] ?? "")}
                       onChange={(e) =>
                         setValues((prev) => ({
@@ -213,6 +214,7 @@ export function AdminCatalogModal({
                     <textarea
                       id={id}
                       rows={3}
+                      required={field.required}
                       value={String(values[field.name] ?? "")}
                       onChange={(e) =>
                         setValues((prev) => ({

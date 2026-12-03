@@ -33,23 +33,31 @@ export function ExcelImportDialog({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<ImportRowError[]>([]);
 
+  const onCloseRef = useRef(onClose);
+  const uploadingRef = useRef(uploading);
+  onCloseRef.current = onClose;
+  uploadingRef.current = uploading;
+
   useEffect(() => {
     if (!open) return;
     setSelectedFile(null);
     setErrorMessage(null);
     setRowErrors([]);
+  }, [open, spreadsheetType]);
 
+  useEffect(() => {
+    if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !uploading) onClose();
+      if (e.key === "Escape" && !uploadingRef.current) onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, uploading, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

@@ -109,7 +109,7 @@ export function AuthSplitShell({
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-caption-min text-emerald-300">
               <a
-                href={siteConfig.contact.landingUrl}
+                href={siteConfig.contact.website}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:underline"

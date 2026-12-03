@@ -51,6 +51,48 @@
     background-image: none;
     @apply bg-slate-900;
   }
+
+  /* Complete high-contrast Dark Theme overrides for SaaS Workspace */
+  html.dark-theme header,
+  html.dark-theme aside,
+  html.dark-theme footer {
+    @apply border-slate-700 bg-slate-900/95 text-slate-100;
+  }
+
+  html.dark-theme main .bg-white,
+  html.dark-theme main .bg-white\/95,
+  html.dark-theme main .bg-slate-50,
+  html.dark-theme main .bg-slate-50\/60,
+  html.dark-theme main .bg-slate-50\/70 {
+    @apply border-slate-700 bg-slate-800 text-slate-100;
+  }
+
+  html.dark-theme main h1,
+  html.dark-theme main h2,
+  html.dark-theme main h3,
+  html.dark-theme main .text-slate-900,
+  html.dark-theme main .text-slate-800,
+  html.dark-theme header .text-slate-900,
+  html.dark-theme header .text-slate-800,
+  html.dark-theme aside .text-slate-800,
+  html.dark-theme aside .text-slate-700,
+  html.dark-theme footer .text-slate-800,
+  html.dark-theme footer .text-slate-700 {
+    @apply text-slate-100;
+  }
+
+  html.dark-theme main .text-slate-600,
+  html.dark-theme main .text-slate-500,
+  html.dark-theme aside .text-slate-600,
+  html.dark-theme aside .text-slate-500 {
+    @apply text-slate-300;
+  }
+
+  html.dark-theme input,
+  html.dark-theme select,
+  html.dark-theme textarea {
+    @apply border-slate-600 bg-slate-800 text-slate-100;
+  }
 }
 
 @keyframes nz-marquee {

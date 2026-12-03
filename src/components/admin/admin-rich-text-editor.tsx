@@ -35,6 +35,7 @@ export function AdminRichTextEditor({
   placeholder = "Nhập nội dung bài viết tại đây...",
 }: AdminRichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement | null>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const [sourceMode, setSourceMode] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -45,6 +46,27 @@ export function AdminRichTextEditor({
       editorRef.current.innerHTML = sanitizeClientHtml(value);
     }
   }, [value, sourceMode]);
+
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (
+      sel &&
+      sel.rangeCount > 0 &&
+      editorRef.current?.contains(sel.anchorNode)
+    ) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    if (!editorRef.current) return;
+    editorRef.current.focus();
+    const sel = window.getSelection();
+    if (sel && savedRangeRef.current) {
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
+  }
 
   function exec(command: string, arg?: string) {
     if (sourceMode || !editorRef.current) return;
@@ -59,7 +81,7 @@ export function AdminRichTextEditor({
       return;
     }
     if (!editorRef.current) return;
-    editorRef.current.focus();
+    restoreSelection();
     document.execCommand("insertHTML", false, snippet);
     onChange(sanitizeClientHtml(editorRef.current.innerHTML));
   }
@@ -67,7 +89,25 @@ export function AdminRichTextEditor({
   function handleInsertLink() {
     const clean = linkUrl.trim();
     if (clean && /^https?:\/\//i.test(clean)) {
-      exec("createLink", clean);
+      if (sourceMode) {
+        onChange(`${value}<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>`);
+      } else {
+        restoreSelection();
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) {
+          document.execCommand("createLink", false, clean);
+        } else {
+          const safeHref = clean.replace(/"/g, "&quot;");
+          document.execCommand(
+            "insertHTML",
+            false,
+            `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`,
+          );
+        }
+        if (editorRef.current) {
+          onChange(sanitizeClientHtml(editorRef.current.innerHTML));
+        }
+      }
     }
     setLinkOpen(false);
     setLinkUrl("https://");
@@ -141,7 +181,10 @@ export function AdminRichTextEditor({
         <button
           type="button"
           title="Chèn liên kết"
-          onClick={() => setLinkOpen((v) => !v)}
+          onClick={() => {
+            saveSelection();
+            setLinkOpen((v) => !v);
+          }}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-200/70"
         >
           <LinkIcon className="h-3.5 w-3.5" />
@@ -149,7 +192,10 @@ export function AdminRichTextEditor({
         <button
           type="button"
           title="Chèn ảnh từ thư viện"
-          onClick={() => setMediaOpen(true)}
+          onClick={() => {
+            saveSelection();
+            setMediaOpen(true);
+          }}
           className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
         >
           <ImageIcon className="h-3.5 w-3.5" />

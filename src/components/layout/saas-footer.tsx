@@ -18,7 +18,7 @@ export function SaasFooter() {
         <span>Sản phẩm này của {siteConfig.organization}</span>
         <span className="text-slate-400">|</span>
         <Link
-          href="/tin-tuc"
+          href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
           prefetch={false}
           className="font-medium text-slate-800 hover:text-brand-primary hover:underline"
         >

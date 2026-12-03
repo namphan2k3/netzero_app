@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 interface ArticleDetailProps {
   article: {
     id: string;
     title: string;
     slug: string;
+    summary?: string | null;
     contentHtml: string;
+    externalLink?: string | null;
     imageUrl: string | null;
     categoryLabel: string;
     articleType: "news" | "guide" | "term";
@@ -104,10 +106,31 @@ export function ArticleDetailView({ article, unreadCount }: ArticleDetailProps) 
           {article.title}
         </h1>
 
-        <div
-          className="space-y-4 text-sm leading-7 text-slate-700 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:ml-5 [&_li]:list-disc [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:p-2"
-          dangerouslySetInnerHTML={{ __html: article.contentHtml }}
-        />
+        {article.contentHtml ? (
+          <div
+            className="space-y-4 text-sm leading-7 text-slate-700 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:ml-5 [&_li]:list-disc [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:p-2"
+            dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+          />
+        ) : (
+          <div className="space-y-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-5 text-sm text-slate-700">
+            {article.summary && <p className="leading-7">{article.summary}</p>}
+            {article.externalLink && /^https?:\/\//i.test(article.externalLink) ? (
+              <div>
+                <a
+                  href={article.externalLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nz-btn-green inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm"
+                >
+                  Đọc bài viết đầy đủ tại trang nguồn
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ) : (
+              <p className="text-slate-500">Nội dung bài viết đang được cập nhật.</p>
+            )}
+          </div>
+        )}
       </article>
     </div>
   );

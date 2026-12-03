@@ -35,11 +35,13 @@ function stripHtmlTags(raw: string): string {
 }
 
 async function resolveExportSiteSettings(): Promise<{
+  exportEnabled: boolean;
   legalDescription: string;
   footerNote: string;
 }> {
   try {
     const data = await cmsService.getSiteSettingsRaw();
+    const exportEnabled = data?.export_enabled !== false;
     const desc =
       typeof data?.export_description === "string" &&
       data.export_description.trim().length > 0
@@ -50,9 +52,10 @@ async function resolveExportSiteSettings(): Promise<{
       data.export_footer.trim().length > 0
         ? stripHtmlTags(data.export_footer)
         : DEFAULT_EXPORT_FOOTER_NOTE;
-    return { legalDescription: desc, footerNote: footer };
+    return { exportEnabled, legalDescription: desc, footerNote: footer };
   } catch {
     return {
+      exportEnabled: true,
       legalDescription: DEFAULT_EXPORT_LEGAL_DESCRIPTION,
       footerNote: DEFAULT_EXPORT_FOOTER_NOTE,
     };
@@ -121,6 +124,14 @@ export const reportsService = {
       }),
       resolveExportSiteSettings(),
     ]);
+
+    if (!siteCopy.exportEnabled) {
+      throw new AuthGuardError(
+        403,
+        "EXPORT_DISABLED",
+        "Quản trị viên hệ thống hiện đang tạm tắt chức năng xuất báo cáo.",
+      );
+    }
 
     const c = headerCompanyEntry.company;
     const companyInfo: ReportCompanyInfo = {

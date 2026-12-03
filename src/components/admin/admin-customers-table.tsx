@@ -172,11 +172,18 @@ export function AdminCustomersTable({
                 </div>
                 <div className="truncate text-slate-600">{c.email}</div>
               </div>
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${CUSTOMER_STATUS_META[c.status].badge}`}
+              <select
+                aria-label={`Trạng thái ${c.email}`}
+                value={String(c.status)}
+                onChange={(e) =>
+                  onStatusChange(c, Number(e.target.value) as 0 | 1 | 2)
+                }
+                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold outline-none ${CUSTOMER_STATUS_META[c.status].badge}`}
               >
-                {CUSTOMER_STATUS_META[c.status].label}
-              </span>
+                <option value="1">Kích hoạt</option>
+                <option value="0">Chưa kích hoạt</option>
+                <option value="2">Khóa tài khoản</option>
+              </select>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 text-slate-600">
               <div>SĐT: {c.phone_number || "—"}</div>

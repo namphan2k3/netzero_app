@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ChevronLeft,
@@ -63,19 +63,23 @@ export function InventoryTable({
 
   const permByCompany = new Map(companies.map((c) => [c.id, c.permissions]));
   const canBulkDelete = companies.some((c) => c.permissions.canDelete);
+  const deletableIds = rows
+    .filter((r) => permByCompany.get(r.companyId)?.canDelete)
+    .map((r) => r.id);
+
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [rows]);
 
   const allChecked =
-    rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
+    deletableIds.length > 0 &&
+    deletableIds.every((id) => selectedIds.includes(id));
 
   function toggleAll() {
     if (allChecked) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(
-        rows
-          .filter((r) => permByCompany.get(r.companyId)?.canDelete)
-          .map((r) => r.id),
-      );
+      setSelectedIds(deletableIds);
     }
   }
 

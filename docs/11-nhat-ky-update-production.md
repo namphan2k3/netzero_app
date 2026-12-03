@@ -4,6 +4,34 @@
 
 ---
 
+## [2026-12-03] Hậu kiểm Toàn hệ thống 4 Subagents (Legacy Parity & Full Button Audit) – Khắc phục 15 Điểm lỗi & Xác minh Production
+
+### 1. Phạm vi Kiểm thử Đối chiếu 1:1 với Bản cũ (`https://app.netzero2050.vn`)
+- **4 Subagents chuyên biệt** đã rà soát đồng thời mã nguồn Laravel (`d:\Workspace\netzero`) ↔ Next.js (`D:\Workspace\netzero-web`) và chạy thử toàn bộ chức năng/nút bấm thực tế trên cả 2 phân hệ **Khách hàng SaaS** (Auth, Topbar, Sidebar, Dashboard, Tài khoản/Công ty/User con, 7 màn hình tính phát thải + 11 nhánh công thức + 11 template Excel, Kết quả phát thải `1.539.807,53 tấn CO₂e` & xuất Word/Excel, Tin tức/Hướng dẫn) và **Quản trị Admin CMS** (10 danh mục GHG, Khách hàng/Công ty/User con, Tài khoản quản trị 3 vai trò, Banner/Media, Bài viết/RichTextEditor, Chuyển hướng SEO, Sitemap XML, Cài đặt Website, Đăng xuất & Guard).
+
+### 2. 15 Lỗi & Điểm chênh lệch Đã Khắc phục
+1. **Excel Import Dialog (`src/components/emissions/excel-import-dialog.tsx`):** Tách `useEffect` reset state (`[open, spreadsheetType]`) khỏi lắng nghe phím `Escape` (dùng ref cho `uploading`/`onClose`), chấm dứt lỗi xóa mất `selectedFile` & thông báo lỗi khi bấm `"Xác nhận Import"`.
+2. **Đổi mật khẩu Admin (`src/features/admin-users/service.ts`, `src/lib/auth/supabase-auth.ts`):** Truyền đúng Auth UUID (`check.userId ?? admin.id`) thay vì `admin.email` vào `updateSupabaseAuthPassword`, kiểm tra chặt `{ ok, error }` và hỗ trợ fallback dev local khi GoTrue không chạy.
+3. **Dark Mode SaaS (`src/app/globals.css`):** Bổ sung quy tắc tương phản chuẩn cho `html.dark-theme` (`header`, `aside`, `footer`, card, heading, input) giúp toàn bộ icon topbar và tiêu đề `"BẢNG TÓM TẮT"` hiển thị rõ nét.
+4. **Liên kết Chính sách & Điều khoản (`saas-footer.tsx`, `auth-split-shell.tsx`, `register-form.tsx`):** Sửa link Footer `"Chính sách sử dụng và bảo mật thông tin"` từ `/tin-tuc` → `/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website`; sửa link `"cic.com.vn"` → `https://www.cic.com.vn`; bật link bấm được cho `"Điều khoản & điều kiện"` và `"Chính sách Quyền riêng tư"` trên trang đăng ký.
+5. **Bài viết gắn External Link & Tin nhanh Topbar (`articles/service.ts`, `saas-shell-data.ts`, `saas-topbar.tsx`, `news-list-view.tsx`, `article-detail-view.tsx`, `admin-article-modal.tsx`):** Ưu tiên bài có `is_featured` (nút `"Hiển thị slide"` từ Admin) lên thanh Tin nhanh; mở đúng `externalLink` (`target="_blank"`) cho bài chỉ có liên kết ngoài, đồng thời trang `/bai-viet/[slug]` hiển thị tóm tắt + nút `"Đọc bài viết đầy đủ tại trang nguồn"` thay vì trang trắng; bổ sung ô `Liên kết ngoài (External Link)` trong modal Admin.
+6. **Cài đặt `export_enabled` (`src/features/reports/service.ts`):** Chặn tải báo cáo bằng `403 EXPORT_DISABLED` khi Admin tắt xuất báo cáo tại `/admin/info` (kèm unit test tại `tests/unit/phase5b-admin-cms.test.ts`).
+7. **Thập phân dấu phẩy Sản xuất thép (`src/features/emissions/builders/process.ts`):** Thay `Number(...)` bằng `parseDecimalInput(...)` cho đủ 5 giai đoạn thép để nhận đúng định dạng số Việt Nam (`"10,5"`).
+8. **Admin Rich Text Editor (`src/components/admin/admin-rich-text-editor.tsx`):** Lưu/khôi phục vùng chọn (`savedRangeRef`) trước khi mở popover Link hoặc `MediaPickerModal` để chèn `<a>` và `<img>` luôn chuẩn vị trí con trỏ.
+9. **Validation Mật khẩu `/tai-khoan` (`src/components/account/profile-form.tsx`):** Hiển thị toast lỗi tiếng Việt rõ ràng khi nhập mật khẩu `< 6` ký tự hoặc bỏ trống họ tên.
+10. **Sidebar & Dropdown Admin (`src/components/admin/admin-shell.tsx`):** Đánh dấu active chính xác theo query `?id=1|2|3|12` trên `/admin/scopes`, tự động mở nhóm `"Quản lý website"` khi vào các trang CMS, và tự đóng menu người dùng khi click ra ngoài.
+11. **Đồng bộ `useSearchParams` (`admin-catalog-view.tsx`, `admin-companies-view.tsx`, `admin-customer-childs-view.tsx`):** Đồng bộ bộ lọc khi chuyển query giữa các tuyến Admin.
+12. **Bảng dữ liệu phát thải (`src/components/emissions/inventory-table.tsx`):** Reset `selectedIds` khi đổi bộ lọc/năm và tính `allChecked` theo đúng danh sách dòng có quyền xóa.
+13. **Đủ nút Mobile Admin (`admin-grouped-catalog-view.tsx`, `admin-customers-table.tsx`):** Bổ sung link drill-down (`Hệ số PT`/`Hệ số rò rỉ`/`Quá trình SX`), `Xóa`, `+ Thêm ...` trên thẻ Mobile danh mục nhóm, và `<select>` đổi trạng thái trực tiếp trên thẻ Mobile khách hàng.
+14. **Đủ trường nhập liệu Admin (`admin-settings-view.tsx`, `admin-customer-childs-view.tsx`, `admin-catalog-modal.tsx`):** Bổ sung ô `LinkedIn`, `Zalo` tại `/admin/info`, ô `Địa chỉ` tại `/admin/customer_childs`, và truyền `required` vào `<select>`/`<textarea>`.
+
+### 3. Kết quả Xác minh Sau Sửa lỗi
+- `npm run ci:gate`: **PASS 100%** (`402` tệp quét secret 0 rò rỉ, `0` lỗi TS, `0` cảnh báo ESLint, **`18/18` bộ test / `79/79` test cases PASS**, `AQ-01..AQ-09` mọi tệp `<= 500` dòng).
+- `npm run build`: **PASS 100%** (`76` routes).
+- **Xác minh trực tiếp trên Production Build (`next start` cổng `3010`) bằng Browser Subagent:** **12/12 hạng mục PASS** (gồm Dark Mode, Footer Policy, External Link News, Profile validation, Excel Import error persistence, Sidebar active/auto-expand, Rich Text Editor link insert, LinkedIn/Zalo/Địa chỉ, Mobile `390×844` `overflowX: false`, và Đăng xuất Admin + Auth Guard), **0 lỗi Console**, **0 lỗi Network bất thường**.
+
+---
+
 ## [2026-12-03] Giai đoạn 5 – Đợt 5C (Hoàn tất 100% Dự án): Bộ Triển khai Viettel Self-Host (`deploy/viettel/`), Runbook Cutover & Full Regression E2E
 
 ### 1. Bộ 7 Tệp Vận hành Cô lập cho VM Viettel (`171.244.61.130`)

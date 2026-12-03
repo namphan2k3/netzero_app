@@ -19,6 +19,7 @@ interface SettingsPayload {
   social_facebook: string;
   social_youtube: string;
   social_linkedin: string;
+  social_zalo: string;
   social_website: string;
   social_company: string;
   export_enabled: boolean;
@@ -41,6 +42,7 @@ const EMPTY_FORM: SettingsPayload = {
   social_facebook: "",
   social_youtube: "",
   social_linkedin: "",
+  social_zalo: "",
   social_website: "",
   social_company: "",
   export_enabled: true,
@@ -110,6 +112,7 @@ export function AdminSettingsView() {
           social_facebook: social.facebook ?? "",
           social_youtube: social.youtube ?? "",
           social_linkedin: social.linkedin ?? "",
+          social_zalo: social.zalo ?? "",
           social_website: social.website ?? "",
           social_company: social.company ?? "",
           export_enabled: Boolean(s.export_enabled),
@@ -149,6 +152,7 @@ export function AdminSettingsView() {
             facebook: form.social_facebook || null,
             youtube: form.social_youtube || null,
             linkedin: form.social_linkedin || null,
+            zalo: form.social_zalo || null,
             website: form.social_website || null,
             company: form.social_company || null,
           },
@@ -311,6 +315,14 @@ export function AdminSettingsView() {
               <div>
                 <label className="mb-1 block font-semibold text-slate-700">YouTube</label>
                 <input value={form.social_youtube} onChange={(e) => setForm({ ...form, social_youtube: e.target.value })} className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold text-slate-700">LinkedIn</label>
+                <input value={form.social_linkedin} onChange={(e) => setForm({ ...form, social_linkedin: e.target.value })} className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs" />
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold text-slate-700">Zalo</label>
+                <input value={form.social_zalo} onChange={(e) => setForm({ ...form, social_zalo: e.target.value })} className="h-9 w-full rounded-xl border border-slate-300 px-3 text-xs" />
               </div>
             </div>
           </section>

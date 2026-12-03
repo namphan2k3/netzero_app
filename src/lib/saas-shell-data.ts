@@ -26,6 +26,9 @@ export interface SaasShellNewsItem {
   slug: string;
   summary: string | null;
   articleType: string;
+  externalLink: string | null;
+  hasContent: boolean;
+  isFeatured: boolean;
   createdAt: string;
   isRead: boolean;
 }

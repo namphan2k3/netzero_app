@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, ExternalLink } from "lucide-react";
 
 interface NewsItem {
   id: string;
   title: string;
   slug: string;
   summary: string | null;
+  externalLink: string | null;
+  hasContent: boolean;
   createdAt: string;
   isRead: boolean;
 }
@@ -87,34 +89,67 @@ export function NewsListView() {
           </p>
         ) : (
           <div className="space-y-3">
-            {items.map((item) => (
-              <Link
-                key={item.id}
-                href={`/bai-viet/${encodeURIComponent(item.slug)}`}
-                className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-base font-bold leading-snug text-brand-primary">
-                    {item.title}
-                  </h2>
-                  {!item.isRead ? (
-                    <span
-                      title="Chưa đọc"
-                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-primary"
-                    />
+            {items.map((item) => {
+              const useExternal = Boolean(
+                !item.hasContent &&
+                  item.externalLink &&
+                  /^https?:\/\//i.test(item.externalLink),
+              );
+              const cardBody = (
+                <>
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="inline-flex items-center gap-1.5 text-base font-bold leading-snug text-brand-primary">
+                      <span>{item.title}</span>
+                      {useExternal && (
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      )}
+                    </h2>
+                    {!item.isRead ? (
+                      <span
+                        title="Chưa đọc"
+                        className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-primary"
+                      />
+                    ) : null}
+                  </div>
+                  {item.summary ? (
+                    <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">
+                      {item.summary}
+                    </p>
                   ) : null}
-                </div>
-                {item.summary ? (
-                  <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">
-                    {item.summary}
-                  </p>
-                ) : null}
-                <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>{formatDateTimeVn(item.createdAt)}</span>
-                </div>
-              </Link>
-            ))}
+                  <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>{formatDateTimeVn(item.createdAt)}</span>
+                  </div>
+                </>
+              );
+
+              if (useExternal) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.externalLink!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      void fetch(`/api/articles/${encodeURIComponent(item.slug)}`);
+                    }}
+                    className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
+                  >
+                    {cardBody}
+                  </a>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.id}
+                  href={`/bai-viet/${encodeURIComponent(item.slug)}`}
+                  className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
+                >
+                  {cardBody}
+                </Link>
+              );
+            })}
           </div>
         )}
 

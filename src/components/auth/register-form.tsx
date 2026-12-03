@@ -190,13 +190,23 @@ export function RegisterForm() {
           />
           <span>
             Tôi đồng ý với các mục và chính sách dưới đây{" "}
-            <span className="font-semibold text-emerald-300">
+            <a
+              href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-emerald-300 underline hover:text-emerald-200"
+            >
               Điều khoản &amp; điều kiện
-            </span>{" "}
+            </a>{" "}
             và{" "}
-            <span className="font-semibold text-emerald-300">
+            <a
+              href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-emerald-300 underline hover:text-emerald-200"
+            >
               Chính sách Quyền riêng tư
-            </span>
+            </a>
           </span>
         </label>
 

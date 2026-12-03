@@ -17,6 +17,7 @@ export interface AdminArticleRow {
   content: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  external_link?: string | null;
   is_featured: boolean;
   sort: number;
   status: 0 | 1;
@@ -50,6 +51,7 @@ export function AdminArticleModal({
   const [content, setContent] = useState("");
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDescription, setSeoDescription] = useState("");
+  const [externalLink, setExternalLink] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [sort, setSort] = useState("0");
   const [statusVal, setStatusVal] = useState<"0" | "1">("1");
@@ -65,6 +67,7 @@ export function AdminArticleModal({
       setContent(editing.content ?? "");
       setSeoTitle(editing.seo_title ?? "");
       setSeoDescription(editing.seo_description ?? "");
+      setExternalLink(editing.external_link ?? "");
       setIsFeatured(editing.is_featured);
       setSort(String(editing.sort));
       setStatusVal(String(editing.status) as "0" | "1");
@@ -76,6 +79,7 @@ export function AdminArticleModal({
       setContent("");
       setSeoTitle("");
       setSeoDescription("");
+      setExternalLink("");
       setIsFeatured(articleType === "news");
       setSort("0");
       setStatusVal("1");
@@ -95,6 +99,7 @@ export function AdminArticleModal({
       content: content || null,
       seo_title: seoTitle.trim() || null,
       seo_description: seoDescription.trim() || null,
+      external_link: externalLink.trim() || null,
       is_featured: isFeatured,
       sort: Number(sort) || 0,
       status: Number(statusVal) as 0 | 1,
@@ -205,6 +210,18 @@ export function AdminArticleModal({
                 <input
                   value={seoDescription}
                   onChange={(e) => setSeoDescription(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block font-semibold text-slate-700">
+                  Liên kết ngoài (External Link — nếu trỏ thẳng sang bài viết netzero2050.vn)
+                </label>
+                <input
+                  type="url"
+                  value={externalLink}
+                  onChange={(e) => setExternalLink(e.target.value)}
+                  placeholder="https://netzero2050.vn/..."
                   className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
                 />
               </div>

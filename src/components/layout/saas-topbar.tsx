@@ -139,22 +139,48 @@ export function SaasTopbar({
 
             <div className="hidden min-w-0 flex-1 overflow-hidden md:block">
               <div className="nz-marquee-track items-center gap-8 text-caption-pill text-slate-700">
-                {[...latestNews.slice(0, 6), ...latestNews.slice(0, 6)].map(
-                  (news, idx) => (
-                    <Link
-                      key={`${news.id}-${idx}`}
-                      href={`/bai-viet/${news.slug}`}
-                      prefetch={false}
-                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
-                    >
-                      <Newspaper
-                        className="h-4 w-4 shrink-0 text-emerald-600"
-                        aria-hidden="true"
-                      />
-                      <span>{news.title}</span>
-                    </Link>
-                  ),
-                )}
+                {(() => {
+                  const featured = latestNews.filter((n) => n.isFeatured);
+                  const slidePool = (featured.length > 0 ? featured : latestNews).slice(0, 6);
+                  return [...slidePool, ...slidePool].map((news, idx) => {
+                    const useExternal = Boolean(
+                      !news.hasContent &&
+                        news.externalLink &&
+                        /^https?:\/\//i.test(news.externalLink),
+                    );
+                    if (useExternal) {
+                      return (
+                        <a
+                          key={`${news.id}-${idx}`}
+                          href={news.externalLink!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
+                        >
+                          <Newspaper
+                            className="h-4 w-4 shrink-0 text-emerald-600"
+                            aria-hidden="true"
+                          />
+                          <span>{news.title}</span>
+                        </a>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={`${news.id}-${idx}`}
+                        href={`/bai-viet/${news.slug}`}
+                        prefetch={false}
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
+                      >
+                        <Newspaper
+                          className="h-4 w-4 shrink-0 text-emerald-600"
+                          aria-hidden="true"
+                        />
+                        <span>{news.title}</span>
+                      </Link>
+                    );
+                  });
+                })()}
               </div>
             </div>
           </div>
@@ -235,22 +261,48 @@ export function SaasTopbar({
                     Không có thông báo nào!
                   </li>
                 ) : (
-                  filteredNews.map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        href={`/bai-viet/${item.slug}`}
-                        prefetch={false}
-                        onClick={() => setOpenMenu(null)}
-                        className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
-                          !item.isRead ? "bg-emerald-50/40" : ""
-                        }`}
-                      >
-                        <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
-                          {item.title}
-                        </p>
-                      </Link>
-                    </li>
-                  ))
+                  filteredNews.map((item) => {
+                    const useExternal = Boolean(
+                      !item.hasContent &&
+                        item.externalLink &&
+                        /^https?:\/\//i.test(item.externalLink),
+                    );
+                    return (
+                      <li key={item.id}>
+                        {useExternal ? (
+                          <a
+                            href={item.externalLink!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              setOpenMenu(null);
+                              void fetch(`/api/articles/${encodeURIComponent(item.slug)}`);
+                            }}
+                            className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
+                              !item.isRead ? "bg-emerald-50/40" : ""
+                            }`}
+                          >
+                            <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
+                              {item.title}
+                            </p>
+                          </a>
+                        ) : (
+                          <Link
+                            href={`/bai-viet/${item.slug}`}
+                            prefetch={false}
+                            onClick={() => setOpenMenu(null)}
+                            className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
+                              !item.isRead ? "bg-emerald-50/40" : ""
+                            }`}
+                          >
+                            <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
+                              {item.title}
+                            </p>
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })
                 )}
               </ul>
             </div>

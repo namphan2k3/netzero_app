@@ -534,5 +534,47 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
     const zip = await JSZip.loadAsync(buf);
     const docXml = await zip.file("word/document.xml")?.async("string");
     expect(docXml).toContain(customLegalNote);
+
+    // Turning off export_enabled blocks report generation (403 EXPORT_DISABLED)
+    await setAdminCookie(
+      SEEDED_ADMIN_ID,
+      "admin-1@mock.netzero.local",
+      "admin",
+    );
+    await settingsPatch(
+      new Request("http://localhost/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          site_name: "CIC NetZero 2050",
+          export_enabled: false,
+        }),
+      }),
+    );
+    await setCustomerCookie(
+      SEEDED_CUSTOMER_ID,
+      "customer-368@mock.netzero.local",
+    );
+    const blockedWord = await reportsResultsGet(
+      new Request("http://localhost/api/reports/results?format=docx"),
+    );
+    expect(blockedWord.status).toBe(403);
+
+    // Restore export_enabled = true
+    await setAdminCookie(
+      SEEDED_ADMIN_ID,
+      "admin-1@mock.netzero.local",
+      "admin",
+    );
+    await settingsPatch(
+      new Request("http://localhost/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          site_name: "CIC NetZero 2050",
+          export_enabled: true,
+        }),
+      }),
+    );
   });
 });

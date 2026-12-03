@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -66,6 +66,18 @@ function renderNavIcon(icon: AdminNavItem["icon"], className = "h-4 w-4 shrink-0
   }
 }
 
+const WEBSITE_PATHS = [
+  "/admin/banners",
+  "/admin/news",
+  "/admin/guides",
+  "/admin/terms",
+  "/admin/pages",
+  "/admin/redirects",
+  "/admin/sitemaps",
+  "/admin/users",
+  "/admin/info",
+];
+
 export function AdminWorkspaceShell({
   admin,
   children,
@@ -75,13 +87,37 @@ export function AdminWorkspaceShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [currentSearch, setCurrentSearch] = useState("");
+  const isWebsiteRoute = WEBSITE_PATHS.some((p) => pathname.startsWith(p));
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     scopes: pathname.startsWith("/admin/scopes"),
-    website: false,
+    website: isWebsiteRoute,
   });
+
+  useEffect(() => {
+    setCurrentSearch(typeof window !== "undefined" ? window.location.search : "");
+    if (pathname.startsWith("/admin/scopes")) {
+      setExpandedGroups((prev) => ({ ...prev, scopes: true }));
+    }
+    if (WEBSITE_PATHS.some((p) => pathname.startsWith(p))) {
+      setExpandedGroups((prev) => ({ ...prev, website: true }));
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [userMenuOpen]);
 
   const visibleItems = ADMIN_NAV_ITEMS.filter((item) =>
     item.roles.includes(admin.role),
@@ -194,7 +230,9 @@ export function AdminWorkspaceShell({
                 {!collapsed && isOpen && (
                   <div className="mt-1 space-y-0.5 border-l-2 border-emerald-100 pl-3 ml-4">
                     {visibleChildren.map((child) => {
-                      const active = pathname === child.href;
+                      const active = child.href.includes("?")
+                        ? `${pathname}${currentSearch}` === child.href
+                        : pathname === child.href;
                       if (!child.implemented) {
                         return (
                           <div
@@ -368,7 +406,7 @@ export function AdminWorkspaceShell({
               Truy cập trang SaaS
             </Link>
 
-            <div className="relative">
+            <div ref={userMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((v) => !v)}

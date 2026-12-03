@@ -127,7 +127,19 @@ export const adminUsersService = {
       if (!check.ok) {
         throw new Error("Mật khẩu hiện tại không chính xác.");
       }
-      await updateSupabaseAuthPassword(admin.email, parsed.newPassword);
+      const targetAuthId =
+        check.userId && check.userId !== "local-dev-selfhost"
+          ? check.userId
+          : admin.id;
+      const updRes = await updateSupabaseAuthPassword(
+        targetAuthId,
+        parsed.newPassword,
+      );
+      if (!updRes.ok) {
+        throw new Error(
+          updRes.error ?? "Không thể cập nhật mật khẩu trên hệ thống xác thực.",
+        );
+      }
     }
 
     const revokedAt = await getAdminUserRepo().revokeSessions(admin.id);

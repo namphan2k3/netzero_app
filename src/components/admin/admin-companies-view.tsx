@@ -35,6 +35,10 @@ export function AdminCompaniesView() {
   const [search, setSearch] = useState("");
   const [ownerFilter, setOwnerFilter] = useState(initialCustomerId);
 
+  useEffect(() => {
+    setOwnerFilter(initialCustomerId);
+  }, [initialCustomerId]);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminCompanyRow | null>(null);
   const [saving, setSaving] = useState(false);

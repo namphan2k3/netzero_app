@@ -46,6 +46,10 @@ export function AdminCustomerChildsView() {
   const [search, setSearch] = useState("");
   const [parentFilter, setParentFilter] = useState(initialParent);
 
+  useEffect(() => {
+    setParentFilter(initialParent);
+  }, [initialParent]);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SubUserRow | null>(null);
   const [saving, setSaving] = useState(false);
@@ -410,6 +414,10 @@ export function AdminCustomerChildsView() {
                     <option value="1">Hoạt động</option>
                     <option value="0">Tạm khóa</option>
                   </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-semibold text-slate-700">Địa chỉ</label>
+                  <input value={address} onChange={(e) => setAddress(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
                 </div>
               </div>
 

@@ -36,6 +36,9 @@ export interface HeaderNewsItem {
   title: string;
   slug: string;
   summary: string | null;
+  externalLink: string | null;
+  hasContent: boolean;
+  isFeatured: boolean;
   articleType: ArticleEntity["article_type"];
   createdAt: string;
   isRead: boolean;
@@ -48,6 +51,8 @@ export interface PaginatedArticlesResult {
     slug: string;
     summary: string | null;
     imageUrl: string | null;
+    externalLink: string | null;
+    hasContent: boolean;
     articleType: ArticleEntity["article_type"];
     createdAt: string;
     isRead: boolean;
@@ -195,6 +200,8 @@ export const articlesService = {
         slug: a.slug,
         summary: a.summary,
         imageUrl: a.image_url,
+        externalLink: a.external_link,
+        hasContent: Boolean(a.content && a.content.trim().length > 0),
         articleType: a.article_type,
         createdAt: a.created_at,
         isRead: readSet.has(a.id),
@@ -239,6 +246,7 @@ export const articlesService = {
         slug: article.slug,
         summary: article.summary,
         contentHtml: sanitizeArticleHtml(article.content),
+        externalLink: article.external_link,
         imageUrl: resolveSafePublicImageUrl(article.image_url),
         articleType: article.article_type,
         categoryLabel,
@@ -269,11 +277,17 @@ export const articlesService = {
     const newsItems = allPublished.filter((a) => a.article_type === "news");
     const guideItems = allPublished.filter((a) => a.article_type === "guide");
 
-    const latestNews: HeaderNewsItem[] = newsItems.slice(0, 15).map((a) => ({
+    const sortedNews = [...newsItems].sort(
+      (a, b) => Number(b.is_featured) - Number(a.is_featured),
+    );
+    const latestNews: HeaderNewsItem[] = sortedNews.slice(0, 15).map((a) => ({
       id: a.id,
       title: a.title,
       slug: a.slug,
       summary: a.summary,
+      externalLink: a.external_link,
+      hasContent: Boolean(a.content && a.content.trim().length > 0),
+      isFeatured: a.is_featured,
       articleType: a.article_type,
       createdAt: a.created_at,
       isRead: readSet.has(a.id),

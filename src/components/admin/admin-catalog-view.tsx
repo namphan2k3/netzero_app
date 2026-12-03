@@ -5,25 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
-import {
-  CATALOG_CONFIGS,
-  type AdminCatalogResource,
-  type CatalogColumnDef,
-} from "@/features/admin-catalogs/registry";
-import {
-  AdminCatalogModal,
-  type ClientOptionsMap,
-} from "./admin-catalog-modal";
+import { CATALOG_CONFIGS, type AdminCatalogResource, type CatalogColumnDef } from "@/features/admin-catalogs/registry";
+import { AdminCatalogModal, type ClientOptionsMap } from "./admin-catalog-modal";
 
 const EMPTY_OPTIONS: ClientOptionsMap = {
-  emissions: [],
-  parentEmissions: [],
-  fuels: [],
-  gases: [],
-  parentGases: [],
-  processes: [],
-  parentSteels: [],
-  parentScopes: [],
+  emissions: [], parentEmissions: [], fuels: [], gases: [],
+  parentGases: [], processes: [], parentSteels: [], parentScopes: [],
 };
 
 function formatCellText(
@@ -78,14 +65,14 @@ export function AdminCatalogView({
   const [pageSize, setPageSize] = useState(15);
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    setFilterVal(initialFilterParam);
+  }, [initialFilterParam, resource]);
+
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(
-    null,
-  );
+  const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [deletingRow, setDeletingRow] = useState<Record<string, unknown> | null>(
-    null,
-  );
+  const [deletingRow, setDeletingRow] = useState<Record<string, unknown> | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = useCallback(

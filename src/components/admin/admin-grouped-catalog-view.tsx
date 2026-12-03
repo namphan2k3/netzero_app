@@ -410,29 +410,44 @@ export function AdminGroupedCatalogView({
                     </button>
                   </div>
                   <div className="max-h-56 space-y-1.5 overflow-y-auto">
-                    {children.map((child) => (
-                      <div
-                        key={String(child.id)}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 border border-slate-200"
-                      >
-                        <span className="truncate font-medium text-slate-800">
-                          {resource === "gases"
-                            ? `${String(child.name ?? "")} = ${child.value ?? 0}`
-                            : String(child.name ?? "")}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingRow(child);
-                            setModalOpen(true);
-                          }}
-                          className="shrink-0 rounded bg-sky-50 px-2 py-0.5 font-semibold text-sky-700"
-                        >
-                          Sửa
-                        </button>
-                      </div>
-                    ))}
+                    {children.map((child) => {
+                      const drillLink =
+                        resource === "emissions"
+                          ? resolveEmissionChildFactorHref(
+                              String(parent.slug ?? ""),
+                              String(child.id),
+                            )
+                          : null;
+                      return (
+                        <div key={String(child.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                          <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
+                            {resource === "gases" ? `${String(child.name ?? "")} = ${child.value ?? 0}` : String(child.name ?? "")}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {drillLink && (
+                              <Link href={drillLink.href} className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white">
+                                {drillLink.label}
+                              </Link>
+                            )}
+                            <button type="button" onClick={() => { setEditingRow(child); setModalOpen(true); }} className="rounded bg-sky-600 px-2 py-0.5 font-semibold text-white">
+                              Sửa
+                            </button>
+                            <button type="button" onClick={() => setDeletingRow(child)} className="rounded bg-rose-600 px-2 py-0.5 font-semibold text-white">
+                              Xóa
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => { setEditingRow({ parent_id: String(parent.id), status: 1, sort: children.length + 1 }); setModalOpen(true); }}
+                    className="mt-2 inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 font-semibold text-white"
+                  >
+                    <Plus className="h-3 w-3" />
+                    {labels.addChildLabel}
+                  </button>
                 </div>
               ))}
             </div>

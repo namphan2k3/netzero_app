@@ -59,6 +59,14 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!fullName.trim()) {
+      showToast("error", "Vui lòng nhập họ tên.");
+      return;
+    }
+    if (newPassword && newPassword.length < 6) {
+      showToast("error", "Mật khẩu mới phải có ít nhất 6 ký tự.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/account/profile", {
@@ -101,7 +109,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
         HỒ SƠ TÀI KHOẢN
       </h1>
 
-      <form onSubmit={handleSubmit} className="space-y-1">
+      <form onSubmit={handleSubmit} noValidate className="space-y-1">
         <input
           ref={fileInputRef}
           type="file"
