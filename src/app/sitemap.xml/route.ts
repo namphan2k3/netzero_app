@@ -1,0 +1,58 @@
+import { articlesService } from "@/features/articles/service";
+import { cmsService } from "@/features/cms/service";
+import { env } from "@/lib/env";
+
+export const dynamic = "force-dynamic";
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export async function GET() {
+  const baseUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  const [articles, pages] = await Promise.all([
+    articlesService.listPublished(),
+    cmsService.listPages(),
+  ]);
+
+  const now = new Date().toISOString();
+  const urls: Array<{ loc: string; lastmod: string; priority: string }> = [
+    { loc: `${baseUrl}/`, lastmod: now, priority: "1.0" },
+    { loc: `${baseUrl}/tin-tuc`, lastmod: now, priority: "0.9" },
+    ...pages
+      .filter((p) => p.status === 1)
+      .map((p) => ({
+        loc: `${baseUrl}/${p.slug.replace(/^\/+/, "")}`,
+        lastmod: p.updated_at,
+        priority: "0.8",
+      })),
+    ...articles.map((a) => ({
+      loc: `${baseUrl}/bai-viet/${a.slug}`,
+      lastmod: a.updated_at,
+      priority: a.article_type === "news" ? "0.7" : "0.6",
+    })),
+  ];
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map(
+      (u) =>
+        `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${escapeXml(u.lastmod)}</lastmod><priority>${u.priority}</priority></url>`,
+    ),
+    "</urlset>",
+  ].join("\n");
+
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=300",
+    },
+  });
+}

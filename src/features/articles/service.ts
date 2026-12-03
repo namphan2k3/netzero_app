@@ -1,7 +1,35 @@
 import "server-only";
+import { logger } from "@/lib/logger";
 import { getArticleRepo } from "@/lib/repo-factory";
+import { revalidateNetZeroPaths } from "@/lib/revalidate-public-paths";
 import { resolveSafePublicImageUrl, sanitizeArticleHtml } from "./sanitize";
-import type { ArticleEntity, ArticleListFilter } from "./schema";
+import {
+  articleUpsertInputSchema,
+  type ArticleEntity,
+  type ArticleListFilter,
+  type ArticleUpsertInput,
+} from "./schema";
+
+function slugifyArticle(input: string): string {
+  return (
+    input
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/gi, "d")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 140) || `bai-viet-${Date.now()}`
+  );
+}
+
+function safeRevalidateArticles(ctx?: { requestId?: string; actorId?: string }) {
+  try {
+    revalidateNetZeroPaths(["/", "/tin-tuc", "/sitemap.xml"], ctx);
+  } catch {
+    // Ignore outside Next.js runtime (e.g., Vitest)
+  }
+}
 
 export interface HeaderNewsItem {
   id: string;
@@ -33,6 +61,82 @@ export interface PaginatedArticlesResult {
 export const articlesService = {
   async listPublished(filter?: ArticleListFilter) {
     return getArticleRepo().listPublished(filter);
+  },
+
+  async listAllForAdmin(filter?: ArticleListFilter) {
+    return getArticleRepo().listAll(filter);
+  },
+
+  async getByIdForAdmin(id: string) {
+    return getArticleRepo().findById(id);
+  },
+
+  async createForAdmin(params: {
+    input: ArticleUpsertInput;
+    actorId: string;
+    requestId?: string;
+  }) {
+    const parsed = articleUpsertInputSchema.parse(params.input);
+    const slug = parsed.slug?.trim()
+      ? slugifyArticle(parsed.slug)
+      : slugifyArticle(parsed.title);
+    const created = await getArticleRepo().create(
+      {
+        ...parsed,
+        slug,
+        content: parsed.content ? sanitizeArticleHtml(parsed.content) : null,
+      },
+      params.actorId,
+    );
+    safeRevalidateArticles(params);
+    logger.info("Created CMS article", {
+      module: "articles.admin",
+      action: "create",
+      requestId: params.requestId,
+      actorId: params.actorId,
+      meta: { id: created.id, type: created.article_type },
+    });
+    return created;
+  },
+
+  async updateForAdmin(params: {
+    id: string;
+    input: Partial<ArticleUpsertInput>;
+    actorId: string;
+    requestId?: string;
+  }) {
+    const parsed = articleUpsertInputSchema.partial().parse(params.input);
+    const slug =
+      parsed.slug !== undefined && parsed.slug.trim()
+        ? slugifyArticle(parsed.slug)
+        : undefined;
+    const updated = await getArticleRepo().update(
+      params.id,
+      {
+        ...parsed,
+        ...(slug ? { slug } : {}),
+        ...(parsed.content !== undefined
+          ? {
+              content: parsed.content
+                ? sanitizeArticleHtml(parsed.content)
+                : null,
+            }
+          : {}),
+      },
+      params.actorId,
+    );
+    if (updated) safeRevalidateArticles(params);
+    return updated;
+  },
+
+  async deleteForAdmin(params: {
+    id: string;
+    actorId: string;
+    requestId?: string;
+  }) {
+    const deleted = await getArticleRepo().softDelete(params.id, params.actorId);
+    if (deleted) safeRevalidateArticles(params);
+    return deleted;
   },
 
   async getBySlug(slug: string) {

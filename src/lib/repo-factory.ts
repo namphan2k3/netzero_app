@@ -5,6 +5,9 @@ import type { AdminUserRepository } from "@/features/admin-users/repository";
 import { dbArticleRepo } from "@/features/articles/db.repo";
 import { mockArticleRepo } from "@/features/articles/mock.repo";
 import type { ArticleRepository } from "@/features/articles/repository";
+import { dbCmsRepo } from "@/features/cms/db.repo";
+import { mockCmsRepo } from "@/features/cms/mock.repo";
+import type { CmsRepository } from "@/features/cms/repository";
 import { dbCompanyRepo } from "@/features/companies/db.repo";
 import { mockCompanyRepo } from "@/features/companies/mock.repo";
 import type { CompanyRepository } from "@/features/companies/repository";
@@ -69,4 +72,8 @@ export function getAdminUserRepo(): AdminUserRepository {
   return resolveDataSource("ADMIN_USERS") === "db"
     ? dbAdminUserRepo
     : mockAdminUserRepo;
+}
+
+export function getCmsRepo(): CmsRepository {
+  return resolveDataSource("CMS") === "db" ? dbCmsRepo : mockCmsRepo;
 }

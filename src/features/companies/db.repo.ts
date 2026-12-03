@@ -17,6 +17,26 @@ export const dbCompanyRepo: CompanyRepository = {
     return data ? companySchema.parse(data) : null;
   },
 
+  async listAll() {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("companies")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(translatePgError(error));
+    return z.array(companySchema).parse(data ?? []);
+  },
+
+  async listAllMemberships() {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("company_memberships")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(translatePgError(error));
+    return z.array(companyMembershipSchema).parse(data ?? []);
+  },
+
   async listByCustomer(customerId) {
     const supabase = getSupabaseClient();
     const { data: memberships, error: mErr } = await supabase

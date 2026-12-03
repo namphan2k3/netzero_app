@@ -18,10 +18,10 @@ import {
 } from "./session-token";
 
 export class AuthGuardError extends Error {
-  readonly status: 401 | 403;
+  readonly status: 400 | 401 | 403;
   readonly code: string;
 
-  constructor(status: 401 | 403, code: string, message: string) {
+  constructor(status: 400 | 401 | 403, code: string, message: string) {
     super(message);
     this.name = "AuthGuardError";
     this.status = status;

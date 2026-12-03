@@ -21,6 +21,16 @@ export const mockCompanyRepo: CompanyRepository = {
     return companiesStore.find((c) => c.id === companyId) ?? null;
   },
 
+  async listAll() {
+    return [...companiesStore].sort((a, b) =>
+      b.created_at.localeCompare(a.created_at),
+    );
+  },
+
+  async listAllMemberships() {
+    return [...membershipsStore];
+  },
+
   async listByCustomer(customerId) {
     const joined = membershipsStore
       .filter((m) => m.customer_id === customerId)

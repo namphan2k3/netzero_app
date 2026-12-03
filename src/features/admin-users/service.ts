@@ -1,4 +1,5 @@
 import "server-only";
+import { AuthGuardError } from "@/lib/auth/tenant-guard";
 import {
   updateSupabaseAuthPassword,
   verifySupabasePasswordLogin,
@@ -167,15 +168,25 @@ export const adminUsersService = {
       params.actorId === params.targetAdminId &&
       (parsed.role !== "admin" || parsed.status !== 1)
     ) {
-      throw new Error(
+      throw new AuthGuardError(
+        400,
+        "SELF_DEMOTION_FORBIDDEN",
         "Không thể tự hạ quyền hoặc tự khóa chính tài khoản quản trị đang đăng nhập.",
       );
     }
+    const previous = await getAdminUserRepo().findById(params.targetAdminId);
     const updated = await getAdminUserRepo().update(
       params.targetAdminId,
       parsed,
       params.actorId,
     );
+    if (
+      updated &&
+      previous &&
+      (previous.role !== updated.role || updated.status === 0)
+    ) {
+      await getAdminUserRepo().revokeSessions(updated.id);
+    }
     logger.info("Updated admin account", {
       module: "admin.users",
       action: "update",
@@ -192,8 +203,13 @@ export const adminUsersService = {
     requestId?: string;
   }) {
     if (params.actorId === params.targetAdminId) {
-      throw new Error("Không thể tự xóa tài khoản quản trị đang đăng nhập.");
+      throw new AuthGuardError(
+        400,
+        "SELF_DEMOTION_FORBIDDEN",
+        "Không thể tự xóa tài khoản quản trị đang đăng nhập.",
+      );
     }
+    await getAdminUserRepo().revokeSessions(params.targetAdminId);
     const deleted = await getAdminUserRepo().softDelete(
       params.targetAdminId,
       params.actorId,

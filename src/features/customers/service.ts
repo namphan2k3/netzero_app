@@ -12,10 +12,15 @@ import {
 } from "@/lib/mail";
 import { getCustomerRepo } from "@/lib/repo-factory";
 import {
+  adminCustomerCreateSchema,
+  adminCustomerStatusSchema,
+  adminCustomerUpdateSchema,
   profileUpdateInputSchema,
   registerCustomerInputSchema,
   subUserCreateInputSchema,
   subUserUpdateInputSchema,
+  type AdminCustomerCreateInput,
+  type AdminCustomerUpdateInput,
   type CustomerProfileEntity,
   type OtpPurpose,
   type ProfileUpdateInput,
@@ -328,5 +333,73 @@ export const customersService = {
     }
 
     return { ok: true, customerId: otp.customer_id };
+  },
+
+  async adminCreateCustomer(params: {
+    actorId: string;
+    input: AdminCustomerCreateInput;
+    requestId?: string;
+  }) {
+    const parsed = adminCustomerCreateSchema.parse(params.input);
+    const created = await getCustomerRepo().adminCreateCustomer(
+      parsed,
+      params.actorId,
+    );
+    logger.info("Admin created customer account", {
+      module: "customers.admin",
+      action: "create",
+      requestId: params.requestId,
+      actorId: params.actorId,
+      meta: { customerId: created.id },
+    });
+    return created;
+  },
+
+  async adminUpdateCustomer(params: {
+    actorId: string;
+    customerId: string;
+    input: AdminCustomerUpdateInput;
+    requestId?: string;
+  }) {
+    const parsed = adminCustomerUpdateSchema.parse(params.input);
+    const updated = await getCustomerRepo().adminUpdateCustomer(
+      params.customerId,
+      parsed,
+      params.actorId,
+    );
+    if (updated && parsed.status !== 1) {
+      await getCustomerRepo().revokeSessions(params.customerId);
+    }
+    return updated;
+  },
+
+  async adminUpdateStatus(params: {
+    actorId: string;
+    customerId: string;
+    status: 0 | 1 | 2;
+    requestId?: string;
+  }) {
+    const parsed = adminCustomerStatusSchema.parse({ status: params.status });
+    const updated = await getCustomerRepo().adminUpdateStatus(
+      params.customerId,
+      parsed.status,
+      params.actorId,
+    );
+    if (updated && parsed.status !== 1) {
+      await getCustomerRepo().revokeSessions(params.customerId);
+    }
+    return updated;
+  },
+
+  async adminSoftDeleteCustomer(params: {
+    actorId: string;
+    customerId: string;
+    requestId?: string;
+  }) {
+    await getCustomerRepo().revokeSessions(params.customerId);
+    return getCustomerRepo().adminSoftDeleteCustomer(
+      params.customerId,
+      params.actorId,
+    );
   },
 };

@@ -1,6 +1,6 @@
 # Giai đoạn 5B: Quản lý Khách hàng/Công ty, Tài khoản Admin, CMS Nội dung, Media & Cài đặt Website
 
-- **Trạng thái:** 📋 Đặc tả chi tiết chờ phê duyệt (`2026-12-03` — Triển khai ngay sau Đợt 5A PASS 100%)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — Đã nghiệm thu 100% `ci:gate`, `next build` và Chrome DevTools MCP E2E trên Docker Supabase `cic_netzero`)
 - **Thời gian dự kiến:** 3–4 ngày
 
 ---

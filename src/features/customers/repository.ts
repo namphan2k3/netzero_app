@@ -1,4 +1,6 @@
 import type {
+  AdminCustomerCreateInput,
+  AdminCustomerUpdateInput,
   CustomerOtpEntity,
   CustomerProfileEntity,
   OtpPurpose,
@@ -38,6 +40,24 @@ export interface CustomerRepository {
     input: ProfileUpdateInput,
     actorId?: string | null,
   ): Promise<CustomerProfileEntity | null>;
+  adminCreateCustomer(
+    input: AdminCustomerCreateInput,
+    actorId?: string | null,
+  ): Promise<CustomerProfileEntity>;
+  adminUpdateCustomer(
+    customerId: string,
+    input: AdminCustomerUpdateInput,
+    actorId?: string | null,
+  ): Promise<CustomerProfileEntity | null>;
+  adminUpdateStatus(
+    customerId: string,
+    status: 0 | 1 | 2,
+    actorId?: string | null,
+  ): Promise<CustomerProfileEntity | null>;
+  adminSoftDeleteCustomer(
+    customerId: string,
+    actorId?: string | null,
+  ): Promise<boolean>;
   markEmailVerified(customerId: string): Promise<CustomerProfileEntity | null>;
   touchLastLogin(customerId: string): Promise<void>;
   revokeSessions(customerId: string): Promise<string>;

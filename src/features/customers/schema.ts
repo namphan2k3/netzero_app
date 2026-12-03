@@ -68,3 +68,33 @@ export const profileUpdateInputSchema = z.object({
 });
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateInputSchema>;
+
+export const adminCustomerCreateSchema = z.object({
+  fullName: z.string().trim().min(1, "Vui lòng nhập tên khách hàng.").max(255),
+  username: z.string().trim().max(120).nullable().optional(),
+  email: z.string().trim().email("Email không hợp lệ."),
+  phoneNumber: z.string().trim().max(30).nullable().optional(),
+  address: z.string().trim().max(500).nullable().optional(),
+  companyName: z.string().trim().max(255).nullable().optional(),
+  companyField: z.string().trim().max(255).nullable().optional(),
+  companyQuota: z.coerce.number().int().min(0).max(500).default(5),
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
+});
+
+export const adminCustomerUpdateSchema = z.object({
+  fullName: z.string().trim().min(1, "Vui lòng nhập tên khách hàng.").max(255),
+  username: z.string().trim().max(120).nullable().optional(),
+  phoneNumber: z.string().trim().max(30).nullable().optional(),
+  address: z.string().trim().max(500).nullable().optional(),
+  companyName: z.string().trim().max(255).nullable().optional(),
+  companyField: z.string().trim().max(255).nullable().optional(),
+  companyQuota: z.coerce.number().int().min(0).max(500).default(5),
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
+});
+
+export const adminCustomerStatusSchema = z.object({
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+});
+
+export type AdminCustomerCreateInput = z.infer<typeof adminCustomerCreateSchema>;
+export type AdminCustomerUpdateInput = z.infer<typeof adminCustomerUpdateSchema>;

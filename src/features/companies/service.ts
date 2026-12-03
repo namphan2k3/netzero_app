@@ -30,6 +30,44 @@ export function hasMembershipPermission(
 }
 
 export const companiesService = {
+  async listAllForAdmin() {
+    const [companies, memberships] = await Promise.all([
+      getCompanyRepo().listAll(),
+      getCompanyRepo().listAllMemberships(),
+    ]);
+    return { companies, memberships };
+  },
+
+  async adminCreateForCustomer(params: {
+    customerId: string;
+    actorId: string;
+    input: CompanyUpsertInput;
+    requestId?: string;
+  }) {
+    const parsed = companyUpsertInputSchema.parse(params.input);
+    const created = await getCompanyRepo().createWithMembership(
+      params.customerId,
+      parsed,
+      {
+        canView: true,
+        canAdd: true,
+        canEdit: true,
+        canDelete: true,
+        canExport: true,
+      },
+      params.actorId,
+    );
+    logger.info("Admin created company for customer", {
+      module: "companies.admin",
+      action: "create",
+      requestId: params.requestId,
+      actorId: params.actorId,
+      companyId: created.company.id,
+      meta: { customerId: params.customerId },
+    });
+    return created;
+  },
+
   async listForCustomer(customerId: string) {
     return getCompanyRepo().listByCustomer(customerId);
   },

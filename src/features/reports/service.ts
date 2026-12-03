@@ -1,12 +1,10 @@
 import "server-only";
+import { cmsService } from "@/features/cms/service";
 import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
 import { emissionsService } from "@/features/emissions/service";
 import { AuthGuardError } from "@/lib/auth/tenant-guard";
-import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
-import { getSupabaseClient } from "@/lib/supabase";
-import siteSettingsRaw from "@/mocks/data/site_settings.json";
 import { buildAdminCustomersExcelBuffer } from "./customers-excel";
 import { buildResultsExcelBuffer } from "./results-excel";
 import { buildResultsWordBuffer } from "./results-word";
@@ -41,39 +39,16 @@ async function resolveExportSiteSettings(): Promise<{
   footerNote: string;
 }> {
   try {
-    if (env.DATA_SOURCE === "db") {
-      const supabase = getSupabaseClient();
-      const { data } = await supabase
-        .from("site_settings")
-        .select("export_description,export_footer")
-        .limit(1)
-        .maybeSingle();
-
-      const desc =
-        typeof data?.export_description === "string" &&
-        data.export_description.trim().length > 0
-          ? stripHtmlTags(data.export_description)
-          : DEFAULT_EXPORT_LEGAL_DESCRIPTION;
-      const footer =
-        typeof data?.export_footer === "string" &&
-        data.export_footer.trim().length > 0
-          ? stripHtmlTags(data.export_footer)
-          : DEFAULT_EXPORT_FOOTER_NOTE;
-      return { legalDescription: desc, footerNote: footer };
-    }
-
-    const first = (
-      Array.isArray(siteSettingsRaw) ? siteSettingsRaw[0] : null
-    ) as { export_description?: string | null; export_footer?: string | null } | null;
+    const data = await cmsService.getSiteSettingsRaw();
     const desc =
-      typeof first?.export_description === "string" &&
-      first.export_description.trim().length > 0
-        ? stripHtmlTags(first.export_description)
+      typeof data?.export_description === "string" &&
+      data.export_description.trim().length > 0
+        ? stripHtmlTags(data.export_description)
         : DEFAULT_EXPORT_LEGAL_DESCRIPTION;
     const footer =
-      typeof first?.export_footer === "string" &&
-      first.export_footer.trim().length > 0
-        ? stripHtmlTags(first.export_footer)
+      typeof data?.export_footer === "string" &&
+      data.export_footer.trim().length > 0
+        ? stripHtmlTags(data.export_footer)
         : DEFAULT_EXPORT_FOOTER_NOTE;
     return { legalDescription: desc, footerNote: footer };
   } catch {

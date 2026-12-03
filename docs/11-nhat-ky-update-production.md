@@ -4,6 +4,28 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 5 – Đợt 5B: Quản lý Khách hàng/Cơ sở/Tài khoản con, Tài khoản Quản trị 3 Vai trò, CMS Nội dung, Thư viện Media, Sitemap XML & Cài đặt Mẫu Báo cáo
+
+### 1. Tầng Dữ liệu 5-File CMS & Mở rộng Nghiệp vụ Quản trị
+- **Feature Module chuẩn 5 file `src/features/cms/`** (đăng ký qua `getCmsRepo()` trong `src/lib/repo-factory.ts`): quản lý đầy đủ `banners`, `pages`, `seo_redirects`, `site_settings` (tự động che ẩn mật khẩu SMTP bằng `••••••••`), và `media_assets` (upload ảnh chuẩn magic bytes JPEG/PNG/WEBP/SVG không chứa script, tối đa 5MB vào bucket `cic-netzero-public`).
+- **Kết nối trực tiếp Cài đặt → Báo cáo Word `.docx`:** Nối `src/features/reports/service.ts` đọc trực tiếp từ `cmsService.getSiteSettingsRaw()` để mọi chỉnh sửa `export_description` / `export_footer` trên `/admin/info` phản ánh tức thì vào file Word `.docx` của Đợt 4B.
+- **Mở rộng `articles`, `customers`, `companies`, `admin-users`:** Bổ sung CRUD quản trị, tự động `revalidateNetZeroPaths(["/", "/tin-tuc", "/sitemap.xml"])`, chốt chặn `400 SELF_DEMOTION_FORBIDDEN` chống Admin tự hạ quyền/tự khóa/tự xóa chính mình và tự động thu hồi phiên (`session_revoked_at`) khi đổi vai trò hoặc khóa tài khoản.
+- **Cập nhật CSP (`next.config.mjs`):** Bổ sung origin của `NEXT_PUBLIC_SUPABASE_URL` cho `img-src`/`connect-src` để hiển thị mượt ảnh upload từ Storage Self-Host lẫn Cloud.
+
+### 2. 21 API Route Handlers + Sitemap XML Công khai + 12 Màn hình Quản trị 5B
+- **Quản trị Khách hàng & Tài khoản (`admin`, duyệt trạng thái `admin`/`staff`):** `/admin/customers` (có nút **`+ Thêm khách hàng`**, **`Tải danh sách`** nối thẳng `/api/admin/customers/export` tải `.xlsx` 9 cột, lọc trạng thái, sửa lỗi cuộn ngang & 6 lỗi Console bản cũ), `/admin/companies`, `/admin/customer_childs` (ma trận 5 quyền `Xem/Thêm/Sửa/Xóa/Export`), `/admin/users` (phân quyền 3 vai trò `Quản trị / Nhân viên / Cộng tác viên`).
+- **CMS Nội dung, Media & SEO (`admin`, `staff`, `user`):** `MediaPickerModal`, `AdminRichTextEditor` (H2/H3, đậm/nghiêng, danh sách, bảng, link, chèn ảnh từ thư viện, chống XSS), `/admin/banners`, `/admin/news` (có nút bật/tắt **`Hiển thị slide`** lên thanh Tin nhanh Topbar), `/admin/guides`, `/admin/terms`, `/admin/pages`, `/admin/redirects`.
+- **Sitemap & Cài đặt Website:** `/admin/sitemaps` + tuyến công khai `/sitemap.xml` (khắc phục triệt để lỗi HTTP `500` bản cũ), `/admin/info` (`admin`/`staff`).
+
+### 3. Kết quả kiểm thử & Đối chiếu trực tiếp với `https://app.netzero2050.vn/admin`
+- `npm run ci:gate`: **PASS 100%** (`394` tệp quét secret 0 rò rỉ, `0` lỗ hổng npm, `0` lỗi TS, `0` cảnh báo ESLint, **`17/17` bộ test / `72/72` test cases PASS** gồm `tests/unit/phase5b-admin-cms.test.ts` test RBAC 3 vai trò, chống tự hạ quyền `400`, chặn SVG XSS, CRUD toàn bộ phân hệ, `/sitemap.xml`, che ẩn SMTP & phản ánh tức thì `export_description` vào `word/document.xml`, `AQ-01..AQ-09` mọi file `<= 500` dòng).
+- `npm run build`: **PASS 100%** (`76` routes + Edge Middleware `27.1 kB`).
+- **Chrome DevTools MCP E2E trên Docker Supabase (`DATA_SOURCE=db`, `cic_netzero`):**
+  - Kiểm chứng `13/13` tuyến Đợt 5B + `/sitemap.xml` trả HTTP `200`; chụp đối chiếu `/admin/customers` (29 khách hàng, bấm tải Excel HTTP `200`, `9.029 bytes`, `PK` hợp lệ, không cuộn ngang), `/admin/news` (16 bài viết, mở `AdminRichTextEditor`, test Tạo → kiểm tra xuất hiện trong `/sitemap.xml` → Sửa → Xóa sạch), `/admin/banners`, `/admin/users` (khóa nút tự xóa tài khoản đang đăng nhập), `/admin/info`, `/admin/sitemaps` (`21` URL lập chỉ mục).
+  - **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`** cả Desktop (`1280×800`) và Mobile (`390×844`).
+
+---
+
 ## [2026-12-03] Giai đoạn 5 – Đợt 5A: Admin Auth 3 Vai trò Tách biệt, Khung Quản trị, Dashboard & Generic CRUD 10 Danh mục Hệ số Phát thải
 
 ### 1. Admin Auth & RBAC 3 Vai trò (`admin` / `staff` / `user`)

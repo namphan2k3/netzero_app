@@ -5,6 +5,12 @@ export function resolveSafePublicImageUrl(rawUrl: string | null): string | null 
   if (!rawUrl) return null;
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
+  if (/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/storage\/v1\/object\/public\//i.test(trimmed)) {
+    return trimmed;
+  }
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1)/i.test(trimmed)) return null;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
 

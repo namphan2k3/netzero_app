@@ -172,6 +172,93 @@ export const dbCustomerRepo: CustomerRepository = {
     return data ? customerProfileSchema.parse(data) : null;
   },
 
+  async adminCreateCustomer(input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? null);
+    const email = input.email.trim().toLowerCase();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .insert({
+        id: ensureUuid(),
+        parent_customer_id: null,
+        username: input.username?.trim() || email.split("@")[0] || null,
+        full_name: input.fullName,
+        email,
+        phone_number: input.phoneNumber ?? null,
+        address: input.address ?? null,
+        company_name: input.companyName ?? null,
+        company_field: input.companyField ?? null,
+        company_quota: input.companyQuota ?? 5,
+        role: 0,
+        email_verified: input.status === 1,
+        status: input.status ?? 1,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(translatePgError(error));
+    return customerProfileSchema.parse(data);
+  },
+
+  async adminUpdateCustomer(customerId, input, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? null);
+    const payload: Record<string, unknown> = {
+      full_name: input.fullName,
+      username: input.username ?? null,
+      phone_number: input.phoneNumber ?? null,
+      address: input.address ?? null,
+      company_name: input.companyName ?? null,
+      company_field: input.companyField ?? null,
+      company_quota: input.companyQuota,
+      status: input.status,
+      updated_at: new Date().toISOString(),
+    };
+    if (input.status === 1) {
+      payload.email_verified = true;
+    }
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update(payload)
+      .eq("id", customerId)
+      .is("deleted_at", null)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async adminUpdateStatus(customerId, status, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? null);
+    const payload: Record<string, unknown> = {
+      status,
+      updated_at: new Date().toISOString(),
+    };
+    if (status === 1) {
+      payload.email_verified = true;
+    }
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update(payload)
+      .eq("id", customerId)
+      .is("deleted_at", null)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async adminSoftDeleteCustomer(customerId, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? null);
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update({ status: 0, deleted_at: now, updated_at: now })
+      .eq("id", customerId)
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return Boolean(data);
+  },
+
   async markEmailVerified(customerId) {
     const supabase = createSupabaseActorClient(customerId);
     const { data, error } = await supabase

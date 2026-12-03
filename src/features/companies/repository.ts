@@ -8,6 +8,8 @@ import type {
 
 export interface CompanyRepository {
   findById(companyId: string): Promise<CompanyEntity | null>;
+  listAll(): Promise<CompanyEntity[]>;
+  listAllMemberships(): Promise<CompanyMembershipEntity[]>;
   listByCustomer(customerId: string): Promise<CompanyWithMembership[]>;
   getMembership(
     customerId: string,

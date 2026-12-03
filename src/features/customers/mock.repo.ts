@@ -205,6 +205,107 @@ export const mockCustomerRepo: CustomerRepository = {
     return updated;
   },
 
+  async adminCreateCustomer(input) {
+    const email = input.email.trim().toLowerCase();
+    const dup = customersStore.some(
+      (c) => c.deleted_at === null && c.email.toLowerCase() === email,
+    );
+    if (dup) {
+      throw new Error("Email khách hàng này đã tồn tại trên hệ thống.");
+    }
+    const now = new Date().toISOString();
+    const created: CustomerProfileEntity = {
+      id: ensureUuid(),
+      legacy_id: null,
+      parent_customer_id: null,
+      username: input.username?.trim() || email.split("@")[0] || null,
+      full_name: input.fullName,
+      last_name: null,
+      email,
+      phone_number: input.phoneNumber ?? null,
+      address: input.address ?? null,
+      gender: null,
+      birth_date: null,
+      avatar_url: null,
+      company_name: input.companyName ?? null,
+      company_field: input.companyField ?? null,
+      company_quota: input.companyQuota ?? 5,
+      role: 0,
+      oauth_provider: null,
+      oauth_provider_id: null,
+      google_id: null,
+      facebook_id: null,
+      email_verified: input.status === 1,
+      status: input.status ?? 1,
+      last_login_at: null,
+      session_revoked_at: null,
+      deleted_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    customersStore.unshift(created);
+    return created;
+  },
+
+  async adminUpdateCustomer(customerId, input) {
+    const idx = customersStore.findIndex(
+      (c) => c.id === customerId && c.deleted_at === null,
+    );
+    if (idx === -1) return null;
+    const prev = customersStore[idx]!;
+    const updated: CustomerProfileEntity = {
+      ...prev,
+      full_name: input.fullName,
+      username: input.username !== undefined ? input.username : prev.username,
+      phone_number:
+        input.phoneNumber !== undefined ? input.phoneNumber : prev.phone_number,
+      address: input.address !== undefined ? input.address : prev.address,
+      company_name:
+        input.companyName !== undefined ? input.companyName : prev.company_name,
+      company_field:
+        input.companyField !== undefined
+          ? input.companyField
+          : prev.company_field,
+      company_quota: input.companyQuota,
+      status: input.status,
+      email_verified: input.status === 1 ? true : prev.email_verified,
+      updated_at: new Date().toISOString(),
+    };
+    customersStore[idx] = updated;
+    return updated;
+  },
+
+  async adminUpdateStatus(customerId, status) {
+    const idx = customersStore.findIndex(
+      (c) => c.id === customerId && c.deleted_at === null,
+    );
+    if (idx === -1) return null;
+    const prev = customersStore[idx]!;
+    const updated: CustomerProfileEntity = {
+      ...prev,
+      status,
+      email_verified: status === 1 ? true : prev.email_verified,
+      updated_at: new Date().toISOString(),
+    };
+    customersStore[idx] = updated;
+    return updated;
+  },
+
+  async adminSoftDeleteCustomer(customerId) {
+    const idx = customersStore.findIndex(
+      (c) => c.id === customerId && c.deleted_at === null,
+    );
+    if (idx === -1) return false;
+    const now = new Date().toISOString();
+    customersStore[idx] = {
+      ...customersStore[idx]!,
+      status: 0,
+      deleted_at: now,
+      updated_at: now,
+    };
+    return true;
+  },
+
   async markEmailVerified(customerId) {
     const idx = customersStore.findIndex((c) => c.id === customerId);
     if (idx === -1) return null;
