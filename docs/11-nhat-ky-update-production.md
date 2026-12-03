@@ -4,6 +4,29 @@
 
 ---
 
+## [2026-12-03] Hoàn Tất Vá Sâu 10 Khoảng Trống Nghiệp Vụ Admin & Xuất Bản Báo Cáo Kiểm Thử (`docs/12-bao-cao-kiem-thu-va-doi-chieu.md`)
+
+### 1. 10 Hạng mục Nghiệp vụ Admin Đã Hoàn Thiện 1:1
+1. **Mật khẩu & Đồng bộ Supabase Auth (`supabase-auth.ts`, `admin-users/`, `customers/`):** Thêm `syncSupabaseAuthUser` (tạo mới/đổi mật khẩu kèm fallback dev local) và ô nhập/đổi mật khẩu + `intro` trên `/admin/users`, `/admin/customers`, `/admin/customer_childs`.
+2. **Quên mật khẩu Admin (`/api/admin/auth/forgot-password`, `admin-login-form.tsx`):** Bổ sung đầy đủ form `"Quên mật khẩu?"` trên `/admin/login`.
+3. **Chặn quyền Server Page 3 Vai trò (`admin-forbidden-view.tsx` + 6 trang `/admin/(panel)/**/page.tsx`):** Kiểm tra `requireAdminSession()` ngay từ SSR cho `users`, `companies`, `customer_childs`, `sitemaps` (`admin`) và `customers`, `info` (`admin`/`staff`).
+4. **Cây 3 cấp Xử lý nước thải & Link Hệ số chính xác (`admin-grouped-catalog-view.tsx`):** Hiển thị cấp 3 XLNT + nút `+ Loại NT` trên cả Desktop & Mobile + `Hệ số RR` → `/admin/leakages?emissionId=...`; ẩn nút hệ số ở `binh-chua-chay`/`san-xuat-xi-mang`; trỏ `san-xuat-thep`/`khai-thac-than` về `/admin/factors?emissionId=...`.
+5. **Hoàn thiện bảng `leakages` & `factors` (`registry.ts`):** Bổ sung `filterKey` (`emissionId`) + cột `B₀ (XLNT)` / `MCF (XLNT)` cho `leakages`, và cột `Quá trình SX` (`process_id`) cho `factors`.
+6. **Nâng cấp `/admin/scopes` (`registry.ts`, `admin-catalog-modal.tsx`):** Gắn `AdminRichTextEditor` cho `description`/`note`, `MediaPickerModal` cho `image_url`, bổ sung `scope_type` & `emission_legacy_id`.
+7. **Nghiệp vụ mở rộng Khách hàng (`customers/service.ts`, `admin-customer-modal.tsx`):** Bổ sung ô `Lĩnh vực hoạt động`, tự tạo 1 Công ty mặc định khi Admin tạo khách hàng có tên công ty, gửi email thông báo kích hoạt khi duyệt trạng thái `→ 1`, và xóa mềm lan sang `companies` + `customer_childs` khi xóa khách hàng cha.
+8. **Nối tác dụng thật cho CMS (`src/app/[...slug]/page.tsx`, `src/lib/public-site-settings.ts`, `cms/service.ts`):**
+   - Thực thi redirect 301/308 thật từ `seo_redirects` và render trang tĩnh RichText từ `pages` (bổ sung `AdminRichTextEditor` trong `admin-pages-view.tsx`).
+   - Nối `site_settings` & `banners` ra `AuthSplitShell`, `SaasShell`, `SaasFooter` và ưu tiên `seo_title`/`seo_description` tại `/bai-viet/[slug]`.
+   - Bổ sung 5 ô Logo (`logo_url`, `logo_top_url`, `logo_cic_url`, `logo_app_url`, `logo_footer_url`), sửa đúng nhãn/luồng `mail_setup` (email nhận thông báo đăng ký mới), và thêm `Alt SEO` (Bài viết) + `Tiêu đề ảnh Meta` (Banner).
+9. **Bổ sung bộ kiểm thử tự động & Tài liệu QA:** Thêm `tests/unit/phase5-admin-parity.test.ts` và lập báo cáo kiểm thử toàn hệ thống tại `docs/12-bao-cao-kiem-thu-va-doi-chieu.md`.
+
+### 2. Xác minh Cuối cùng
+- `npm run ci:gate`: **PASS 100%** (`407` tệp quét secret `0` rò rỉ, `0` lỗi TS/ESLint, **`19/19` bộ test / `83/83` test cases PASS**, `AQ-01..AQ-09` PASS).
+- `npm run build`: **PASS 100%** (`78` routes).
+- **Live Browser QA trên `next start` (`http://localhost:3010`):** Xác minh trực tiếp **100% PASS** toàn bộ 10 hạng mục (gồm Redirect 301/308 thật, trang tĩnh `/trang-qa-full` HTTP 200, `+ Loại NT` Desktop & Mobile, Quên MK Admin, và chặn quyền `403` Server Page với cả `staff` và `user`), **0 lỗi Console**, **0 lỗi Network bất thường**.
+
+---
+
 ## [2026-12-03] Hậu kiểm Toàn hệ thống 4 Subagents (Legacy Parity & Full Button Audit) – Khắc phục 15 Điểm lỗi & Xác minh Production
 
 ### 1. Phạm vi Kiểm thử Đối chiếu 1:1 với Bản cũ (`https://app.netzero2050.vn`)

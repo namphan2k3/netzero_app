@@ -59,6 +59,7 @@ export function AdminCustomerChildsView() {
   const [parentCustomerId, setParentCustomerId] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [address, setAddress] = useState("");
   const [statusVal, setStatusVal] = useState<"0" | "1">("1");
@@ -129,28 +130,17 @@ export function AdminCustomerChildsView() {
 
   function openCreate() {
     const pid = parentFilter || parents[0]?.id || "";
-    setEditing(null);
-    setParentCustomerId(pid);
-    setFullName("");
-    setEmail("");
-    setPhoneNumber("");
-    setAddress("");
-    setStatusVal("1");
-    setPermRows(buildPermsForParent(pid));
-    setModalOpen(true);
+    setEditing(null); setParentCustomerId(pid); setFullName(""); setEmail("");
+    setPassword(""); setPhoneNumber(""); setAddress(""); setStatusVal("1");
+    setPermRows(buildPermsForParent(pid)); setModalOpen(true);
   }
 
   function openEdit(row: SubUserRow) {
     const pid = row.parent_customer_id ?? "";
-    setEditing(row);
-    setParentCustomerId(pid);
-    setFullName(row.full_name ?? "");
-    setEmail(row.email);
-    setPhoneNumber(row.phone_number ?? "");
-    setAddress(row.address ?? "");
-    setStatusVal(row.status === 1 ? "1" : "0");
-    setPermRows(buildPermsForParent(pid, row.memberships));
-    setModalOpen(true);
+    setEditing(row); setParentCustomerId(pid); setFullName(row.full_name ?? "");
+    setEmail(row.email); setPassword(""); setPhoneNumber(row.phone_number ?? "");
+    setAddress(row.address ?? ""); setStatusVal(row.status === 1 ? "1" : "0");
+    setPermRows(buildPermsForParent(pid, row.memberships)); setModalOpen(true);
   }
 
   async function handleSave(e: FormEvent) {
@@ -159,17 +149,11 @@ export function AdminCustomerChildsView() {
     try {
       const payload = {
         ...(editing ? {} : { parentCustomerId, email }),
-        fullName,
-        phoneNumber: phoneNumber || null,
-        address: address || null,
+        fullName, phoneNumber: phoneNumber || null, address: address || null,
+        ...(password.trim() ? { password: password.trim() } : {}),
         status: Number(statusVal) as 0 | 1,
-        permissions: permRows.map((p) => ({
-          companyId: p.companyId,
-          canView: p.canView,
-          canAdd: p.canAdd,
-          canEdit: p.canEdit,
-          canDelete: p.canDelete,
-          canExport: p.canExport,
+        permissions: permRows.map(({ companyId, canView, canAdd, canEdit, canDelete, canExport }) => ({
+          companyId, canView, canAdd, canEdit, canDelete, canExport,
         })),
       };
       const url = editing
@@ -415,7 +399,13 @@ export function AdminCustomerChildsView() {
                     <option value="0">Tạm khóa</option>
                   </select>
                 </div>
-                <div className="sm:col-span-2">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-700">
+                    {editing ? "Đổi mật khẩu (tùy chọn)" : "Mật khẩu *"}
+                  </label>
+                  <input type="password" required={!editing} minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Tối thiểu 6 ký tự" className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+                </div>
+                <div>
                   <label className="mb-1 block font-semibold text-slate-700">Địa chỉ</label>
                   <input value={address} onChange={(e) => setAddress(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
                 </div>

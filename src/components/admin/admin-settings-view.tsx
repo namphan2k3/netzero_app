@@ -13,6 +13,8 @@ interface SettingsPayload {
   address: string;
   tax_code: string;
   copyright_text: string;
+  logo_url: string;
+  logo_top_url: string;
   logo_cic_url: string;
   logo_app_url: string;
   logo_footer_url: string;
@@ -36,6 +38,8 @@ const EMPTY_FORM: SettingsPayload = {
   address: "",
   tax_code: "",
   copyright_text: "",
+  logo_url: "",
+  logo_top_url: "",
   logo_cic_url: "",
   logo_app_url: "",
   logo_footer_url: "",
@@ -51,7 +55,12 @@ const EMPTY_FORM: SettingsPayload = {
   mail_setup: "",
 };
 
-type LogoTargetField = "logo_cic_url" | "logo_app_url" | "logo_footer_url";
+type LogoTargetField =
+  | "logo_url"
+  | "logo_top_url"
+  | "logo_cic_url"
+  | "logo_app_url"
+  | "logo_footer_url";
 
 export function AdminSettingsView() {
   const [form, setForm] = useState<SettingsPayload>(EMPTY_FORM);
@@ -80,6 +89,8 @@ export function AdminSettingsView() {
           address: string | null;
           tax_code: string | null;
           copyright_text: string | null;
+          logo_url: string | null;
+          logo_top_url: string | null;
           logo_cic_url: string | null;
           logo_app_url: string | null;
           logo_footer_url: string | null;
@@ -106,6 +117,8 @@ export function AdminSettingsView() {
           address: s.address ?? "",
           tax_code: s.tax_code ?? "",
           copyright_text: s.copyright_text ?? "",
+          logo_url: s.logo_url ?? "",
+          logo_top_url: s.logo_top_url ?? "",
           logo_cic_url: s.logo_cic_url ?? "",
           logo_app_url: s.logo_app_url ?? "",
           logo_footer_url: s.logo_footer_url ?? "",
@@ -145,6 +158,8 @@ export function AdminSettingsView() {
           address: form.address || null,
           tax_code: form.tax_code || null,
           copyright_text: form.copyright_text || null,
+          logo_url: form.logo_url || null,
+          logo_top_url: form.logo_top_url || null,
           logo_cic_url: form.logo_cic_url || null,
           logo_app_url: form.logo_app_url || null,
           logo_footer_url: form.logo_footer_url || null,
@@ -278,6 +293,8 @@ export function AdminSettingsView() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {(
                 [
+                  ["logo_url", "Logo Trang chủ"],
+                  ["logo_top_url", "Favicon / Logo Top"],
                   ["logo_cic_url", "Logo CIC"],
                   ["logo_app_url", "Logo NetZero App"],
                   ["logo_footer_url", "Logo Footer"],
@@ -329,14 +346,17 @@ export function AdminSettingsView() {
 
           {/* Section 4: Mail Setup */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-2 text-sm font-bold text-slate-900">
-              4. Cấu hình Mail Server (Mật khẩu SMTP tự động được che ẩn)
+            <h2 className="mb-1 text-sm font-bold text-slate-900">
+              4. Email nhận thông báo đăng ký mới (mail_setup)
             </h2>
+            <p className="mb-2 text-xs text-slate-500">
+              Nhập địa chỉ email quản trị nhận thông báo khi có doanh nghiệp đăng ký mới (VD: info@cic.com.vn). Mật khẩu nếu nhập dạng JSON SMTP vẫn được tự động che ẩn.
+            </p>
             <textarea
-              rows={3}
+              rows={2}
               value={form.mail_setup}
               onChange={(e) => setForm({ ...form, mail_setup: e.target.value })}
-              placeholder='{"host":"smtp.gmail.com","port":587,"user":"no-reply@cic.com.vn","password":"••••••••"}'
+              placeholder="info@cic.com.vn"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
             />
           </section>

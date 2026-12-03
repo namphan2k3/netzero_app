@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
+import { AdminRichTextEditor } from "./admin-rich-text-editor";
 
 interface PageRow {
   id: string;
@@ -11,6 +12,7 @@ interface PageRow {
   slug: string;
   seo_title: string | null;
   summary: string | null;
+  content?: string | null;
   link: string | null;
   status: 0 | 1;
   updated_at: string;
@@ -29,6 +31,7 @@ export function AdminPagesView() {
   const [slug, setSlug] = useState("");
   const [seoTitle, setSeoTitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [content, setContent] = useState("");
   const [statusVal, setStatusVal] = useState<"0" | "1">("1");
 
   const notify = useCallback(
@@ -62,6 +65,7 @@ export function AdminPagesView() {
     setSlug("");
     setSeoTitle("");
     setSummary("");
+    setContent("");
     setStatusVal("1");
     setModalOpen(true);
   }
@@ -72,6 +76,7 @@ export function AdminPagesView() {
     setSlug(p.slug);
     setSeoTitle(p.seo_title ?? "");
     setSummary(p.summary ?? "");
+    setContent(p.content ?? "");
     setStatusVal(String(p.status) as "0" | "1");
     setModalOpen(true);
   }
@@ -85,6 +90,7 @@ export function AdminPagesView() {
         slug: slug.trim() || undefined,
         seo_title: seoTitle.trim() || null,
         summary: summary.trim() || null,
+        content: content || null,
         status: Number(statusVal) as 0 | 1,
       };
       const url = editing ? `/api/admin/pages/${editing.id}` : "/api/admin/pages";
@@ -189,16 +195,16 @@ export function AdminPagesView() {
 
       {modalOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <h2 className="text-base font-bold text-slate-900">
-                {editing ? "Cập nhật Meta Description" : "Thêm trang tĩnh SEO"}
+                {editing ? "Cập nhật Trang tĩnh & SEO" : "Thêm trang tĩnh SEO"}
               </h2>
               <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <form onSubmit={(e) => void handleSave(e)} className="space-y-3 p-5 text-xs">
+            <form onSubmit={(e) => void handleSave(e)} className="flex-1 space-y-3 overflow-y-auto p-5 text-xs">
               <div>
                 <label className="mb-1 block font-semibold text-slate-700">Tên trang *</label>
                 <input required value={title} onChange={(e) => setTitle(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
@@ -221,6 +227,10 @@ export function AdminPagesView() {
                   <option value="1">Hiển thị</option>
                   <option value="0">Ẩn</option>
                 </select>
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold text-slate-700">Nội dung trang tĩnh</label>
+                <AdminRichTextEditor value={content} onChange={setContent} />
               </div>
               <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
                 <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700">Hủy bỏ</button>

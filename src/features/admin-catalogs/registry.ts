@@ -23,6 +23,8 @@ export type CatalogFieldType =
   | "text"
   | "number"
   | "textarea"
+  | "richtext"
+  | "image"
   | "select"
   | "boolean"
   | "status";
@@ -183,7 +185,7 @@ export const CATALOG_CONFIGS: Record<
     fields: [
       { name: "name", label: "Tên loại hình phát thải", type: "text", required: true },
       { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
-      { name: "parent_id", label: "Nhóm phát thải cha", type: "select", optionSource: "parentEmissions", nullable: true },
+      { name: "parent_id", label: "Nhóm phát thải cha", type: "select", optionSource: "emissions", nullable: true },
       { name: "value", label: "Giá trị hệ số (nếu có)", type: "number", step: "any" },
       { name: "is_default", label: "Mặc định", type: "boolean" },
       { name: "sort", label: "Thứ tự", type: "number" },
@@ -207,6 +209,7 @@ export const CATALOG_CONFIGS: Record<
       { key: "name", label: "Tên khí / Hệ số" },
       { key: "emission_id", label: "Loại hình phát thải", kind: "relation", relationSource: "emissions" },
       { key: "fuel_id", label: "Nhiên liệu", kind: "relation", relationSource: "fuels" },
+      { key: "process_id", label: "Quá trình SX", kind: "relation", relationSource: "processes" },
       { key: "value", label: "Giá trị EF", align: "right", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
@@ -228,12 +231,20 @@ export const CATALOG_CONFIGS: Record<
     singular: "hệ số rò rỉ",
     description:
       "Hệ số rò rỉ lắp đặt mới, vận hành, thải bỏ cho Môi chất lạnh và hệ số B₀ / MCF cho Xử lý nước thải.",
+    filterKey: {
+      param: "emissionId",
+      field: "emission_id",
+      label: "Nguồn phát thải rò rỉ",
+      optionSource: "emissions",
+    },
     columns: [
       { key: "gas_id", label: "Loại khí / MCL", kind: "relation", relationSource: "gases" },
       { key: "emission_id", label: "Nguồn rò rỉ", kind: "relation", relationSource: "emissions" },
       { key: "new_rate", label: "Lắp đặt mới", align: "right", kind: "number" },
       { key: "available_rate", label: "Vận hành", align: "right", kind: "number" },
       { key: "disposal_rate", label: "Thải bỏ", align: "right", kind: "number" },
+      { key: "bo", label: "B₀ (XLNT)", align: "right", kind: "number" },
+      { key: "mcf", label: "MCF (XLNT)", align: "right", kind: "number" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
@@ -357,9 +368,11 @@ export const CATALOG_CONFIGS: Record<
       { name: "name", label: "Tên phạm vi / nguồn", type: "text", required: true },
       { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
       { name: "parent_id", label: "Phạm vi cha", type: "select", optionSource: "parentScopes", nullable: true },
-      { name: "description", label: "Giới thiệu (hiển thị đầu trang tính toán)", type: "textarea" },
-      { name: "note", label: "Lưu ý quan trọng", type: "textarea" },
-      { name: "image_url", label: "Ảnh nền / đường dẫn ảnh", type: "text" },
+      { name: "scope_type", label: "Mã loại phạm vi (scope_type)", type: "number" },
+      { name: "emission_legacy_id", label: "Mã nguồn phát thải liên kết (emission_id)", type: "number" },
+      { name: "description", label: "Giới thiệu (hiển thị đầu trang tính toán)", type: "richtext" },
+      { name: "note", label: "Lưu ý quan trọng", type: "richtext" },
+      { name: "image_url", label: "Ảnh nền / Ảnh minh họa", type: "image" },
       { name: "sort", label: "Thứ tự", type: "number" },
       { name: "status", label: "Trạng thái", type: "status" },
     ],

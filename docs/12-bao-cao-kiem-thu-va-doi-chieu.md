@@ -1,0 +1,92 @@
+# Báo Cáo Kiểm Thử Toàn Hệ Thống & Đối Chiếu 1:1 Bản Cũ (`docs/12-bao-cao-kiem-thu-va-doi-chieu.md`)
+
+> Tài liệu tổng hợp toàn bộ kết quả kiểm thử tự động (`Vitest` / `ci:gate`), kiểm thử trực tiếp trên trình duyệt (Desktop `1440×900`, `1280×800` & Mobile `390×844`) và đối chiếu 1:1 giữa hệ thống cũ (`https://app.netzero2050.vn` – Laravel 9 + MySQL) với hệ thống mới (`Next.js 14 App Router + Supabase PostgreSQL schema cic_netzero`).
+>
+> **Cập nhật lần cuối:** `2026-12-03`
+
+---
+
+## 1. Tổng Quan Quality Gate & Kiểm Thử Tự Động (`npm run ci:gate`)
+
+| Hạng mục kiểm tra | Công cụ / Script | Kết quả | Chi tiết |
+|---|---|---|---|
+| Quét rò rỉ Secret / PII | `npm run security:secrets` | **PASS** | Quét `407` tệp, `0` rò rỉ secret/credential |
+| Kiểm tra lỗ hổng thư viện | `npm run security:audit` | **PASS** | `0` lỗ hổng chưa xử lý |
+| Kiểm tra kiểu tĩnh TypeScript | `npm run typecheck` (`tsc --noEmit`) | **PASS** | `0` lỗi TypeScript (`strict: true`) |
+| Kiểm tra chuẩn mã nguồn ESLint | `npm run lint` (`--max-warnings=0`) | **PASS** | `0` lỗi, `0` cảnh báo |
+| Kiểm thử đơn vị & tích hợp | `npm test` (`vitest run`) | **PASS** | **`19/19` bộ test · `83/83` test cases PASS** |
+| Khóa kiến trúc `AQ-01..AQ-09` | `tests/unit/architecture-quality.test.ts` | **PASS** | Mọi tệp `src/**` đều `<= 500` dòng, `0` `any`, `0` hex cứng trong Tailwind, `0` font `<12px`, `0` `window.confirm/alert`, đủ chuẩn 5 file cho 7 domain modules |
+| Kiểm tra dữ liệu Seed | `npm run db:seed:check` | **PASS** | `3/3` test kiểm tra toàn vẹn dữ liệu seed |
+| Smoke Test tệp cốt lõi | `npm run test:smoke` | **PASS** | `161/161` tệp cốt lõi Phase 0–5C tồn tại |
+| Biên dịch Production | `npm run build` | **PASS** | `78` routes + Edge Middleware `27.1 kB` |
+
+### Danh sách 19 bộ test tự động (`tests/unit/`)
+1. `architecture-quality.test.ts` (9 tests) – Khóa kiến trúc `AQ-01..AQ-09`
+2. `auth-and-tenant-guard.test.ts` (4 tests) – Xác thực, thu hồi phiên, cô lập đa tenant
+3. `db.audit.test.ts` (3 tests) – Trigger ghi `audit_logs`
+4. `db.rls.test.ts` (2 tests) – Kiểm tra phân quyền RLS `cic_netzero`
+5. `db.schema.test.ts` (4 tests) – Đối chiếu bảng/cột schema `cic_netzero`
+6. `env-and-logger.test.ts` (6 tests) – Biến môi trường & structured logger masking
+7. `features-services.test.ts` (4 tests) – Nghiệp vụ Companies, Emissions, Bulk Soft Delete
+8. `ghg-engine/engines.unit.test.ts` (5 tests) – Công thức tính GHG lõi
+9. `ghg-engine/parity.test.ts` – Đối chiếu 11 nhánh công thức với kết quả PHP/Laravel cũ
+10. `health-route.test.ts` (1 test) – Endpoint `/api/health`
+11. `phase3b-apis.test.ts` – API Khách hàng, Cơ sở, Tài khoản con, Hồ sơ
+12. `phase3c-apis.test.ts` – API 7 màn hình tính phát thải & Kết quả
+13. `phase4a-spreadsheets.test.ts` – 11 file mẫu Excel & Import Excel
+14. `phase4b-reports.test.ts` – Xuất báo cáo Word `.docx`, Excel chi tiết & chống Formula Injection
+15. `phase5a-admin-catalogs.test.ts` – Admin Auth tách biệt, RBAC & CRUD 10 danh mục GHG
+16. `phase5b-admin-cms.test.ts` – RBAC 3 vai trò, chống tự hạ quyền `400`, chặn SVG XSS, CMS, `/sitemap.xml`, `export_enabled = false -> 403`
+17. `phase5c-deploy-readiness.test.ts` (7 tests) – Cô lập hạ tầng VM Viettel (`3011`, `9997`, `cic_netzero_auth`)
+18. `phase5-admin-parity.test.ts` (4 tests) – Quên MK Admin, mật khẩu + tự tạo công ty + xóa lan Khách hàng, `leakages` filter + `B₀`/`MCF`, `factors` `process_id`, `scopes` RichText+MediaPicker, Redirect 301/308 & trang tĩnh CMS
+19. `seed.test.ts` (3 tests) – Toàn vẹn dữ liệu seed từ MySQL dump cũ
+
+---
+
+## 2. Kết Quả Kiểm Thử Trực Tiếp — Phân Hệ Khách Hàng Doanh Nghiệp (SaaS)
+
+| # | Phân hệ / Màn hình | Chức năng & Nút đã thử trực tiếp | Đối chiếu Web cũ (`app.netzero2050.vn`) | Trạng thái |
+|---|---|---|---|---|
+| 1 | **Đăng nhập / Đăng ký / Quên MK** (`/customer/login`, `register`, `forget-password`, `active`) | Đăng nhập email/username, hiện/ẩn MK, nhớ tài khoản, liên kết `cic.com.vn` → `https://www.cic.com.vn`, liên kết Điều khoản & Chính sách trên trang Đăng ký, bỏ hộp điền nhanh mock | Khớp 1:1 giao diện nền kính mờ & thông tin công ty đọc động từ `/admin/info` | **PASS** |
+| 2 | **Topbar, Sidebar, Footer & Dark Mode** | Chuyển đổi Dark Mode / Light Mode (kiểm tra tương phản Header, Icon, tiêu đề `BẢNG TÓM TẮT`), thanh Tin nhanh ưu tiên bài bật Slide, chuông thông báo, menu Hỗ trợ, link Footer Chính sách → `/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website` | Khớp 1:1, khắc phục triệt để lỗi tương phản Dark Mode & link Footer | **PASS** |
+| 3 | **Bảng tổng quan Dashboard** (`/`) | Chuyển năm báo cáo `2026 ↔ 2024`, chuyển Cơ sở/Nhà máy, đối chiếu tổng phát thải biểu đồ tháng/năm | Khớp 1:1 | **PASS** |
+| 4 | **Hồ sơ tài khoản** (`/tai-khoan`) | Cập nhật thông tin hồ sơ, validation mật khẩu ngắn `< 6` ký tự hiển thị toast lỗi tiếng Việt rõ ràng | Khớp 1:1 + UX validation tốt hơn | **PASS** |
+| 5 | **Quản lý Công ty & Tài khoản con** (`/tai-khoan/danh-sach-cong-ty`, `danh-sach-user`) | Tạo → Sửa → Phân quyền 5 quyền → Xóa cơ sở và tài khoản con | Khớp 1:1 | **PASS** |
+| 6 | **7 Màn hình Tính Phát Thải & 11 Nhánh Công Thức** | Test trực tiếp CRUD trên `cic_netzero`: Cố định (`10 → 32.013,07`, sửa `12 → 38.415,684`), Di động, Rò rỉ (MCL, PCCC `0,025`, XLNT), Quá trình SX (Xi măng, Thép hỗ trợ số thập phân dấu phẩy `"10,5"`, Than `1,876`), Điện (`0,659`), Hơi, Cây xanh (`1,015`). Reset checkbox khi đổi lọc/năm | **Khớp 100% số lẻ 3 chữ số thập phân** với bản cũ | **PASS** |
+| 7 | **11 Template Excel & Import Excel** | Tải đủ 11 file mẫu `.xlsx`, kiểm tra hộp thoại Import giữ nguyên thông báo lỗi khi tải tệp sai định dạng (không bị reset trắng) | Đúng cấu trúc mẫu từng nhánh | **PASS** |
+| 8 | **Kết quả phát thải & Xuất Báo Cáo** (`/ket-qua-phat-thai`) | Đối chiếu doanh nghiệp mẫu #368: Tổng phát thải **`1.539.807,53 tấn CO₂e`** (Phạm vi 1: **`340.526,77`**, Phạm vi 2: **`1.199.280,76`**). Xuất báo cáo Word `.docx` (`70.922 bytes`, đọc căn cứ pháp lý & footer từ `/admin/info`), Excel chi tiết `.xlsx` (`13.094 bytes`). Kiểm tra khóa `403` khi Admin tắt `export_enabled` | **Khớp tuyệt đối đến 0,01 tấn CO₂e** | **PASS** |
+| 9 | **Tin tức & Bài viết** (`/tin-tuc`, `/bai-viet/[slug]`) | Bài gắn External Link mở đúng trang nguồn (`target="_blank"`), trang chi tiết hiện tóm tắt + nút `"Đọc bài viết đầy đủ tại trang nguồn"` (không trắng trang), `generateMetadata` ưu tiên `seo_title`/`seo_description` | Khớp 1:1 + tốt hơn ở SEO meta | **PASS** |
+
+---
+
+## 3. Kết Quả Kiểm Thử Trực Tiếp — Phân Hệ Quản Trị Hệ Thống (`/admin`)
+
+| # | Mục Quản trị | Chức năng, Nút & Tác dụng đã test thực tế | So sánh với Web cũ | Trạng thái |
+|---|---|---|---|---|
+| 1 | **Đăng nhập, Quên MK & Đăng xuất** (`/admin/login`) | Gỡ badge thừa; bấm `"Quên mật khẩu?"` gửi yêu cầu `/api/admin/auth/forgot-password` hiện thông báo thành công; đăng nhập tách biệt phiên (`nz_admin_session`); menu góc phải tự đóng khi click ngoài; bấm `"Đăng xuất"` quay về `/admin/login` và truy cập lại `/admin` bị chặn | Đủ 1:1 (gồm Quên MK Admin), bảo mật phiên tốt hơn | **PASS** |
+| 2 | **Phân quyền 3 Vai trò (RBAC Server Page + API)** | Kiểm thử live tạo & đăng nhập đủ 3 vai trò: `admin` (toàn quyền), `staff` (vào `dashboards`/`customers` OK, vào trực tiếp `/admin/users` & `/admin/sitemaps` bị chặn ngay `403`), `user` (vào `news` OK, vào trực tiếp `/admin/customers` & `/admin/info` bị chặn ngay `403`) | Chặt chẽ hơn bản cũ ở cả Server Page lẫn API | **PASS** |
+| 3 | **Tổng quan** (`/admin/dashboards`) | 4 thẻ KPI, thống kê 10 danh mục GHG, bảng Audit Logs gần nhất | **Tốt hơn bản cũ** (bản cũ lỗi 500 chết hoàn toàn) | **PASS** |
+| 4 | **10 Danh mục Hệ số GHG** (`/admin/fueles`, `gases`, `annuals`, `emissions`, `factors`, `leakages`, `processes`, `steels`, `green_trees`, `scopes`) | - `emissions`: Cây **3 cấp** cho `Xử lý nước thải` + nút **`+ Loại NT`** trên cả Desktop & Mobile + `Hệ số RR` → `/admin/leakages?emissionId=...`; ẩn nút ở `Bình chữa cháy` & `Sản xuất xi măng`; `Sản xuất thép`/`Khai thác than` trỏ đúng `/admin/factors?emissionId=...`<br>- `leakages`: Có bộ lọc `Nguồn phát thải rò rỉ` (`?emissionId=`) và 2 cột `B₀ (XLNT)` / `MCF (XLNT)`<br>- `factors`: Có cột `Quá trình SX` (`process_id`)<br>- `scopes?id=1\|2\|3\|12`: Active đúng menu con; modal dùng `AdminRichTextEditor` cho Giới thiệu/Lưu ý, `MediaPickerModal` cho Ảnh nền, có `scope_type` & `emission_legacy_id`<br>- `annuals`, `gases`, `steels`, `green_trees`, `fueles`, `processes`: CRUD & phân trang hoạt động đầy đủ | Khớp 1:1 bản cũ, khắc phục lỗi 500 `/admin/factors` | **PASS** |
+| 5 | **Khách hàng, Cơ sở & Tài khoản con** (`/admin/customers`, `companies`, `customer_childs`) | - Modal KH có đủ `Lĩnh vực hoạt động`, `Mật khẩu đăng nhập`, tự tạo Công ty mặc định, duyệt trạng thái `0 → 1` gửi mail kích hoạt, xóa KH cha xóa mềm lan sang Công ty & User con, tải Excel 9 cột (`9.029 bytes`), `<select>` đổi trạng thái trực tiếp trên Mobile<br>- Modal Tài khoản con có `Mật khẩu`, `Địa chỉ`, ma trận 5 quyền trên đa cơ sở | Khớp 1:1 + ma trận đa cơ sở mạnh hơn bản cũ | **PASS** |
+| 6 | **Người dùng quản trị** (`/admin/users`) | Tạo/sửa tài khoản kèm `Mật khẩu` (đồng bộ Supabase Auth) & `Giới thiệu`, khóa nút tự xóa/tự hạ quyền chính mình (`400 SELF_DEMOTION_FORBIDDEN`), tự thu hồi phiên khi đổi role/khóa | Khớp 1:1 + chống tự khóa an toàn hơn | **PASS** |
+| 7 | **Banner & Thư viện Media** (`/admin/banners`, `MediaPickerModal`) | Upload/chọn/xóa ảnh, có trường `Alt` và `Tiêu đề ảnh (Meta)`, banner hoạt động nối trực tiếp nền `/customer/login` | **Tốt hơn bản cũ** (có Media Library trung tâm) | **PASS** |
+| 8 | **Tin tức, Hướng dẫn, Chính sách** (`/admin/news`, `guides`, `terms`) | CRUD đầy đủ, `AdminRichTextEditor` (lưu/khôi phục vùng chọn khi chèn Link & Ảnh), trường `Alt SEO` & `External Link`, nút bật/tắt `Hiển thị slide` nối trực tiếp lên Topbar SaaS | Khớp 1:1 | **PASS** |
+| 9 | **Trang tĩnh SEO & Chuyển hướng 301/308** (`/admin/pages`, `/admin/redirects`, `/[...slug]`) | - Test live tạo redirect `/qa-live-redirect-test → /customer/login` và truy cập thực tế → **chuyển hướng thật về `/customer/login`**<br>- Test live tạo trang tĩnh `trang-qa-full` có nội dung RichText + SEO Title + Meta Description → truy cập `/trang-qa-full` trả **HTTP 200**, đúng `<title>` SEO và nội dung HTML | Khớp 1:1 tác dụng thực tế trên site công khai | **PASS** |
+| 10 | **Sitemap XML & Cài đặt Website** (`/admin/sitemaps`, `/sitemap.xml`, `/admin/info`) | `/sitemap.xml` sinh động HTTP 200; `/admin/info` có đủ 5 ô Logo (`Logo Trang chủ`, `Favicon`, `Logo CIC`, `Logo NetZero App`, `Logo Footer`), `LinkedIn`, `Zalo`, `Email nhận thông báo đăng ký mới (mail_setup)` nối vào luồng đăng ký, thông tin công ty/logo/social nối ra Footer & Login, 3 trường xuất báo cáo nối vào file Word `.docx` | Khớp 1:1 + sửa lỗi 500 `/sitemap.xml` bản cũ | **PASS** |
+| 11 | **Responsive & Kỹ thuật Frontend** | Kiểm tra Desktop (`1440×900`, `1280×800`) và Mobile (`390×844`): **`overflowX: false`**, **`0` lỗi Console**, **`0` lỗi HTTP 4xx/5xx bất thường** | Khắc phục hoàn toàn 6 lỗi Console JS & tràn bảng bản cũ | **PASS** |
+
+---
+
+## 4. Tổng Hợp Các Đợt Khắc Phục Lỗi Đã Thực Hiện
+
+1. **Đợt Hậu kiểm 4 Subagents (Commit `e345192`) — 15 lỗi:** Excel Import dialog reset state, đổi mật khẩu Admin sai ID, Dark Mode tương phản, link Chính sách/Điều khoản, External Link & Slide Topbar, `export_enabled = false`, thập phân dấu phẩy Thép, lưu vùng chọn RichTextEditor, validation mật khẩu `/tai-khoan`, Sidebar active `/admin/scopes?id=`, đồng bộ `useSearchParams`, reset checkbox bảng phát thải, đủ nút Mobile Admin, bổ sung LinkedIn/Zalo/Địa chỉ/`required`.
+2. **Đợt Tinh gọn Giao diện Đăng nhập (Commit `ef54d9d`) — 2 hạng mục:** Gỡ badge `"Cổng Quản trị Hệ thống (Admin CMS)"` trên `/admin/login` và gỡ hộp gợi ý điền nhanh tài khoản mock trên `/customer/login`.
+3. **Đợt Vá Sâu 10 Khoảng Trống Nghiệp Vụ Admin (Commit tiếp theo) — 10 hạng mục:** Mật khẩu & đồng bộ Supabase Auth cho Admin/KH/User con, Quên mật khẩu Admin, RBAC Server Page cho 3 vai trò, cây 3 cấp XLNT + nút `+ Loại NT` Desktop/Mobile & sửa link hệ số tại `/admin/emissions`, bộ lọc + cột `B₀`/`MCF` tại `leakages` & cột `Quá trình SX` tại `factors`, nâng cấp `AdminRichTextEditor` + `MediaPickerModal` tại `scopes`, tự tạo công ty mặc định/gửi mail kích hoạt/xóa lan ở `customers`, nối tác dụng thật cho `redirects` (`301/308`), `pages` (RichText + `/[...slug]`), `banners`, `info`/`mail_setup`, và ưu tiên `seo_title`/`seo_description` ở `/bai-viet/[slug]`.
+
+---
+
+## 5. Ghi Chú Các Điểm Khác Biệt Có Chủ Đích & Code Chết Bản Cũ
+
+- **Khác biệt giao diện Admin có chủ đích:** Bản cũ dùng template Bootstrap 3 (Metronic 4 + Gentelella cũ) hay vỡ bảng trên màn hình nhỏ và phát sinh 6 lỗi Console JS. Bản mới giữ nguyên 1:1 cấu trúc cây menu, danh mục và nghiệp vụ nhưng chuẩn hóa bằng Tailwind responsive (0 lỗi Console, 0 cuộn ngang Mobile).
+- **8 Controller thừa (code chết) của bản Laravel cũ không cần migrate:** `ContactsController`, `IntroducesController`, `HomesController`, `FixedSourcesController`, `ExcelsController`, `CategoriesController`, `CtasController`, `ReasonsController` (đã xác minh không có route trong `routes/web.php` và không gắn trong sidebar bản cũ).
+- **Email SMTP thật:** Hệ thống đang để `MAIL_MODE=mock` an toàn ở môi trường dev/staging do mật khẩu ứng dụng Gmail cũ đã hết hạn (`535 BadCredentials`). Khi CIC cấp tài khoản SMTP mới trên Production Viettel, chỉ cần cấu hình `MAIL_MODE=smtp` cùng `SMTP_HOST/PORT/USER/PASS` trong `.env.production`.

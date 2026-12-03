@@ -14,9 +14,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const found = await articlesService.getBySlugOrLegacy(params.slug);
   return {
-    title: found?.title ?? "Chi tiết bài viết",
+    title: found?.seo_title?.trim() || found?.title || "Chi tiết bài viết",
     description:
-      found?.summary ??
+      found?.seo_description?.trim() ||
+      found?.summary ||
       "Chi tiết tin tức, hướng dẫn tính toán khí nhà kính và chính sách sử dụng CIC NetZero.",
   };
 }

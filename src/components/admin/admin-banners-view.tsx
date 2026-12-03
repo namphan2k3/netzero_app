@@ -12,6 +12,7 @@ interface BannerItem {
   link: string | null;
   image_url: string | null;
   alt: string | null;
+  meta?: string | null;
   banner_type: number;
   sort: number;
   status: 0 | 1;
@@ -47,6 +48,7 @@ export function AdminBannersView() {
   const [link, setLink] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [alt, setAlt] = useState("");
+  const [meta, setMeta] = useState("");
   const [bannerType, setBannerType] = useState("1");
   const [sort, setSort] = useState("1");
   const [statusVal, setStatusVal] = useState<"0" | "1">("1");
@@ -86,6 +88,7 @@ export function AdminBannersView() {
     setLink("https://netzero2050.vn/");
     setImageUrl("");
     setAlt("");
+    setMeta("");
     setBannerType("1");
     setSort(String(items.length + 1));
     setStatusVal("1");
@@ -98,6 +101,7 @@ export function AdminBannersView() {
     setLink(b.link ?? "");
     setImageUrl(b.image_url ?? "");
     setAlt(b.alt ?? "");
+    setMeta(b.meta ?? "");
     setBannerType(String(b.banner_type));
     setSort(String(b.sort));
     setStatusVal(String(b.status) as "0" | "1");
@@ -113,6 +117,7 @@ export function AdminBannersView() {
         link: link.trim() || null,
         image_url: imageUrl.trim() || null,
         alt: alt.trim() || null,
+        meta: meta.trim() || null,
         banner_type: Number(bannerType) || 1,
         sort: Number(sort) || 0,
         status: Number(statusVal) as 0 | 1,
@@ -303,6 +308,10 @@ export function AdminBannersView() {
                 <div>
                   <label className="mb-1 block font-semibold text-slate-700">Mô tả ảnh (Alt)</label>
                   <input value={alt} onChange={(e) => setAlt(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-700">Tiêu đề ảnh (Meta)</label>
+                  <input value={meta} onChange={(e) => setMeta(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
                 </div>
                 <div>
                   <label className="mb-1 block font-semibold text-slate-700">Loại banner</label>

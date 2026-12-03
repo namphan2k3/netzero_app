@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { getPublicSiteBranding } from "@/lib/public-site-settings";
 
 interface AuthSplitShellProps {
   title: string;
@@ -10,16 +10,18 @@ interface AuthSplitShellProps {
   children: ReactNode;
 }
 
-export function AuthSplitShell({
+export async function AuthSplitShell({
   title,
   children,
 }: AuthSplitShellProps) {
+  const branding = await getPublicSiteBranding();
+
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-slate-900">
-      {/* Full-bleed original misty forest + city banner background */}
+      {/* Full-bleed banner background (reads active CMS banner with fallback) */}
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/banner_1751862532.png')" }}
+        style={{ backgroundImage: `url('${branding.loginBannerUrl}')` }}
         aria-hidden="true"
       />
       <div
@@ -33,13 +35,13 @@ export function AuthSplitShell({
           {/* Dual original CIC + NetZero 2050 logos */}
           <div className="mb-6 flex items-center justify-center gap-6">
             <a
-              href={siteConfig.contact.website}
+              href={branding.website}
               target="_blank"
               rel="noreferrer"
               className="transition hover:opacity-90"
             >
               <Image
-                src="/images/logo-cic-orange.png"
+                src={branding.logoCicUrl}
                 alt="Logo CIC"
                 width={96}
                 height={52}
@@ -50,8 +52,8 @@ export function AuthSplitShell({
             </a>
             <Link href="/customer/login" className="transition hover:opacity-90">
               <Image
-                src="/images/logo-app-white.png"
-                alt="Logo NetZero 2050"
+                src={branding.logoAppUrl}
+                alt={`Logo ${branding.siteName}`}
                 width={150}
                 height={64}
                 priority
@@ -75,7 +77,7 @@ export function AuthSplitShell({
         {/* Bottom CIC Company Information matching company_information.blade.php */}
         <div className="mx-auto mt-8 w-full max-w-md border-t border-white/15 pt-4 text-caption-min text-white/90">
           <h2 className="text-caption-pill font-bold text-white">
-            {siteConfig.organization}
+            {branding.organization}
           </h2>
           <div className="mt-2 space-y-1.5">
             <p className="flex items-start gap-2">
@@ -83,33 +85,33 @@ export function AuthSplitShell({
                 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                 aria-hidden="true"
               />
-              <span>{siteConfig.contact.address}</span>
+              <span>{branding.address}</span>
             </p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <a
-                href={`mailto:${siteConfig.contact.email}`}
+                href={`mailto:${branding.email}`}
                 className="inline-flex items-center gap-1.5 hover:text-emerald-300"
               >
                 <Mail
                   className="h-3.5 w-3.5 text-emerald-400"
                   aria-hidden="true"
                 />
-                <span>{siteConfig.contact.email}</span>
+                <span>{branding.email}</span>
               </a>
               <a
-                href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
+                href={`tel:${branding.phone.replace(/\s+/g, "")}`}
                 className="inline-flex items-center gap-1.5 hover:text-emerald-300"
               >
                 <Phone
                   className="h-3.5 w-3.5 text-emerald-400"
                   aria-hidden="true"
                 />
-                <span>{siteConfig.contact.phone}</span>
+                <span>{branding.phone}</span>
               </a>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-caption-min text-emerald-300">
               <a
-                href={siteConfig.contact.website}
+                href={branding.website}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:underline"
@@ -117,7 +119,7 @@ export function AuthSplitShell({
                 cic.com.vn
               </a>
               <a
-                href={siteConfig.defaultUrl}
+                href={branding.landingUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:underline"
@@ -127,7 +129,7 @@ export function AuthSplitShell({
             </div>
           </div>
           <p className="mt-3 text-caption-min text-white/75">
-            Sản phẩm này của {siteConfig.organization}
+            Sản phẩm này của {branding.copyrightText}
           </p>
         </div>
       </div>
@@ -135,7 +137,7 @@ export function AuthSplitShell({
       {/* Floating Right Social Icons matching app.netzero2050.vn */}
       <div className="fixed bottom-6 right-4 z-20 hidden flex-col gap-2.5 sm:flex">
         <a
-          href="https://www.facebook.com/netzero2050CIC/"
+          href={branding.facebookUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="Facebook CIC NetZero"
@@ -151,7 +153,7 @@ export function AuthSplitShell({
           />
         </a>
         <a
-          href="https://www.youtube.com/@congtycpcongnghevatuvancic6186"
+          href={branding.youtubeUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="YouTube CIC"
@@ -167,7 +169,7 @@ export function AuthSplitShell({
           />
         </a>
         <a
-          href="https://www.linkedin.com/"
+          href={branding.linkedinUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="LinkedIn CIC"

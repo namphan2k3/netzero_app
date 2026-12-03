@@ -41,13 +41,16 @@ export function SaasShell({
           {children}
         </main>
 
-        <SaasFooter />
+        <SaasFooter
+          organization={context.branding?.copyrightText}
+          logoUrl={context.branding?.logoFooterUrl}
+        />
       </div>
 
       {/* Floating Right Social Icons matching app.netzero2050.vn */}
       <div className="fixed bottom-12 right-2.5 z-20 hidden flex-col gap-2 sm:flex">
         <a
-          href="https://www.facebook.com/netzero2050CIC/"
+          href={context.branding?.facebookUrl || "https://www.facebook.com/netzero2050CIC/"}
           target="_blank"
           rel="noreferrer"
           aria-label="Facebook CIC NetZero"
@@ -63,7 +66,7 @@ export function SaasShell({
           />
         </a>
         <a
-          href="https://www.youtube.com/@congtycpcongnghevatuvancic6186"
+          href={context.branding?.youtubeUrl || "https://www.youtube.com/@congtycpcongnghevatuvancic6186"}
           target="_blank"
           rel="noreferrer"
           aria-label="YouTube CIC"
@@ -79,7 +82,7 @@ export function SaasShell({
           />
         </a>
         <a
-          href="https://www.linkedin.com/"
+          href={context.branding?.linkedinUrl || "https://www.linkedin.com/"}
           target="_blank"
           rel="noreferrer"
           aria-label="LinkedIn CIC"

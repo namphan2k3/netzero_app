@@ -32,6 +32,12 @@ export const adminCreateInputSchema = z.object({
   fullName: z.string().trim().min(2, "Họ tên tối thiểu 2 ký tự.").max(120),
   email: z.string().trim().email("Email không hợp lệ."),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
+  password: z
+    .string()
+    .min(6, "Mật khẩu tối thiểu 6 ký tự.")
+    .max(128)
+    .optional(),
+  intro: z.string().max(4000).nullable().optional(),
   role: adminRoleSchema,
   status: z.union([z.literal(0), z.literal(1)]).optional().default(1),
 });
@@ -39,11 +45,21 @@ export const adminCreateInputSchema = z.object({
 export const adminUpdateInputSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
+  password: z
+    .string()
+    .min(6, "Mật khẩu mới tối thiểu 6 ký tự.")
+    .max(128)
+    .optional(),
+  intro: z.string().max(4000).nullable().optional(),
   role: adminRoleSchema,
   status: z.union([z.literal(0), z.literal(1)]),
 });
 
+export const adminForgotPasswordSchema = z.object({
+  email: z.string().trim().email("Email quản trị không hợp lệ."),
+});
+
 export type AdminLoginInput = z.infer<typeof adminLoginInputSchema>;
 export type AdminProfileUpdateInput = z.infer<typeof adminProfileUpdateSchema>;
-export type AdminCreateInput = z.infer<typeof adminCreateInputSchema>;
+export type AdminCreateInput = z.input<typeof adminCreateInputSchema>;
 export type AdminUpdateInput = z.infer<typeof adminUpdateInputSchema>;

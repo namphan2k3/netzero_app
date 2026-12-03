@@ -6,6 +6,10 @@ import {
   AuthGuardError,
   requireCustomerSession,
 } from "@/lib/auth/tenant-guard";
+import {
+  getPublicSiteBranding,
+  type PublicSiteBranding,
+} from "@/lib/public-site-settings";
 
 export interface SaasShellUser {
   id: string;
@@ -49,14 +53,16 @@ export interface SaasShellContext {
   latestNews: SaasShellNewsItem[];
   guides: SaasShellGuideItem[];
   unreadCount: number;
+  branding: PublicSiteBranding;
 }
 
 export async function getSaasShellContext(): Promise<SaasShellContext> {
   try {
     const { customer } = await requireCustomerSession();
-    const [memberships, headerFeed] = await Promise.all([
+    const [memberships, headerFeed, branding] = await Promise.all([
       companiesService.listForCustomer(customer.id),
       articlesService.getHeaderFeed(customer.id),
+      getPublicSiteBranding(),
     ]);
 
     return {
@@ -80,6 +86,7 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
       latestNews: headerFeed.latestNews,
       guides: headerFeed.guides,
       unreadCount: headerFeed.unreadCount,
+      branding,
     };
   } catch (err) {
     if (err instanceof AuthGuardError) {

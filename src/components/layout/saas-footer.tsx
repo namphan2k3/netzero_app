@@ -2,12 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
-export function SaasFooter() {
+interface SaasFooterProps {
+  organization?: string;
+  logoUrl?: string;
+}
+
+export function SaasFooter({
+  organization = siteConfig.organization,
+  logoUrl = "/images/logo-cic.png",
+}: SaasFooterProps) {
   return (
     <footer className="mt-auto px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 text-caption-min text-slate-700">
         <Image
-          src="/images/logo-cic.png"
+          src={logoUrl}
           alt="Logo CIC"
           width={62}
           height={28}
@@ -15,7 +23,7 @@ export function SaasFooter() {
           unoptimized
           className="h-6 w-auto object-contain"
         />
-        <span>Sản phẩm này của {siteConfig.organization}</span>
+        <span>Sản phẩm này của {organization}</span>
         <span className="text-slate-400">|</span>
         <Link
           href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"

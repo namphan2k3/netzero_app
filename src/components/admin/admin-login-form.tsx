@@ -17,6 +17,39 @@ export function AdminLoginForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
+
+  async function handleForgotSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setForgotSuccess(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error ?? "Không thể xử lý yêu cầu cấp lại mật khẩu.");
+        return;
+      }
+      setForgotSuccess(
+        json.message ?? "Yêu cầu cấp lại mật khẩu đã được gửi tới email quản trị.",
+      );
+    } catch {
+      setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -75,6 +108,59 @@ export function AdminLoginForm() {
           </div>
         )}
 
+        {forgotSuccess && (
+          <div
+            role="status"
+            className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
+          >
+            {forgotSuccess}
+          </div>
+        )}
+
+        {forgotMode ? (
+          <form onSubmit={(e) => void handleForgotSubmit(e)} className="space-y-4">
+            <p className="text-xs text-slate-600">
+              Nhập email tài khoản quản trị để hệ thống cấp lại mật khẩu mới qua hộp thư.
+            </p>
+            <div>
+              <label
+                htmlFor="admin-forgot-email"
+                className="mb-1.5 block text-xs font-semibold text-slate-700"
+              >
+                Email quản trị <span className="text-rose-500">*</span>
+              </label>
+              <input
+                id="admin-forgot-email"
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="admin@cic.com.vn"
+                className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode(false);
+                  setError(null);
+                  setForgotSuccess(null);
+                }}
+                className="h-10 flex-1 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Quay lại
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="nz-btn-green h-10 flex-1 rounded-xl text-xs font-semibold shadow-sm disabled:opacity-60"
+              >
+                {submitting ? "Đang gửi..." : "Lấy mật khẩu"}
+              </button>
+            </div>
+          </form>
+        ) : (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
             <label
@@ -127,15 +213,28 @@ export function AdminLoginForm() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-slate-600">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-            />
-            Duy trì phiên đăng nhập quản trị
-          </label>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <label className="flex items-center gap-2 text-slate-600">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              Ghi nhớ đăng nhập
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(true);
+                setError(null);
+                setForgotSuccess(null);
+              }}
+              className="font-semibold text-emerald-700 hover:underline"
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
 
           <button
             type="submit"
@@ -145,6 +244,7 @@ export function AdminLoginForm() {
             {submitting ? "Đang xác thực..." : "Đăng nhập quản trị"}
           </button>
         </form>
+        )}
 
         <div className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
           <Link

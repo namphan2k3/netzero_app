@@ -63,8 +63,9 @@ export const dbAdminUserRepo: AdminUserRepository = {
         full_name: input.fullName.trim(),
         email: input.email.trim().toLowerCase(),
         phone_number: input.phoneNumber?.trim() || null,
+        intro: input.intro ?? null,
         role: input.role,
-        status: input.status,
+        status: input.status ?? 1,
       })
       .select("*")
       .single();
@@ -84,6 +85,7 @@ export const dbAdminUserRepo: AdminUserRepository = {
       .update({
         full_name: input.fullName.trim(),
         phone_number: input.phoneNumber?.trim() || null,
+        ...(input.intro !== undefined ? { intro: input.intro } : {}),
         role: input.role,
         status: input.status,
         ...(roleOrStatusChanged ? { session_revoked_at: now } : {}),

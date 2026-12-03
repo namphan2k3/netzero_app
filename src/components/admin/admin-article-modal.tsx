@@ -47,6 +47,7 @@ export function AdminArticleModal({
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageAlt, setImageAlt] = useState("");
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
   const [seoTitle, setSeoTitle] = useState("");
@@ -63,6 +64,7 @@ export function AdminArticleModal({
       setTitle(editing.title);
       setSlug(editing.slug);
       setImageUrl(editing.image_url ?? "");
+      setImageAlt(editing.alt ?? "");
       setSummary(editing.summary ?? "");
       setContent(editing.content ?? "");
       setSeoTitle(editing.seo_title ?? "");
@@ -75,6 +77,7 @@ export function AdminArticleModal({
       setTitle("");
       setSlug("");
       setImageUrl("");
+      setImageAlt("");
       setSummary("");
       setContent("");
       setSeoTitle("");
@@ -95,6 +98,7 @@ export function AdminArticleModal({
       title,
       slug: slug.trim() || undefined,
       image_url: imageUrl.trim() || null,
+      alt: imageAlt.trim() || null,
       summary: summary.trim() || null,
       content: content || null,
       seo_title: seoTitle.trim() || null,
@@ -175,6 +179,17 @@ export function AdminArticleModal({
                     Chọn ảnh
                   </button>
                 </div>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block font-semibold text-slate-700">
+                  Mô tả ảnh đại diện (Alt SEO)
+                </label>
+                <input
+                  value={imageAlt}
+                  onChange={(e) => setImageAlt(e.target.value)}
+                  placeholder="Mô tả ngắn cho ảnh bìa..."
+                  className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
               </div>
               <div className="sm:col-span-2">
                 <label className="mb-1 block font-semibold text-slate-700">

@@ -1,14 +1,18 @@
 import "server-only";
+import crypto from "node:crypto";
 import { AuthGuardError } from "@/lib/auth/tenant-guard";
 import {
+  syncSupabaseAuthUser,
   updateSupabaseAuthPassword,
   verifySupabasePasswordLogin,
 } from "@/lib/auth/supabase-auth";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import { sendTransactionalMail } from "@/lib/mail";
 import { getAdminUserRepo } from "@/lib/repo-factory";
 import {
   adminCreateInputSchema,
+  adminForgotPasswordSchema,
   adminLoginInputSchema,
   adminPasswordChangeSchema,
   adminProfileUpdateSchema,
@@ -159,6 +163,20 @@ export const adminUsersService = {
   }) {
     const parsed = adminCreateInputSchema.parse(params.input);
     const created = await getAdminUserRepo().create(parsed, params.actorId);
+    if (env.DATA_SOURCE === "db" && parsed.password) {
+      const authSync = await syncSupabaseAuthUser({
+        userId: created.id,
+        email: created.email,
+        password: parsed.password,
+        fullName: created.full_name ?? created.username,
+        role: created.role,
+      });
+      if (!authSync.ok) {
+        throw new Error(
+          authSync.error ?? "Không thể đồng bộ mật khẩu tài khoản quản trị.",
+        );
+      }
+    }
     logger.info("Created admin account", {
       module: "admin.users",
       action: "create",
@@ -192,6 +210,23 @@ export const adminUsersService = {
       parsed,
       params.actorId,
     );
+    if (updated && parsed.password) {
+      if (env.DATA_SOURCE === "db") {
+        const authSync = await syncSupabaseAuthUser({
+          userId: updated.id,
+          email: updated.email,
+          password: parsed.password,
+          fullName: updated.full_name ?? updated.username,
+          role: updated.role,
+        });
+        if (!authSync.ok) {
+          throw new Error(
+            authSync.error ?? "Không thể cập nhật mật khẩu tài khoản quản trị.",
+          );
+        }
+      }
+      await getAdminUserRepo().revokeSessions(updated.id);
+    }
     if (
       updated &&
       previous &&
@@ -207,6 +242,42 @@ export const adminUsersService = {
       meta: { targetAdminId: params.targetAdminId, role: parsed.role },
     });
     return updated;
+  },
+
+  async requestPasswordReset(params: { email: string; requestId?: string }) {
+    const parsed = adminForgotPasswordSchema.parse({ email: params.email });
+    const admin = await getAdminUserRepo().findByIdentifier(parsed.email);
+    if (admin && admin.status === 1 && admin.deleted_at === null) {
+      const tempPassword = `Nz@${crypto.randomBytes(5).toString("hex")}`;
+      if (env.DATA_SOURCE === "db") {
+        await syncSupabaseAuthUser({
+          userId: admin.id,
+          email: admin.email,
+          password: tempPassword,
+          fullName: admin.full_name ?? admin.username,
+          role: admin.role,
+        });
+      }
+      await getAdminUserRepo().revokeSessions(admin.id);
+      await sendTransactionalMail({
+        to: admin.email,
+        subject: "Cấp lại mật khẩu quản trị hệ thống CIC NetZero 2050",
+        text: `Mật khẩu quản trị tạm thời của bạn là: ${tempPassword}. Vui lòng đăng nhập và đổi lại mật khẩu ngay tại /admin/profile.`,
+        purpose: "reset_password_otp",
+        requestId: params.requestId,
+      });
+      logger.info("Admin password reset dispatched", {
+        module: "admin.auth",
+        action: "forgotPassword",
+        requestId: params.requestId,
+        actorId: admin.id,
+      });
+    }
+    return {
+      ok: true,
+      message:
+        "Nếu email quản trị tồn tại trong hệ thống, mật khẩu cấp lại đã được gửi tới hộp thư của bạn.",
+    };
   },
 
   async deleteAdmin(params: {

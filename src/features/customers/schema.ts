@@ -43,6 +43,11 @@ export const subUserUpdateInputSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ tên").max(255),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
+  password: z
+    .string()
+    .min(6, "Mật khẩu mới phải có tối thiểu 6 ký tự")
+    .max(128)
+    .optional(),
   status: z.union([z.literal(0), z.literal(1)]),
 });
 
@@ -73,6 +78,11 @@ export const adminCustomerCreateSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập tên khách hàng.").max(255),
   username: z.string().trim().max(120).nullable().optional(),
   email: z.string().trim().email("Email không hợp lệ."),
+  password: z
+    .string()
+    .min(6, "Mật khẩu phải có tối thiểu 6 ký tự.")
+    .max(128)
+    .optional(),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
@@ -84,6 +94,11 @@ export const adminCustomerCreateSchema = z.object({
 export const adminCustomerUpdateSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập tên khách hàng.").max(255),
   username: z.string().trim().max(120).nullable().optional(),
+  password: z
+    .string()
+    .min(6, "Mật khẩu mới phải có tối thiểu 6 ký tự.")
+    .max(128)
+    .optional(),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),

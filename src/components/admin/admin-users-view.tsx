@@ -12,6 +12,7 @@ interface AdminUserRow {
   full_name: string;
   email: string;
   phone_number: string | null;
+  intro?: string | null;
   role: AdminRole;
   status: 0 | 1;
   updated_at: string;
@@ -39,6 +40,8 @@ export function AdminUsersView() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [intro, setIntro] = useState("");
   const [role, setRole] = useState<AdminRole>("staff");
   const [statusVal, setStatusVal] = useState<"0" | "1">("1");
 
@@ -90,6 +93,8 @@ export function AdminUsersView() {
     setFullName("");
     setEmail("");
     setPhoneNumber("");
+    setPassword("");
+    setIntro("");
     setRole("staff");
     setStatusVal("1");
     setModalOpen(true);
@@ -101,6 +106,8 @@ export function AdminUsersView() {
     setFullName(u.full_name);
     setEmail(u.email);
     setPhoneNumber(u.phone_number ?? "");
+    setPassword("");
+    setIntro(u.intro ?? "");
     setRole(u.role);
     setStatusVal(String(u.status) as "0" | "1");
     setModalOpen(true);
@@ -114,6 +121,8 @@ export function AdminUsersView() {
         ? {
             fullName,
             phoneNumber: phoneNumber || null,
+            intro: intro || null,
+            ...(password.trim() ? { password: password.trim() } : {}),
             role,
             status: Number(statusVal) as 0 | 1,
           }
@@ -122,6 +131,8 @@ export function AdminUsersView() {
             fullName,
             email,
             phoneNumber: phoneNumber || null,
+            intro: intro || null,
+            ...(password.trim() ? { password: password.trim() } : {}),
             role,
             status: Number(statusVal) as 0 | 1,
           };
@@ -346,6 +357,30 @@ export function AdminUsersView() {
                     <option value="1">Hoạt động</option>
                     <option value="0">Tạm khóa</option>
                   </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-semibold text-slate-700">
+                    {editing ? "Đổi mật khẩu (để trống nếu giữ nguyên)" : "Mật khẩu đăng nhập *"}
+                  </label>
+                  <input
+                    type="password"
+                    required={!editing}
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={editing ? "Nhập mật khẩu mới tối thiểu 6 ký tự..." : "Tối thiểu 6 ký tự"}
+                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-semibold text-slate-700">Giới thiệu / Ghi chú</label>
+                  <textarea
+                    rows={2}
+                    value={intro}
+                    onChange={(e) => setIntro(e.target.value)}
+                    placeholder="Thông tin giới thiệu ngắn về quản trị viên..."
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
                 </div>
               </div>
               <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">

@@ -86,9 +86,11 @@ export function AdminCustomersView() {
   async function handleSave(payload: {
     fullName: string;
     email: string;
+    password?: string;
     phoneNumber: string | null;
     address: string | null;
     companyName: string | null;
+    companyField: string | null;
     companyQuota: number;
     status: 0 | 1 | 2;
   }) {

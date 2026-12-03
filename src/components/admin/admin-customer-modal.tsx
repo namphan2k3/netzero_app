@@ -31,9 +31,11 @@ interface AdminCustomerModalProps {
   onSubmit: (payload: {
     fullName: string;
     email: string;
+    password?: string;
     phoneNumber: string | null;
     address: string | null;
     companyName: string | null;
+    companyField: string | null;
     companyQuota: number;
     status: 0 | 1 | 2;
   }) => Promise<void>;
@@ -48,20 +50,24 @@ export function AdminCustomerModal({
 }: AdminCustomerModalProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [address, setAddress] = useState("");
   const [companyName, setCompanyName] = useState("");
+  const [companyField, setCompanyField] = useState("");
   const [companyQuota, setCompanyQuota] = useState("5");
   const [statusVal, setStatusVal] = useState<"0" | "1" | "2">("1");
 
   useEffect(() => {
     if (!open) return;
+    setPassword("");
     if (editing) {
       setFullName(editing.full_name ?? editing.username ?? "");
       setEmail(editing.email);
       setPhoneNumber(editing.phone_number ?? "");
       setAddress(editing.address ?? "");
       setCompanyName(editing.company_name ?? "");
+      setCompanyField(editing.company_field ?? "");
       setCompanyQuota(String(editing.company_quota));
       setStatusVal(String(editing.status) as "0" | "1" | "2");
     } else {
@@ -70,6 +76,7 @@ export function AdminCustomerModal({
       setPhoneNumber("");
       setAddress("");
       setCompanyName("");
+      setCompanyField("");
       setCompanyQuota("5");
       setStatusVal("1");
     }
@@ -82,9 +89,11 @@ export function AdminCustomerModal({
     await onSubmit({
       fullName,
       email,
+      ...(password.trim() ? { password: password.trim() } : {}),
       phoneNumber: phoneNumber || null,
       address: address || null,
       companyName: companyName || null,
+      companyField: companyField || null,
       companyQuota: Number(companyQuota) || 0,
       status: Number(statusVal) as 0 | 1 | 2,
     });
@@ -176,13 +185,38 @@ export function AdminCustomerModal({
                 <option value="2">Khóa tài khoản</option>
               </select>
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <label className="mb-1 block font-semibold text-slate-700">
-                Đơn vị công tác
+                Đơn vị công tác / Công ty
               </label>
               <input
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold text-slate-700">
+                Lĩnh vực hoạt động
+              </label>
+              <input
+                value={companyField}
+                onChange={(e) => setCompanyField(e.target.value)}
+                placeholder="VD: Sản xuất xi măng, Thép..."
+                className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block font-semibold text-slate-700">
+                {editing ? "Đổi mật khẩu mới (để trống nếu giữ nguyên)" : "Mật khẩu đăng nhập *"}
+              </label>
+              <input
+                type="password"
+                required={!editing}
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={editing ? "Nhập mật khẩu mới tối thiểu 6 ký tự..." : "Tối thiểu 6 ký tự"}
                 className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
               />
             </div>

@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  syncSupabaseAuthUser,
   updateSupabaseAuthPassword,
   verifySupabasePasswordLogin,
 } from "@/lib/auth/supabase-auth";
@@ -10,7 +11,11 @@ import {
   hashOtpCode,
   sendTransactionalMail,
 } from "@/lib/mail";
-import { getCustomerRepo } from "@/lib/repo-factory";
+import {
+  getCmsRepo,
+  getCompanyRepo,
+  getCustomerRepo,
+} from "@/lib/repo-factory";
 import {
   adminCustomerCreateSchema,
   adminCustomerStatusSchema,
@@ -31,6 +36,39 @@ import {
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const OTP_MAX_ATTEMPTS = 5;
+
+async function syncPasswordIfDb(params: {
+  userId: string;
+  email: string;
+  password?: string;
+  fullName?: string | null;
+  errMsg: string;
+}) {
+  if (env.DATA_SOURCE !== "db" || !params.password) return;
+  const authSync = await syncSupabaseAuthUser({
+    userId: params.userId,
+    email: params.email,
+    password: params.password,
+    fullName: params.fullName ?? params.email,
+  });
+  if (!authSync.ok) throw new Error(authSync.error ?? params.errMsg);
+}
+
+async function notifyActivatedIfNeeded(
+  previous: CustomerProfileEntity | null,
+  updated: CustomerProfileEntity | null,
+  nextStatus: number,
+  requestId?: string,
+) {
+  if (!updated || !previous || previous.status === 1 || nextStatus !== 1) return;
+  await sendTransactionalMail({
+    to: updated.email,
+    subject: "Tài khoản CIC NetZero 2050 của bạn đã được kích hoạt",
+    text: `Xin chào ${updated.full_name ?? updated.email}, tài khoản doanh nghiệp trên hệ thống CIC NetZero 2050 đã được quản trị viên duyệt kích hoạt.`,
+    purpose: "notification",
+    requestId,
+  });
+}
 
 export const customersService = {
   async getById(customerId: string) {
@@ -121,12 +159,43 @@ export const customersService = {
   }) {
     const parsed = registerCustomerInputSchema.parse(params.input);
     const created = await getCustomerRepo().registerCustomer(parsed);
+    if (env.DATA_SOURCE === "db") {
+      await syncSupabaseAuthUser({
+        userId: created.id,
+        email: created.email,
+        password: parsed.password,
+        fullName: created.full_name ?? created.email,
+      });
+    }
     const otp = await this.issueOtp({
       customerId: created.id,
       email: created.email,
       purpose: "activate",
       requestId: params.requestId,
     });
+    const settings = await getCmsRepo().getSiteSettings().catch(() => null);
+    const rawMail = settings?.mail_setup?.trim() ?? "";
+    let notifyTo = "";
+    if (rawMail.startsWith("{")) {
+      try {
+        const obj = JSON.parse(rawMail) as Record<string, unknown>;
+        const candidate = obj.notification_email ?? obj.notify_email ?? obj.email;
+        if (typeof candidate === "string") notifyTo = candidate.trim();
+      } catch {
+        notifyTo = "";
+      }
+    } else if (rawMail.includes("@")) {
+      notifyTo = rawMail.split(/[,;\s]+/).find((s) => s.includes("@")) ?? "";
+    }
+    if (notifyTo && notifyTo.includes("@")) {
+      await sendTransactionalMail({
+        to: notifyTo,
+        subject: `[CIC NetZero] Khách hàng mới đăng ký: ${created.full_name ?? created.email}`,
+        text: `Doanh nghiệp ${created.full_name ?? created.email} (${created.email}, SĐT: ${created.phone_number ?? "—"}) vừa đăng ký tài khoản trên hệ thống CIC NetZero 2050.`,
+        purpose: "notification",
+        requestId: params.requestId,
+      });
+    }
     logger.info("Registered new customer pending OTP activation", {
       module: "customers",
       action: "registerCustomer",
@@ -142,17 +211,14 @@ export const customersService = {
     requestId?: string;
   }) {
     const parsed = subUserCreateInputSchema.parse(params.input);
-    const created = await getCustomerRepo().createSubUser(
-      params.parentCustomerId,
-      parsed,
-      params.parentCustomerId,
-    );
+    const created = await getCustomerRepo().createSubUser(params.parentCustomerId, parsed, params.parentCustomerId);
+    await syncPasswordIfDb({
+      userId: created.id, email: created.email, password: parsed.password,
+      fullName: created.full_name, errMsg: "Không thể đồng bộ mật khẩu tài khoản con.",
+    });
     logger.info("Created sub-user account", {
-      module: "customers",
-      action: "createSubUser",
-      requestId: params.requestId,
-      actorId: params.parentCustomerId,
-      meta: { subUserId: created.id },
+      module: "customers", action: "createSubUser", requestId: params.requestId,
+      actorId: params.parentCustomerId, meta: { subUserId: created.id },
     });
     return created;
   },
@@ -164,21 +230,18 @@ export const customersService = {
     requestId?: string;
   }) {
     const parsed = subUserUpdateInputSchema.parse(params.input);
-    const updated = await getCustomerRepo().updateSubUser(
-      params.subUserId,
-      params.parentCustomerId,
-      parsed,
-      params.parentCustomerId,
-    );
-    if (updated && updated.status === 0) {
+    const updated = await getCustomerRepo().updateSubUser(params.subUserId, params.parentCustomerId, parsed, params.parentCustomerId);
+    if (updated && parsed.password) {
+      await syncPasswordIfDb({
+        userId: updated.id, email: updated.email, password: parsed.password,
+        fullName: updated.full_name, errMsg: "Không thể đổi mật khẩu tài khoản con.",
+      });
       await getCustomerRepo().revokeSessions(updated.id);
     }
+    if (updated && updated.status === 0) await getCustomerRepo().revokeSessions(updated.id);
     logger.info("Updated sub-user account", {
-      module: "customers",
-      action: "updateSubUser",
-      requestId: params.requestId,
-      actorId: params.parentCustomerId,
-      meta: { subUserId: params.subUserId },
+      module: "customers", action: "updateSubUser", requestId: params.requestId,
+      actorId: params.parentCustomerId, meta: { subUserId: params.subUserId },
     });
     return updated;
   },
@@ -341,16 +404,34 @@ export const customersService = {
     requestId?: string;
   }) {
     const parsed = adminCustomerCreateSchema.parse(params.input);
-    const created = await getCustomerRepo().adminCreateCustomer(
-      parsed,
-      params.actorId,
-    );
+    const created = await getCustomerRepo().adminCreateCustomer(parsed, params.actorId);
+    await syncPasswordIfDb({
+      userId: created.id, email: created.email, password: parsed.password,
+      fullName: created.full_name, errMsg: "Không thể đồng bộ mật khẩu khách hàng.",
+    });
+    if (parsed.companyName?.trim()) {
+      await getCompanyRepo().createWithMembership(
+        created.id,
+        {
+          name: parsed.companyName.trim(),
+          businessField: parsed.companyField?.trim() || null,
+          phoneNumber: parsed.phoneNumber?.trim() || null,
+          email: created.email,
+          address: parsed.address?.trim() || null,
+        },
+        {
+          canView: true,
+          canAdd: true,
+          canEdit: true,
+          canDelete: true,
+          canExport: true,
+        },
+        params.actorId,
+      );
+    }
     logger.info("Admin created customer account", {
-      module: "customers.admin",
-      action: "create",
-      requestId: params.requestId,
-      actorId: params.actorId,
-      meta: { customerId: created.id },
+      module: "customers.admin", action: "create", requestId: params.requestId,
+      actorId: params.actorId, meta: { customerId: created.id },
     });
     return created;
   },
@@ -362,14 +443,17 @@ export const customersService = {
     requestId?: string;
   }) {
     const parsed = adminCustomerUpdateSchema.parse(params.input);
-    const updated = await getCustomerRepo().adminUpdateCustomer(
-      params.customerId,
-      parsed,
-      params.actorId,
-    );
-    if (updated && parsed.status !== 1) {
+    const previous = await getCustomerRepo().findById(params.customerId);
+    const updated = await getCustomerRepo().adminUpdateCustomer(params.customerId, parsed, params.actorId);
+    if (updated && parsed.password) {
+      await syncPasswordIfDb({
+        userId: updated.id, email: updated.email, password: parsed.password,
+        fullName: updated.full_name, errMsg: "Không thể đổi mật khẩu khách hàng.",
+      });
       await getCustomerRepo().revokeSessions(params.customerId);
     }
+    if (updated && parsed.status !== 1) await getCustomerRepo().revokeSessions(params.customerId);
+    await notifyActivatedIfNeeded(previous, updated, parsed.status, params.requestId);
     return updated;
   },
 
@@ -380,14 +464,10 @@ export const customersService = {
     requestId?: string;
   }) {
     const parsed = adminCustomerStatusSchema.parse({ status: params.status });
-    const updated = await getCustomerRepo().adminUpdateStatus(
-      params.customerId,
-      parsed.status,
-      params.actorId,
-    );
-    if (updated && parsed.status !== 1) {
-      await getCustomerRepo().revokeSessions(params.customerId);
-    }
+    const previous = await getCustomerRepo().findById(params.customerId);
+    const updated = await getCustomerRepo().adminUpdateStatus(params.customerId, parsed.status, params.actorId);
+    if (updated && parsed.status !== 1) await getCustomerRepo().revokeSessions(params.customerId);
+    await notifyActivatedIfNeeded(previous, updated, parsed.status, params.requestId);
     return updated;
   },
 
@@ -396,10 +476,14 @@ export const customersService = {
     customerId: string;
     requestId?: string;
   }) {
+    const subUsers = await getCustomerRepo().listSubUsers(params.customerId);
+    for (const sub of subUsers) {
+      await getCustomerRepo().revokeSessions(sub.id);
+      await getCustomerRepo().softDeleteSubUser(sub.id, params.customerId, params.actorId);
+    }
+    const ownedCompanies = await getCompanyRepo().listByCustomer(params.customerId);
+    for (const item of ownedCompanies) await getCompanyRepo().delete(item.company.id, params.actorId);
     await getCustomerRepo().revokeSessions(params.customerId);
-    return getCustomerRepo().adminSoftDeleteCustomer(
-      params.customerId,
-      params.actorId,
-    );
+    return getCustomerRepo().adminSoftDeleteCustomer(params.customerId, params.actorId);
   },
 };

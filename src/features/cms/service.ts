@@ -337,4 +337,66 @@ export const cmsService = {
   revalidateSitemap(ctx?: { requestId?: string; actorId?: string }) {
     safeRevalidate(["/sitemap.xml", "/", "/tin-tuc"], ctx);
   },
+
+  async resolveActiveRedirect(rawPathname: string): Promise<string | null> {
+    const norm = rawPathname.trim().replace(/\/+$/, "") || "/";
+    const redirects = await getCmsRepo().listRedirects();
+    for (const r of redirects) {
+      if (r.status !== 1) continue;
+      let src = r.source_path.trim();
+      try {
+        if (/^https?:\/\//i.test(src)) {
+          src = new URL(src).pathname;
+        }
+      } catch {
+        // Keep raw source_path
+      }
+      src = src.replace(/\/+$/, "") || "/";
+      if (src.toLowerCase() === norm.toLowerCase()) {
+        return r.target_path.trim();
+      }
+    }
+    return null;
+  },
+
+  async findPublishedPageBySlug(rawSlugOrPath: string) {
+    const clean = rawSlugOrPath.trim().replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (!clean) return null;
+    const pages = await getCmsRepo().listPages();
+    return (
+      pages.find((p) => {
+        if (p.status !== 1 || p.deleted_at !== null) return false;
+        if (p.slug.toLowerCase() === clean) return true;
+        if (p.link) {
+          let linkPath = p.link.trim();
+          try {
+            if (/^https?:\/\//i.test(linkPath)) linkPath = new URL(linkPath).pathname;
+          } catch {
+            // Keep raw link
+          }
+          if (linkPath.replace(/^\/+|\/+$/g, "").toLowerCase() === clean) return true;
+        }
+        return false;
+      }) ?? null
+    );
+  },
+
+  async listActiveBanners(bannerType?: number) {
+    const all = await getCmsRepo().listBanners();
+    return all
+      .filter((b) => b.status === 1 && (bannerType === undefined || b.banner_type === bannerType))
+      .sort((a, b) => a.sort - b.sort);
+  },
+
+  async resolvePageSeoMetadata(
+    pathOrSlug: string,
+    fallback: { title: string; description: string },
+  ): Promise<{ title: string; description: string }> {
+    const page = await this.findPublishedPageBySlug(pathOrSlug).catch(() => null);
+    if (!page) return fallback;
+    return {
+      title: page.seo_title?.trim() || page.title || fallback.title,
+      description: page.summary?.trim() || fallback.description,
+    };
+  },
 };

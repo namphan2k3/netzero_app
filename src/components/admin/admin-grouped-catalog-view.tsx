@@ -14,43 +14,17 @@ import {
 export type GroupedCatalogResource = "gases" | "emissions" | "steels";
 
 const EMPTY_OPTIONS: ClientOptionsMap = {
-  emissions: [],
-  parentEmissions: [],
-  fuels: [],
-  gases: [],
-  parentGases: [],
-  processes: [],
-  parentSteels: [],
-  parentScopes: [],
+  emissions: [], parentEmissions: [], fuels: [], gases: [],
+  parentGases: [], processes: [], parentSteels: [], parentScopes: [],
 };
 
 const GROUP_LABELS: Record<
   GroupedCatalogResource,
-  {
-    parentCol: string;
-    childCol: string;
-    addParentLabel: string;
-    addChildLabel: string;
-  }
+  { parentCol: string; childCol: string; addParentLabel: string; addChildLabel: string }
 > = {
-  gases: {
-    parentCol: "Hệ số GWP",
-    childCol: "Danh sách khí & hệ số GWP",
-    addParentLabel: "Thêm hệ số GWP",
-    addChildLabel: "Thêm khí",
-  },
-  emissions: {
-    parentCol: "Nguồn phát thải",
-    childCol: "Loại hình phát thải",
-    addParentLabel: "Thêm nguồn phát thải",
-    addChildLabel: "Thêm loại hình phát thải",
-  },
-  steels: {
-    parentCol: "Tên giai đoạn",
-    childCol: "Danh sách hệ số",
-    addParentLabel: "Thêm giai đoạn",
-    addChildLabel: "Thêm hệ số",
-  },
+  gases: { parentCol: "Hệ số GWP", childCol: "Danh sách khí & hệ số GWP", addParentLabel: "Thêm hệ số GWP", addChildLabel: "Thêm khí" },
+  emissions: { parentCol: "Nguồn phát thải", childCol: "Loại hình phát thải", addParentLabel: "Thêm nguồn phát thải", addChildLabel: "Thêm loại hình phát thải" },
+  steels: { parentCol: "Tên giai đoạn", childCol: "Danh sách hệ số", addParentLabel: "Thêm giai đoạn", addChildLabel: "Thêm hệ số" },
 };
 
 function formatDateCell(val: unknown): string {
@@ -61,13 +35,18 @@ function formatDateCell(val: unknown): string {
 
 function resolveEmissionChildFactorHref(
   parentSlug: string,
+  childSlug: string,
   childId: string,
-): { href: string; label: string } {
+): { href: string; label: string } | null {
   if (parentSlug === "nguon-ro-ri") {
-    return { href: `/admin/leakages`, label: "Hệ số rò rỉ" };
+    if (childSlug === "binh-chua-chay" || childSlug === "xu-ly-nuoc-thai") {
+      return null;
+    }
+    return { href: `/admin/leakages?emissionId=${childId}`, label: "Hệ số rò rỉ" };
   }
   if (parentSlug === "phat-thai-tu-qua-trinh-san-xuat") {
-    return { href: `/admin/processes`, label: "Quá trình SX" };
+    if (childSlug === "san-xuat-xi-mang") return null;
+    return { href: `/admin/factors?emissionId=${childId}`, label: "Hệ số PT" };
   }
   return { href: `/admin/factors?emissionId=${childId}`, label: "Hệ số PT" };
 }
@@ -139,14 +118,22 @@ export function AdminGroupedCatalogView({
         const pid = String(parent.id);
         const allChildren = rows
           .filter((r) => r.parent_id === pid)
-          .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0));
+          .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0))
+          .map((child) => {
+            const cid = String(child.id);
+            const grandChildren = rows
+              .filter((r) => r.parent_id === cid)
+              .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0));
+            return { child, grandChildren };
+          });
         const matchingChildren = q
-          ? allChildren.filter((c) =>
-              String(c.name ?? "").toLowerCase().includes(q),
+          ? allChildren.filter(
+              ({ child, grandChildren }) =>
+                String(child.name ?? "").toLowerCase().includes(q) ||
+                grandChildren.some((g) => String(g.name ?? "").toLowerCase().includes(q)),
             )
           : allChildren;
-        const parentMatches =
-          !q || String(parent.name ?? "").toLowerCase().includes(q);
+        const parentMatches = !q || String(parent.name ?? "").toLowerCase().includes(q);
         return {
           parent,
           children: parentMatches && matchingChildren.length === 0 ? allChildren : matchingChildren,
@@ -282,59 +269,62 @@ export function AdminGroupedCatalogView({
                         {String(parent.name ?? "")}
                       </td>
                       <td className="px-3 py-3">
-                        <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
-                          {children.map((child) => {
+                        <div className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+                          {children.map(({ child, grandChildren }) => {
                             const childName = String(child.name ?? "");
-                            const factorLink =
-                              resource === "emissions"
-                                ? resolveEmissionChildFactorHref(
-                                    String(parent.slug ?? ""),
-                                    String(child.id),
-                                  )
-                                : null;
+                            const childSlug = String(child.slug ?? "");
+                            const isXlnt = resource === "emissions" && (childSlug === "xu-ly-nuoc-thai" || grandChildren.length > 0);
+                            const factorLink = resource === "emissions"
+                              ? resolveEmissionChildFactorHref(String(parent.slug ?? ""), childSlug, String(child.id))
+                              : null;
 
                             return (
-                              <div
-                                key={String(child.id)}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5"
-                              >
-                                <span className="font-medium text-slate-800">
-                                  {resource === "gases"
-                                    ? `${childName} = ${child.value ?? 0}`
-                                    : resource === "steels"
-                                      ? `${childName} (CO₂: ${child.co2_factor ?? 0} · CH₄: ${child.ch4_factor ?? 0})`
-                                      : childName}
-                                </span>
-                                <div className="flex items-center gap-1.5">
-                                  {factorLink && (
-                                    <Link
-                                      href={factorLink.href}
-                                      className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
-                                    >
-                                      <Sliders className="h-3 w-3" />
-                                      {factorLink.label}
-                                    </Link>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingRow(child);
-                                      setModalOpen(true);
-                                    }}
-                                    className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700"
-                                  >
-                                    <Pencil className="h-3 w-3" />
-                                    Sửa
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setDeletingRow(child)}
-                                    className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                    Xóa
-                                  </button>
+                              <div key={String(child.id)} className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-medium text-slate-800">
+                                    {resource === "gases"
+                                      ? `${childName} = ${child.value ?? 0}`
+                                      : resource === "steels"
+                                        ? `${childName} (CO₂: ${child.co2_factor ?? 0} · CH₄: ${child.ch4_factor ?? 0})`
+                                        : childName}
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    {isXlnt && (
+                                      <button
+                                        type="button"
+                                        onClick={() => { setEditingRow({ parent_id: String(child.id), status: 1, sort: grandChildren.length + 1 }); setModalOpen(true); }}
+                                        className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                                      >
+                                        <Plus className="h-3 w-3" />Loại NT
+                                      </button>
+                                    )}
+                                    {factorLink && (
+                                      <Link href={factorLink.href} className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                                        <Sliders className="h-3 w-3" />{factorLink.label}
+                                      </Link>
+                                    )}
+                                    <button type="button" onClick={() => { setEditingRow(child); setModalOpen(true); }} className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700">
+                                      <Pencil className="h-3 w-3" />Sửa
+                                    </button>
+                                    <button type="button" onClick={() => setDeletingRow(child)} className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700">
+                                      <Trash2 className="h-3 w-3" />Xóa
+                                    </button>
+                                  </div>
                                 </div>
+                                {grandChildren.length > 0 && (
+                                  <div className="mt-2 space-y-1 border-l-2 border-emerald-300 pl-3">
+                                    {grandChildren.map((gc) => (
+                                      <div key={String(gc.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1">
+                                        <span className="text-slate-700">{String(gc.name ?? "")}</span>
+                                        <div className="flex items-center gap-1">
+                                          <Link href={`/admin/leakages?emissionId=${String(gc.id)}`} className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white hover:bg-emerald-700">Hệ số RR</Link>
+                                          <button type="button" onClick={() => { setEditingRow(gc); setModalOpen(true); }} className="rounded bg-sky-600 px-2 py-0.5 font-semibold text-white">Sửa</button>
+                                          <button type="button" onClick={() => setDeletingRow(gc)} className="rounded bg-rose-600 px-2 py-0.5 font-semibold text-white">Xóa</button>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             );
                           })}
@@ -409,33 +399,55 @@ export function AdminGroupedCatalogView({
                       Cập nhật
                     </button>
                   </div>
-                  <div className="max-h-56 space-y-1.5 overflow-y-auto">
-                    {children.map((child) => {
+                  <div className="max-h-72 space-y-1.5 overflow-y-auto">
+                    {children.map(({ child, grandChildren }) => {
+                      const childSlug = String(child.slug ?? "");
+                      const isXlnt =
+                        resource === "emissions" &&
+                        (childSlug === "xu-ly-nuoc-thai" || grandChildren.length > 0);
                       const drillLink =
                         resource === "emissions"
                           ? resolveEmissionChildFactorHref(
                               String(parent.slug ?? ""),
+                              childSlug,
                               String(child.id),
                             )
                           : null;
                       return (
-                        <div key={String(child.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
-                          <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
-                            {resource === "gases" ? `${String(child.name ?? "")} = ${child.value ?? 0}` : String(child.name ?? "")}
-                          </span>
-                          <div className="flex shrink-0 items-center gap-1">
-                            {drillLink && (
-                              <Link href={drillLink.href} className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white">
-                                {drillLink.label}
-                              </Link>
-                            )}
-                            <button type="button" onClick={() => { setEditingRow(child); setModalOpen(true); }} className="rounded bg-sky-600 px-2 py-0.5 font-semibold text-white">
-                              Sửa
-                            </button>
-                            <button type="button" onClick={() => setDeletingRow(child)} className="rounded bg-rose-600 px-2 py-0.5 font-semibold text-white">
-                              Xóa
-                            </button>
+                        <div key={String(child.id)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
+                              {resource === "gases" ? `${String(child.name ?? "")} = ${child.value ?? 0}` : String(child.name ?? "")}
+                            </span>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {isXlnt && (
+                                <button
+                                  type="button"
+                                  onClick={() => { setEditingRow({ parent_id: String(child.id), status: 1, sort: grandChildren.length + 1 }); setModalOpen(true); }}
+                                  className="inline-flex items-center gap-0.5 rounded bg-emerald-600 px-1.5 py-0.5 font-semibold text-white"
+                                >
+                                  <Plus className="h-3 w-3" />Loại NT
+                                </button>
+                              )}
+                              {drillLink && (
+                                <Link href={drillLink.href} className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white">
+                                  {drillLink.label}
+                                </Link>
+                              )}
+                              <button type="button" onClick={() => { setEditingRow(child); setModalOpen(true); }} className="rounded bg-sky-600 px-2 py-0.5 font-semibold text-white">Sửa</button>
+                              <button type="button" onClick={() => setDeletingRow(child)} className="rounded bg-rose-600 px-2 py-0.5 font-semibold text-white">Xóa</button>
+                            </div>
                           </div>
+                          {grandChildren.length > 0 && (
+                            <div className="mt-1.5 space-y-1 border-l-2 border-emerald-300 pl-2">
+                              {grandChildren.map((gc) => (
+                                <div key={String(gc.id)} className="flex items-center justify-between gap-1 text-slate-700">
+                                  <span className="truncate">{String(gc.name ?? "")}</span>
+                                  <Link href={`/admin/leakages?emissionId=${String(gc.id)}`} className="shrink-0 rounded bg-emerald-600 px-1.5 py-0.5 font-semibold text-white">Hệ số RR</Link>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       );
                     })}

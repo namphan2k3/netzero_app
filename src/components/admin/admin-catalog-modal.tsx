@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Save, X } from "lucide-react";
+import { ImageIcon, Save, X } from "lucide-react";
 import type {
   CatalogOptionSource,
   CatalogResourceConfig,
 } from "@/features/admin-catalogs/registry";
+import { AdminRichTextEditor } from "./admin-rich-text-editor";
+import { MediaPickerModal } from "./media-picker-modal";
 
 export type ClientOptionsMap = Record<
   CatalogOptionSource,
@@ -52,6 +54,7 @@ export function AdminCatalogModal({
   onSubmit,
 }: AdminCatalogModalProps) {
   const [values, setValues] = useState<Record<string, string | boolean>>({});
+  const [mediaField, setMediaField] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -117,7 +120,10 @@ export function AdminCatalogModal({
             {config.fields.map((field) => {
               const id = `cat-field-${field.name}`;
               const fullWidth =
-                field.type === "textarea" || field.name === "name";
+                field.type === "textarea" ||
+                field.type === "richtext" ||
+                field.type === "image" ||
+                field.name === "name";
 
               if (field.type === "boolean") {
                 return (
@@ -202,6 +208,53 @@ export function AdminCatalogModal({
                 );
               }
 
+              if (field.type === "richtext") {
+                return (
+                  <div key={field.name} className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      {field.label}
+                    </label>
+                    <AdminRichTextEditor
+                      value={String(values[field.name] ?? "")}
+                      onChange={(html) =>
+                        setValues((prev) => ({ ...prev, [field.name]: html }))
+                      }
+                    />
+                  </div>
+                );
+              }
+
+              if (field.type === "image") {
+                const imgVal = String(values[field.name] ?? "");
+                return (
+                  <div key={field.name} className="sm:col-span-2">
+                    <label htmlFor={id} className="mb-1 block text-xs font-semibold text-slate-700">
+                      {field.label}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id={id}
+                        type="text"
+                        value={imgVal}
+                        onChange={(e) =>
+                          setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
+                        }
+                        placeholder="https://... hoặc chọn từ thư viện ảnh"
+                        className="h-10 flex-1 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setMediaField(field.name)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        Chọn ảnh
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
               if (field.type === "textarea") {
                 return (
                   <div key={field.name} className="sm:col-span-2">
@@ -277,6 +330,16 @@ export function AdminCatalogModal({
           </div>
         </form>
       </div>
+      <MediaPickerModal
+        open={Boolean(mediaField)}
+        onClose={() => setMediaField(null)}
+        onSelect={(url) => {
+          if (mediaField) {
+            setValues((prev) => ({ ...prev, [mediaField]: url }));
+          }
+          setMediaField(null);
+        }}
+      />
     </div>
   );
 }

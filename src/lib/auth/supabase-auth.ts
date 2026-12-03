@@ -51,6 +51,66 @@ export async function verifySupabasePasswordLogin(
   return { ok: true, userId: data.user.id };
 }
 
+function isGoTrueUnavailableError(error: { status?: number; message?: string }): boolean {
+  const status = typeof error.status === "number" ? error.status : null;
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    status === 404 ||
+    msg.includes("no route matched") ||
+    msg.includes("fetch failed")
+  );
+}
+
+export async function syncSupabaseAuthUser(params: {
+  userId?: string;
+  email: string;
+  password: string;
+  fullName?: string;
+  role?: string;
+}): Promise<{ ok: boolean; authUserId?: string; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase chưa được cấu hình." };
+  }
+  const supabase = getSupabaseClient();
+  const normalizedEmail = params.email.trim().toLowerCase();
+
+  if (params.userId) {
+    const { data: updated, error: updErr } =
+      await supabase.auth.admin.updateUserById(params.userId, {
+        password: params.password,
+        email_confirm: true,
+      });
+    if (!updErr && updated.user) {
+      return { ok: true, authUserId: updated.user.id };
+    }
+    if (updErr && process.env.NODE_ENV !== "production" && isGoTrueUnavailableError(updErr)) {
+      return { ok: true, authUserId: params.userId };
+    }
+  }
+
+  const { data: created, error: createErr } =
+    await supabase.auth.admin.createUser({
+      id: params.userId,
+      email: normalizedEmail,
+      password: params.password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: params.fullName ?? normalizedEmail,
+        ...(params.role ? { role: params.role } : {}),
+      },
+    });
+  if (!createErr && created.user) {
+    return { ok: true, authUserId: created.user.id };
+  }
+  if (createErr && process.env.NODE_ENV !== "production" && isGoTrueUnavailableError(createErr)) {
+    return { ok: true, authUserId: params.userId };
+  }
+  return {
+    ok: false,
+    error: createErr?.message ?? "Không thể đồng bộ tài khoản xác thực.",
+  };
+}
+
 export async function updateSupabaseAuthPassword(
   userId: string,
   newPassword: string,
@@ -63,15 +123,7 @@ export async function updateSupabaseAuthPassword(
     password: newPassword,
   });
   if (error) {
-    const status =
-      "status" in error && typeof error.status === "number" ? error.status : null;
-    const msg = error.message ?? "";
-    const goTrueUnavailable =
-      status === 404 ||
-      msg.toLowerCase().includes("no route matched") ||
-      msg.toLowerCase().includes("fetch failed");
-
-    if (process.env.NODE_ENV !== "production" && goTrueUnavailable) {
+    if (process.env.NODE_ENV !== "production" && isGoTrueUnavailableError(error)) {
       return { ok: true };
     }
     return { ok: false, error: error.message };
