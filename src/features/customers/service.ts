@@ -40,6 +40,10 @@ export const customersService = {
     return getCustomerRepo().findByIdentifier(identifier);
   },
 
+  async listAll() {
+    return getCustomerRepo().listAll();
+  },
+
   async listSubUsers(parentCustomerId: string) {
     return getCustomerRepo().listSubUsers(parentCustomerId);
   },

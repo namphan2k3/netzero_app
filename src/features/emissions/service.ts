@@ -286,6 +286,60 @@ export const emissionsService = {
     });
   },
 
+  async getResultsReportData(params: {
+    companyIds: string[];
+    year?: number | null;
+    companyId?: string | null;
+    scopeId?: string | null;
+  }) {
+    const [allConfirmedRecords, bundle] = await Promise.all([
+      getEmissionRepo().list({
+        companyIds: params.companyIds,
+        status: 1,
+      }),
+      masterDataService.getMasterBundle(),
+    ]);
+
+    const summary = aggregateResultsSummary({
+      allConfirmedRecords,
+      bundle,
+      year: params.year ?? null,
+      companyId: params.companyId ?? null,
+      scopeId: params.scopeId ?? null,
+    });
+
+    const filteredRecords = allConfirmedRecords.filter((r) => {
+      if (params.companyId && r.company_id !== params.companyId) return false;
+      if (
+        params.year &&
+        (!r.end_date || !r.end_date.startsWith(String(params.year)))
+      ) {
+        return false;
+      }
+      if (params.scopeId && r.scope_id !== params.scopeId) return false;
+      return true;
+    });
+
+    let minStartDate: string | null = null;
+    let maxEndDate: string | null = null;
+    for (const r of filteredRecords) {
+      if (r.start_date && (!minStartDate || r.start_date < minStartDate)) {
+        minStartDate = r.start_date;
+      }
+      if (r.end_date && (!maxEndDate || r.end_date > maxEndDate)) {
+        maxEndDate = r.end_date;
+      }
+    }
+
+    return {
+      summary,
+      records: filteredRecords,
+      bundle,
+      minStartDate,
+      maxEndDate,
+    };
+  },
+
   async getDashboardStats(companyIds: string[], year: number) {
     const [monthly, byScope] = await Promise.all([
       getEmissionRepo().getMonthlySummary(companyIds, year),

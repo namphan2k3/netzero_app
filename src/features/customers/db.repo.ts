@@ -46,6 +46,17 @@ export const dbCustomerRepo: CustomerRepository = {
     return data ? customerProfileSchema.parse(data) : null;
   },
 
+  async listAll() {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(translatePgError(error));
+    return z.array(customerProfileSchema).parse(data ?? []);
+  },
+
   async listSubUsers(parentCustomerId) {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase

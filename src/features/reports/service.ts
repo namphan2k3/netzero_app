@@ -1,0 +1,283 @@
+import "server-only";
+import { companiesService } from "@/features/companies/service";
+import { customersService } from "@/features/customers/service";
+import { emissionsService } from "@/features/emissions/service";
+import { AuthGuardError } from "@/lib/auth/tenant-guard";
+import { env } from "@/lib/env";
+import { logger } from "@/lib/logger";
+import { getSupabaseClient } from "@/lib/supabase";
+import siteSettingsRaw from "@/mocks/data/site_settings.json";
+import { buildAdminCustomersExcelBuffer } from "./customers-excel";
+import { buildResultsExcelBuffer } from "./results-excel";
+import { buildResultsWordBuffer } from "./results-word";
+import {
+  DEFAULT_EXPORT_FOOTER_NOTE,
+  DEFAULT_EXPORT_LEGAL_DESCRIPTION,
+  slugifyAsciiFilename,
+  type AdminCustomerExportRow,
+  type ReportCompanyInfo,
+  type ReportExportFormat,
+} from "./types";
+
+const XLSX_MIME =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+function stripHtmlTags(raw: string): string {
+  return raw
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function resolveExportSiteSettings(): Promise<{
+  legalDescription: string;
+  footerNote: string;
+}> {
+  try {
+    if (env.DATA_SOURCE === "db") {
+      const supabase = getSupabaseClient();
+      const { data } = await supabase
+        .from("site_settings")
+        .select("export_description,export_footer")
+        .limit(1)
+        .maybeSingle();
+
+      const desc =
+        typeof data?.export_description === "string" &&
+        data.export_description.trim().length > 0
+          ? stripHtmlTags(data.export_description)
+          : DEFAULT_EXPORT_LEGAL_DESCRIPTION;
+      const footer =
+        typeof data?.export_footer === "string" &&
+        data.export_footer.trim().length > 0
+          ? stripHtmlTags(data.export_footer)
+          : DEFAULT_EXPORT_FOOTER_NOTE;
+      return { legalDescription: desc, footerNote: footer };
+    }
+
+    const first = (
+      Array.isArray(siteSettingsRaw) ? siteSettingsRaw[0] : null
+    ) as { export_description?: string | null; export_footer?: string | null } | null;
+    const desc =
+      typeof first?.export_description === "string" &&
+      first.export_description.trim().length > 0
+        ? stripHtmlTags(first.export_description)
+        : DEFAULT_EXPORT_LEGAL_DESCRIPTION;
+    const footer =
+      typeof first?.export_footer === "string" &&
+      first.export_footer.trim().length > 0
+        ? stripHtmlTags(first.export_footer)
+        : DEFAULT_EXPORT_FOOTER_NOTE;
+    return { legalDescription: desc, footerNote: footer };
+  } catch {
+    return {
+      legalDescription: DEFAULT_EXPORT_LEGAL_DESCRIPTION,
+      footerNote: DEFAULT_EXPORT_FOOTER_NOTE,
+    };
+  }
+}
+
+export const reportsService = {
+  async generateResultsReport(params: {
+    customerId: string;
+    format: ReportExportFormat;
+    year?: number | null;
+    companyId?: string | null;
+    scopeId?: string | null;
+    requestId?: string;
+  }): Promise<{ buffer: Uint8Array; filename: string; contentType: string }> {
+    const myCompanies = await companiesService.listForCustomer(params.customerId);
+    const viewable = myCompanies.filter((c) => c.membership.can_view);
+
+    if (viewable.length === 0) {
+      throw new AuthGuardError(
+        403,
+        "NO_VIEWABLE_COMPANIES",
+        "Tài khoản chưa được gắn vào công ty/cơ sở nào để xuất báo cáo.",
+      );
+    }
+
+    let targetCompanyEntries = viewable;
+    let headerCompanyEntry = viewable[0]!;
+
+    if (params.companyId) {
+      const matched = myCompanies.find((c) => c.company.id === params.companyId);
+      if (!matched || !matched.membership.can_export) {
+        throw new AuthGuardError(
+          403,
+          "FORBIDDEN_EXPORT",
+          "Bạn không có quyền xuất báo cáo cho cơ sở này.",
+        );
+      }
+      targetCompanyEntries = [matched];
+      headerCompanyEntry = matched;
+    } else {
+      const exportable = viewable.filter((c) => c.membership.can_export);
+      if (exportable.length === 0) {
+        throw new AuthGuardError(
+          403,
+          "FORBIDDEN_EXPORT",
+          "Bạn chưa được cấp quyền xuất báo cáo cho bất kỳ cơ sở nào.",
+        );
+      }
+      targetCompanyEntries = exportable;
+      headerCompanyEntry = exportable[0]!;
+    }
+
+    const companyIds = targetCompanyEntries.map((c) => c.company.id);
+    const companyNamesById: Record<string, string> = {};
+    for (const entry of targetCompanyEntries) {
+      companyNamesById[entry.company.id] = entry.company.name;
+    }
+
+    const [reportData, siteCopy] = await Promise.all([
+      emissionsService.getResultsReportData({
+        companyIds,
+        year: params.year ?? null,
+        companyId: params.companyId ?? null,
+        scopeId: params.scopeId ?? null,
+      }),
+      resolveExportSiteSettings(),
+    ]);
+
+    const c = headerCompanyEntry.company;
+    const companyInfo: ReportCompanyInfo = {
+      id: c.id,
+      name:
+        targetCompanyEntries.length > 1 && !params.companyId
+          ? `${c.name} (+${targetCompanyEntries.length - 1} cơ sở khác)`
+          : c.name,
+      taxCode: c.fax,
+      phoneNumber: c.phone_number,
+      email: c.email,
+      address: c.address,
+      businessField: c.business_field,
+      logoUrl: c.logo_url,
+    };
+
+    const exportedAt = new Date();
+    const reportInput = {
+      company: companyInfo,
+      year: params.year ?? null,
+      summary: reportData.summary,
+      records: reportData.records,
+      bundle: reportData.bundle,
+      minStartDate: reportData.minStartDate,
+      maxEndDate: reportData.maxEndDate,
+      legalDescription: siteCopy.legalDescription,
+      footerNote: siteCopy.footerNote,
+      exportedAt,
+      companyNamesById,
+    };
+
+    const slug = slugifyAsciiFilename(c.name);
+    const yearSuffix = params.year ? `-${params.year}` : "";
+
+    if (params.format === "docx") {
+      const buffer = await buildResultsWordBuffer(reportInput);
+      logger.info("Exported GHG results Word report", {
+        module: "reports",
+        action: "exportResultsWord",
+        requestId: params.requestId,
+        actorId: params.customerId,
+        companyId: c.id,
+        meta: {
+          year: params.year ?? null,
+          recordCount: reportData.records.length,
+          bytes: buffer.byteLength,
+        },
+      });
+      return {
+        buffer,
+        filename: `bao-cao-tong-${slug}${yearSuffix}.docx`,
+        contentType: DOCX_MIME,
+      };
+    }
+
+    const buffer = await buildResultsExcelBuffer(reportInput);
+    logger.info("Exported GHG results detailed Excel report", {
+      module: "reports",
+      action: "exportResultsExcel",
+      requestId: params.requestId,
+      actorId: params.customerId,
+      companyId: c.id,
+      meta: {
+        year: params.year ?? null,
+        recordCount: reportData.records.length,
+        bytes: buffer.byteLength,
+      },
+    });
+    return {
+      buffer,
+      filename: `bao-cao-chi-tiet-${slug}${yearSuffix}.xlsx`,
+      contentType: XLSX_MIME,
+    };
+  },
+
+  async generateAdminCustomersExport(params?: {
+    adminId?: string;
+    requestId?: string;
+  }): Promise<{ buffer: Uint8Array; filename: string; contentType: string }> {
+    const allCustomers = await customersService.listAll();
+    const parentCustomers = allCustomers.filter(
+      (c) => c.parent_customer_id === null,
+    );
+    const childrenByParent = new Map<string, string[]>();
+    for (const c of allCustomers) {
+      if (!c.parent_customer_id) continue;
+      const list = childrenByParent.get(c.parent_customer_id) ?? [];
+      list.push(c.full_name || c.username || c.email);
+      childrenByParent.set(c.parent_customer_id, list);
+    }
+
+    const rows: AdminCustomerExportRow[] = await Promise.all(
+      parentCustomers.map(async (cust, idx) => {
+        const myCompanies = await companiesService.listForCustomer(cust.id);
+        const companiesList = myCompanies
+          .map((item) => item.company.name)
+          .filter(Boolean)
+          .join(", ");
+        const accountsList = (childrenByParent.get(cust.id) ?? []).join(", ");
+
+        let statusLabel = "Chưa kích hoạt";
+        if (cust.status === 1) statusLabel = "Kích hoạt";
+        else if (cust.status === 2) statusLabel = "Khóa tài khoản";
+
+        return {
+          stt: idx + 1,
+          customerName: cust.full_name || cust.username || cust.email,
+          phoneNumber: cust.phone_number ?? "",
+          email: cust.email,
+          companyQuota: cust.company_quota,
+          companiesList: companiesList || "Không có cơ sở nào",
+          accountsList: accountsList || "Không có account nào",
+          canCreateAccount: cust.company_quota > 0 ? "Cho phép" : "Không cho phép",
+          statusLabel,
+        };
+      }),
+    );
+
+    const buffer = await buildAdminCustomersExcelBuffer(rows);
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    logger.info("Exported admin customers directory Excel", {
+      module: "reports",
+      action: "exportAdminCustomers",
+      requestId: params?.requestId,
+      actorId: params?.adminId,
+      meta: { count: rows.length, bytes: buffer.byteLength },
+    });
+
+    return {
+      buffer,
+      filename: `danh-sach-khach-hang-netzero-${today}.xlsx`,
+      contentType: XLSX_MIME,
+    };
+  },
+};

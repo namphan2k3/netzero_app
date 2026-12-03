@@ -44,6 +44,12 @@ export const mockCustomerRepo: CustomerRepository = {
     );
   },
 
+  async listAll() {
+    return customersStore
+      .filter((c) => c.deleted_at === null)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
   async listSubUsers(parentCustomerId) {
     return customersStore.filter(
       (c) => c.parent_customer_id === parentCustomerId && c.deleted_at === null,

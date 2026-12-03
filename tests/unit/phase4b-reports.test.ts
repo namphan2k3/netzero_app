@@ -1,0 +1,316 @@
+import zlib from "node:zlib";
+import ExcelJS from "exceljs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const cookieJar = new Map<string, string>();
+
+vi.mock("next/headers", () => ({
+  cookies: () => ({
+    get: (name: string) => {
+      const value = cookieJar.get(name);
+      return value ? { name, value } : undefined;
+    },
+  }),
+}));
+
+import { GET as adminCustomersExportGet } from "@/app/api/admin/customers/export/route";
+import { GET as resultsReportGet } from "@/app/api/reports/results/route";
+import { GET as resultsJsonGet } from "@/app/api/results/route";
+import { companiesService } from "@/features/companies/service";
+import { customersService } from "@/features/customers/service";
+import {
+  ADMIN_CUSTOMERS_SHEET_NAME,
+  buildAdminCustomersWorkbook,
+} from "@/features/reports/customers-excel";
+import { EXCEL_COLORS } from "@/features/spreadsheets/excel-style-kit";
+import {
+  ADMIN_SESSION_COOKIE,
+  CUSTOMER_SESSION_COOKIE,
+  signSessionToken,
+} from "@/lib/auth/session-token";
+
+const MOCK_OWNER_ID = "0f92b7f7-6881-402d-a58a-3aca015e00a9";
+const MOCK_OWNER_EMAIL = "customer-368@mock.netzero.local";
+const MOCK_COMPANY_ID = "c4373569-d5f3-43bc-9d1d-74cb15e12e2d";
+
+async function loginAsCustomer(id = MOCK_OWNER_ID, email = MOCK_OWNER_EMAIL) {
+  const token = await signSessionToken("customer", {
+    sub: id,
+    email,
+    role: "customer",
+  });
+  cookieJar.set(CUSTOMER_SESSION_COOKIE, token);
+}
+
+async function loginAsAdmin(role: "admin" | "staff" = "admin") {
+  const token = await signSessionToken("admin", {
+    sub: "00000000-0000-4000-8000-000000000001",
+    email: `${role}@cic.com.vn`,
+    role,
+  });
+  cookieJar.set(ADMIN_SESSION_COOKIE, token);
+}
+
+/**
+ * Minimal pure-Node ZIP entry extractor for verifying generated `.docx` XML parts
+ * (`word/document.xml`, `word/footer1.xml`) without extra runtime dependencies.
+ */
+function extractZipEntries(zipBytes: Uint8Array): Map<string, string> {
+  const buf = Buffer.from(zipBytes);
+  const entries = new Map<string, string>();
+
+  // Locate End of Central Directory (PK\x05\x06)
+  let eocdOffset = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset < 0) return entries;
+
+  const cdEntries = buf.readUInt16LE(eocdOffset + 10);
+  let cdOffset = buf.readUInt32LE(eocdOffset + 16);
+
+  for (let i = 0; i < cdEntries; i++) {
+    if (buf.readUInt32LE(cdOffset) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(cdOffset + 10);
+    const compSize = buf.readUInt32LE(cdOffset + 20);
+    const nameLen = buf.readUInt16LE(cdOffset + 28);
+    const extraLen = buf.readUInt16LE(cdOffset + 30);
+    const commentLen = buf.readUInt16LE(cdOffset + 32);
+    const localHeaderOffset = buf.readUInt32LE(cdOffset + 42);
+    const name = buf.toString("utf8", cdOffset + 46, cdOffset + 46 + nameLen);
+
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+
+    if (!name.endsWith(".xml")) continue;
+    const localNameLen = buf.readUInt16LE(localHeaderOffset + 26);
+    const localExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+    const rawSlice = buf.subarray(dataStart, dataStart + compSize);
+
+    const content =
+      method === 0
+        ? rawSlice.toString("utf8")
+        : method === 8
+          ? zlib.inflateRawSync(rawSlice).toString("utf8")
+          : "";
+    entries.set(name, content);
+  }
+  return entries;
+}
+
+describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Customers Export", () => {
+  beforeEach(() => {
+    cookieJar.clear();
+  });
+
+  it("enforces 401/403 authentication, invalid format 400, and can_export permission guard", async () => {
+    const unauthWord = await resultsReportGet(
+      new Request("http://localhost/api/reports/results?format=docx"),
+    );
+    expect(unauthWord.status).toBe(401);
+
+    const unauthAdmin = await adminCustomersExportGet();
+    expect(unauthAdmin.status).toBe(401);
+
+    await loginAsCustomer();
+
+    // Customer cannot call Admin export
+    const custAdmin = await adminCustomersExportGet();
+    expect(custAdmin.status).toBe(401);
+
+    // Invalid format -> 400
+    const badFmt = await resultsReportGet(
+      new Request("http://localhost/api/reports/results?format=csv"),
+    );
+    expect(badFmt.status).toBe(400);
+
+    // Non-admin role ("staff") cannot export admin customers -> 403
+    await loginAsAdmin("staff");
+    const staffAdmin = await adminCustomersExportGet();
+    expect(staffAdmin.status).toBe(403);
+
+    // Sub-user with can_view=true but can_export=false -> 403
+    const subUser = await customersService.createSubUser({
+      parentCustomerId: MOCK_OWNER_ID,
+      input: {
+        fullName: "Nhân viên Chỉ Xem",
+        email: `view-only-${Date.now()}@mock.netzero.local`,
+        status: 1,
+      },
+    });
+    await companiesService.setMemberPermissions({
+      actorId: MOCK_OWNER_ID,
+      targetCustomerId: subUser.id,
+      companyId: MOCK_COMPANY_ID,
+      permissions: {
+        canView: true,
+        canAdd: false,
+        canEdit: false,
+        canDelete: false,
+        canExport: false,
+      },
+    });
+
+    cookieJar.clear();
+    await loginAsCustomer(subUser.id, subUser.email);
+    const forbiddenExport = await resultsReportGet(
+      new Request(
+        `http://localhost/api/reports/results?format=xlsx&companyId=${MOCK_COMPANY_ID}`,
+      ),
+    );
+    expect(forbiddenExport.status).toBe(403);
+
+    // Cleanup sub-user
+    await customersService.deleteSubUser({
+      parentCustomerId: MOCK_OWNER_ID,
+      subUserId: subUser.id,
+    });
+  });
+
+  it("exports valid 2-sheet detailed Results Excel (.xlsx) with anti-squish widths and exact /api/results numeric parity", async () => {
+    await loginAsCustomer();
+
+    const apiRes = await resultsJsonGet(
+      new Request("http://localhost/api/results"),
+    );
+    const apiJson = (await apiRes.json()) as {
+      ok: boolean;
+      results: { totalEmissions: number; greenAbsorption: number };
+    };
+    expect(apiRes.status).toBe(200);
+
+    const xlsxRes = await resultsReportGet(
+      new Request("http://localhost/api/reports/results?format=xlsx"),
+    );
+    expect(xlsxRes.status).toBe(200);
+    expect(xlsxRes.headers.get("content-type")).toContain("spreadsheetml");
+    expect(xlsxRes.headers.get("content-disposition")).toMatch(/\.xlsx"/);
+
+    const bytes = new Uint8Array(await xlsxRes.arrayBuffer());
+    expect(bytes[0]).toBe(0x50);
+    expect(bytes[1]).toBe(0x4b);
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+
+    const summarySheet = wb.getWorksheet("Tổng hợp");
+    const detailSheet = wb.getWorksheet("Chi tiết nguồn phát thải");
+    expect(summarySheet).toBeDefined();
+    expect(detailSheet).toBeDefined();
+
+    // Freeze panes on row 6 & anti-squish widths >= 10 on every column
+    const summaryView = summarySheet!.views[0] as { ySplit?: number } | undefined;
+    const detailView = detailSheet!.views[0] as { ySplit?: number } | undefined;
+    expect(summaryView?.ySplit).toBe(6);
+    expect(detailView?.ySplit).toBe(6);
+
+    for (let c = 1; c <= 4; c++) {
+      expect(summarySheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
+    }
+    expect(detailSheet!.getRow(6).cellCount).toBe(24);
+    for (let c = 1; c <= 24; c++) {
+      expect(detailSheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
+    }
+
+    // Header styling
+    const headerFill = summarySheet!.getRow(6).getCell(1).fill as ExcelJS.FillPattern;
+    expect(headerFill.fgColor?.argb).toBe(EXCEL_COLORS.headerBg);
+
+    // Find TỔNG LƯỢNG PHÁT THẢI row and verify exact numeric match with /api/results
+    let foundTotal: number | null = null;
+    summarySheet!.eachRow((row) => {
+      if (String(row.getCell(1).value ?? "").includes("TỔNG LƯỢNG PHÁT THẢI")) {
+        foundTotal = Number(row.getCell(3).value);
+      }
+    });
+    expect(foundTotal).not.toBeNull();
+    expect(foundTotal!).toBeCloseTo(apiJson.results.totalEmissions, 2);
+    expect(detailSheet!.rowCount).toBeGreaterThan(6);
+  });
+
+  it("exports valid 2-page A4 Summary Word (.docx) containing legal citations, company info, exact totals, and page break", async () => {
+    await loginAsCustomer();
+
+    const docxRes = await resultsReportGet(
+      new Request("http://localhost/api/reports/results?format=docx"),
+    );
+    expect(docxRes.status).toBe(200);
+    expect(docxRes.headers.get("content-type")).toContain(
+      "wordprocessingml.document",
+    );
+    expect(docxRes.headers.get("content-disposition")).toMatch(/\.docx"/);
+
+    const bytes = new Uint8Array(await docxRes.arrayBuffer());
+    expect(bytes[0]).toBe(0x50);
+    expect(bytes[1]).toBe(0x4b);
+
+    const xmlEntries = extractZipEntries(bytes);
+    const docXml = xmlEntries.get("word/document.xml") ?? "";
+    expect(docXml.length).toBeGreaterThan(1000);
+
+    // Verify essential Page 1 & Page 2 Vietnamese report structure & exact numbers
+    expect(docXml).toContain("BÁO CÁO KẾT QUẢ KIỂM KÊ PHÁT THẢI KHÍ NHÀ KÍNH");
+    expect(docXml).toContain("06/2022/NĐ-CP");
+    expect(docXml).toContain("119/2025/NĐ-CP");
+    expect(docXml).toContain("ĐẠI DIỆN CƠ SỞ XÁC NHẬN");
+    expect(docXml).toContain("CIC");
+    expect(docXml).toContain("1.539.807,53");
+    expect(docXml).toContain("TỔNG LƯỢNG PHÁT THẢI");
+    expect(docXml).toContain("HẤP THỤ TỪ CÂY XANH");
+    expect(docXml).toContain('w:type="page"');
+    expect(docXml).toContain("w:vMerge");
+
+    const footerXml = Array.from(xmlEntries.entries())
+      .filter(([name]) => name.startsWith("word/footer"))
+      .map(([, xml]) => xml)
+      .join("\n");
+    expect(footerXml).toContain("CIC");
+  });
+
+  it("exports Admin Customers Excel (.xlsx) with 9 columns, proper dimensions, and Formula Injection neutralization", async () => {
+    await loginAsAdmin("admin");
+    const res = await adminCustomersExportGet();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("spreadsheetml");
+    expect(res.headers.get("content-disposition")).toMatch(
+      /danh-sach-khach-hang-netzero-\d{8}\.xlsx"/,
+    );
+
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const sheet = wb.getWorksheet(ADMIN_CUSTOMERS_SHEET_NAME);
+    expect(sheet).toBeDefined();
+    expect(sheet!.getRow(1).cellCount).toBe(9);
+    expect(sheet!.getRow(1).height).toBe(30);
+    expect(sheet!.rowCount).toBeGreaterThan(1);
+    for (let c = 1; c <= 9; c++) {
+      expect(sheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
+    }
+
+    // Formula Injection guard on direct builder
+    const injectedWb = buildAdminCustomersWorkbook([
+      {
+        stt: 1,
+        customerName: "=CMD|' /C calc'!A0",
+        phoneNumber: "+84912345678",
+        email: "attacker@example.com",
+        companyQuota: 2,
+        companiesList: "@SUM(A1:A2)",
+        accountsList: "-malicious",
+        canCreateAccount: "Cho phép",
+        statusLabel: "Kích hoạt",
+      },
+    ]);
+    const injSheet = injectedWb.getWorksheet(ADMIN_CUSTOMERS_SHEET_NAME)!;
+    expect(String(injSheet.getRow(2).getCell(2).value)).toBe("'=CMD|' /C calc'!A0");
+    expect(String(injSheet.getRow(2).getCell(3).value)).toBe("'+84912345678");
+    expect(String(injSheet.getRow(2).getCell(6).value)).toBe("'@SUM(A1:A2)");
+    expect(String(injSheet.getRow(2).getCell(7).value)).toBe("'-malicious");
+  });
+});

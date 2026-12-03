@@ -8,9 +8,11 @@ import {
 import type { CustomerProfileEntity } from "@/features/customers/schema";
 import { customersService } from "@/features/customers/service";
 import {
+  ADMIN_SESSION_COOKIE,
   CUSTOMER_SESSION_COOKIE,
   isSessionRevoked,
   verifySessionToken,
+  type SessionPayload,
 } from "./session-token";
 
 export class AuthGuardError extends Error {
@@ -116,4 +118,49 @@ export async function assertWithinCompanyQuota(
       `Tài khoản đã đạt hạn mức tối đa ${customer.company_quota} công ty/cơ sở.`,
     );
   }
+}
+
+export interface AuthenticatedAdmin {
+  adminId: string;
+  email: string;
+  role: string;
+  session: SessionPayload;
+}
+
+/**
+ * Xác thực phiên Quản trị viên từ cookie `nz_admin_session` (tách biệt hoàn toàn với `nz_customer_session`).
+ * Hỗ trợ kiểm tra vai trò cụ thể (`admin`, `staff`, ...).
+ */
+export async function requireAdminSession(
+  allowedRoles?: readonly string[],
+  tokenOverride?: string | null,
+): Promise<AuthenticatedAdmin> {
+  const token =
+    tokenOverride !== undefined
+      ? tokenOverride
+      : cookies().get(ADMIN_SESSION_COOKIE)?.value;
+
+  const payload = await verifySessionToken("admin", token);
+  if (!payload) {
+    throw new AuthGuardError(
+      401,
+      "ADMIN_UNAUTHENTICATED",
+      "Vui lòng đăng nhập tài khoản quản trị để sử dụng chức năng này.",
+    );
+  }
+
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(payload.role)) {
+    throw new AuthGuardError(
+      403,
+      "ADMIN_FORBIDDEN_ROLE",
+      "Tài khoản quản trị của bạn không đủ quyền thực hiện thao tác này.",
+    );
+  }
+
+  return {
+    adminId: payload.sub,
+    email: payload.email,
+    role: payload.role,
+    session: payload,
+  };
 }

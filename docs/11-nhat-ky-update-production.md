@@ -4,6 +4,28 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 4 – Đợt 4B: 3 Bộ Xuất Báo cáo Kiểm kê (Word `.docx` A4 2 Trang, Excel Chi tiết `.xlsx` 2 Sheet, Admin Khách hàng `.xlsx`)
+
+### 1. Thư viện & Kiến trúc Xuất Báo cáo
+- **Thư viện mới:** Cài đặt `docx` (`npm run security:audit`: `0` lỗ hổng chưa xử lý), thay thế hoàn toàn cơ chế render HTML regex dễ vỡ của `PhpWord` cũ.
+- **Bảo mật & Phân quyền:**
+  - Nâng cấp `src/lib/auth/tenant-guard.ts` bổ sung `requireAdminSession(allowedRoles)` xác thực tách biệt cookie `nz_admin_session` (trả `401` cho khách hàng/chưa đăng nhập, `403` nếu sai vai trò).
+  - Mọi yêu cầu xuất báo cáo kết quả (`/api/reports/results`) kiểm tra nghiêm ngặt cờ **`can_export`** trên cơ sở tương ứng (`403` nếu không được cấp quyền).
+- **3 Bộ Xuất Báo cáo (`src/features/reports/`):**
+  1. **Báo cáo Tổng Word `.docx` (`results-word.ts` + `results-word-tables.ts`):** 2 trang A4 dọc chuẩn Việt Nam (font `Arial` không vỡ dấu), nhúng logo `public/images/logo-app-green.png`, trích dẫn pháp lý (`site_settings.export_description`, fallback Nghị định 06/2022/NĐ-CP & 119/2025/NĐ-CP & IPCC), **Bảng 1** thông tin cơ sở & kỳ báo cáo (`MIN(start_date)` – `MAX(end_date)`), khung ký **`ĐẠI DIỆN CƠ SỞ XÁC NHẬN`**, ngắt trang `PageBreak` sang **Bảng 2** thống kê Phạm vi 1/2/3 có gộp ô dọc `vMerge`, tổng phát thải, hấp thụ cây xanh, phát thải ròng và chân trang CIC tự đánh số trang.
+  2. **Báo cáo Chi tiết Excel `.xlsx` (`results-excel.ts`):** 2 sheet chuẩn chống dính cột (`Tổng hợp` 4 cột + `Chi tiết nguồn phát thải` 24 cột), đóng băng tiêu đề `ySplit: 6`, định dạng số thực `#,##0.00` / `#,##0.##`, auto-width tiếng Việt và trung hòa Formula Injection toàn bộ ô chữ.
+  3. **Admin Xuất Danh sách Khách hàng `.xlsx` (`customers-excel.ts` + `GET /api/admin/customers/export`):** 9 cột chuẩn khớp `CustomersExport.php`, tiêu đề xanh NetZero `height = 30`, dòng `height = 24`, auto-width & chống Formula Injection, sẵn sàng gắn vào Admin CMS Giai đoạn 5.
+- **UI `/ket-qua-phat-thai` (`src/components/results/results-view.tsx`):** Nối thực tế 2 nút `"Xuất báo cáo tổng"` (`format=docx`) và `"Xuất báo cáo chi tiết"` (`format=xlsx`) kèm bộ lọc `year`, `companyId`, `scopeId`, trạng thái đang xuất & `ToastBanner` xác nhận.
+
+### 2. Kết quả kiểm thử & Đối chiếu trực tiếp với `https://app.netzero2050.vn`
+- `npm run ci:gate`: PASS 100% (`307` tệp quét secret 0 rò rỉ, `0` lỗi TS, `0` cảnh báo ESLint, **`15/15` bộ test / `65/65` test cases PASS** gồm `tests/unit/phase4b-reports.test.ts` giải nén kiểm định `word/document.xml` & `word/footer*.xml`, parse ngược 2 sheet `.xlsx`, chống Formula Injection, khóa quyền `can_export` 403 & Admin 401/403, `AQ-01..AQ-09`).
+- `npm run build`: PASS 100% (`35` routes + Edge Middleware `27 kB`).
+- **Chrome DevTools MCP E2E trên Docker Supabase (`DATA_SOURCE=db`, `http://localhost:3010/ket-qua-phat-thai`) & Đối chiếu 1:1 `https://app.netzero2050.vn/ket-qua-phat-thai`:**
+  - Bấm thực tế cả 2 nút xuất báo cáo + kiểm thử bộ lọc năm (`Tất cả = 1.539.807,53`, `Năm 2024 = 340.526,77`, `Năm 2026 = 1.199.280,76`, `Cây xanh = 0` — **khớp 100% mọi mốc số liệu với bản production**).
+  - Xác nhận phản hồi HTTP `200`, đúng `Content-Type`, `Content-Disposition` (`bao-cao-tong-cic.docx` `70.9 KB`, `bao-cao-chi-tiet-cic.xlsx` `13.0 KB`), magic bytes `PK`, **0 lỗi Console**, **31/31 Network OK**, **`overflowX: false`**.
+
+---
+
 ## [2026-12-03] Giai đoạn 4 – Đợt 4A: 11 Bộ Excel Template Chuẩn Bố Cục, 11 Luồng Import Hàng Loạt & Modal Import UI (`exceljs`)
 
 ### 1. Thư viện & Bộ chuẩn bố cục chống "Dính 1 Cục"

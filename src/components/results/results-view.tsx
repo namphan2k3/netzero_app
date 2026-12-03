@@ -47,6 +47,7 @@ export function ResultsView() {
   const [year, setYear] = useState("");
   const [companyId, setCompanyId] = useState("");
   const [scopeId, setScopeId] = useState("");
+  const [exporting, setExporting] = useState<"docx" | "xlsx" | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = useCallback(
@@ -90,17 +91,61 @@ export function ResultsView() {
     void loadData();
   }, [loadData]);
 
-  function handleExportClick(reportType: "summary" | "detail") {
+  async function handleExportClick(format: "docx" | "xlsx") {
     if (!canExport) {
       notify("error", "Bạn chưa được cấp quyền xuất báo cáo cho cơ sở này.");
       return;
     }
-    notify(
-      "info",
-      reportType === "summary"
-        ? "Chức năng Xuất báo cáo tổng (Word / Excel) sẽ được kích hoạt đầy đủ ở Giai đoạn 4."
-        : "Chức năng Xuất báo cáo chi tiết (Excel nhiều sheet) sẽ được kích hoạt đầy đủ ở Giai đoạn 4.",
-    );
+    if (exporting) return;
+
+    setExporting(format);
+    try {
+      const qs = new URLSearchParams({ format });
+      if (year) qs.set("year", year);
+      if (companyId) qs.set("companyId", companyId);
+      if (scopeId) qs.set("scopeId", scopeId);
+
+      const res = await fetch(`/api/reports/results?${qs.toString()}`);
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        notify(
+          "error",
+          errJson.error ?? "Không thể xuất báo cáo. Vui lòng thử lại.",
+        );
+        return;
+      }
+
+      const blob = await res.blob();
+      const cd = res.headers.get("content-disposition") ?? "";
+      const match = cd.match(/filename="([^"]+)"/i);
+      const fallbackName =
+        format === "docx"
+          ? "bao-cao-tong-netzero.docx"
+          : "bao-cao-chi-tiet-netzero.xlsx";
+      const downloadName = match?.[1] ?? fallbackName;
+
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = downloadName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+
+      notify(
+        "success",
+        format === "docx"
+          ? `Đã xuất báo cáo tổng Word (${downloadName}).`
+          : `Đã xuất báo cáo chi tiết Excel (${downloadName}).`,
+      );
+    } catch {
+      notify("error", "Lỗi kết nối khi tải xuống báo cáo.");
+    } finally {
+      setExporting(null);
+    }
   }
 
   const hasFilters = Boolean(year || companyId || scopeId);
@@ -200,19 +245,23 @@ export function ResultsView() {
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
           <button
             type="button"
-            onClick={() => handleExportClick("summary")}
-            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs shadow-sm"
+            disabled={exporting !== null}
+            onClick={() => void handleExportClick("docx")}
+            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs shadow-sm disabled:cursor-wait disabled:opacity-65"
           >
             <FileText className="h-3.5 w-3.5" />
-            Xuất báo cáo tổng
+            {exporting === "docx" ? "Đang xuất Word..." : "Xuất báo cáo tổng"}
           </button>
           <button
             type="button"
-            onClick={() => handleExportClick("detail")}
-            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs shadow-sm"
+            disabled={exporting !== null}
+            onClick={() => void handleExportClick("xlsx")}
+            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs shadow-sm disabled:cursor-wait disabled:opacity-65"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            Xuất báo cáo chi tiết
+            {exporting === "xlsx"
+              ? "Đang xuất Excel..."
+              : "Xuất báo cáo chi tiết"}
           </button>
           <button
             type="button"

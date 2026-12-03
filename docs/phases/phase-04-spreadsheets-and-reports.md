@@ -1,6 +1,6 @@
 # Giai đoạn 4: Hệ thống 11 Bộ Excel Template/Import & 3 Bộ Báo cáo Excel/Word
 
-- **Trạng thái:** 🚧 Đang triển khai (`✅ Hoàn thành Đợt 4A` · `📋 Đợt 4B chờ phê duyệt`)
+- **Trạng thái:** ✅ Hoàn thành 100% (`✅ Đợt 4A` & `✅ Đợt 4B`)
 - **Thời gian dự kiến:** 6–8 ngày
 - **Đầu vào:** Hoàn thành 100% Giai đoạn 1 (DB `cic_netzero` chạy live trên Docker Supabase), Giai đoạn 2 (`ghg-engine` 11 nhánh) và Giai đoạn 3 (toàn bộ SaaS Frontend + Tenant Guard 5 cờ quyền).
 - **Nguồn đối chiếu trực tiếp:** Đã rà soát toàn bộ **34 lớp Export** (`d:\Workspace\netzero\app\Exports\*`), **10 lớp Import** (`d:\Workspace\netzero\app\Imports\*`) và 2 mẫu Blade báo cáo (`results-word.blade.php`, `results_pdf.blade.php`) của hệ thống gốc.
@@ -14,7 +14,7 @@
 | Đợt | Tài liệu đặc tả chi tiết | Phạm vi bàn giao | Trạng thái |
 | :-: | :--- | :--- | :---: |
 | **Đợt 4A** | [phase-04a-excel-templates-and-imports.md](./phase-04a-excel-templates-and-imports.md) | Cài `exceljs`, xây bộ chuẩn bố cục `excel-style-kit.ts` (tính độ rộng cột tiếng Việt + chiều cao dòng + wrapText + viền + freeze pane + dropdown `'ThamChiếu'`), **11 bộ Excel Template + 11 luồng Import** (bao gồm ma trận 12 tháng Xi măng), nối nút `"Tải file mẫu"` & Modal `"Import"` trên cả 7 trang tính toán, Round-Trip Test 11/11 nhánh & MCP E2E | ✅ Hoàn thành |
-| **Đợt 4B** | [phase-04b-reports-excel-and-word.md](./phase-04b-reports-excel-and-word.md) | Cài `docx`, xây **3 bộ Báo cáo Export** (`Xuất báo cáo tổng` Word `.docx` A4 2 trang, `Xuất báo cáo chi tiết` Excel `.xlsx` 2 sheet `Tổng hợp` + `Chi tiết`, và `Xuất danh sách khách hàng` Admin Excel `.xlsx`), nối vào `/ket-qua-phat-thai` (khóa bởi `can_export`), kiểm thử parse-back `.xlsx`/`.docx` & MCP E2E | 📋 Spec chờ duyệt |
+| **Đợt 4B** | [phase-04b-reports-excel-and-word.md](./phase-04b-reports-excel-and-word.md) | Cài `docx`, xây **3 bộ Báo cáo Export** (`Xuất báo cáo tổng` Word `.docx` A4 2 trang, `Xuất báo cáo chi tiết` Excel `.xlsx` 2 sheet `Tổng hợp` + `Chi tiết`, và `Xuất danh sách khách hàng` Admin Excel `.xlsx`), nối vào `/ket-qua-phat-thai` (khóa bởi `can_export`), kiểm thử parse-back `.xlsx`/`.docx` & MCP E2E | ✅ Hoàn thành |
 
 ---
 
@@ -42,6 +42,6 @@ Vì `exceljs` **không có cơ chế `autoSize` tự động** như PhpSpreadshe
 
 ## 3. Tiêu chí Nghiệm thu Tổng thể Giai đoạn 4
 - [x] Hoàn thành 100% Đợt 4A (11 Template + 11 Import + Layout Audit Test + Round-Trip Test 11/11 + MCP E2E trên Docker Supabase `cic_netzero`).
-- [ ] Hoàn thành 100% Đợt 4B (Word `.docx` + Detailed Excel `.xlsx` + Admin Customers `.xlsx` + Parse-Back Tests + MCP E2E).
-- [ ] `npm run ci:gate` và `npm run build` PASS 100%.
-- [ ] Cập nhật `docs/04-task-board.md`, `docs/phases/README.md`, `docs/11-nhat-ky-update-production.md`.
+- [x] Hoàn thành 100% Đợt 4B (Word `.docx` + Detailed Excel `.xlsx` + Admin Customers `.xlsx` + Parse-Back Tests + MCP E2E trên Docker Supabase `cic_netzero`).
+- [x] `npm run ci:gate` và `npm run build` PASS 100%.
+- [x] Cập nhật `docs/04-task-board.md`, `docs/phases/README.md`, `docs/11-nhat-ky-update-production.md`.

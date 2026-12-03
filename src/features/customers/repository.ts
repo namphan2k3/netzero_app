@@ -12,6 +12,7 @@ export interface CustomerRepository {
   findById(customerId: string): Promise<CustomerProfileEntity | null>;
   findByEmail(email: string): Promise<CustomerProfileEntity | null>;
   findByIdentifier(identifier: string): Promise<CustomerProfileEntity | null>;
+  listAll(): Promise<CustomerProfileEntity[]>;
   listSubUsers(parentCustomerId: string): Promise<CustomerProfileEntity[]>;
   registerCustomer(
     input: RegisterCustomerInput,

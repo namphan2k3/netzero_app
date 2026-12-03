@@ -1,6 +1,6 @@
 # Giai đoạn 4B: 3 Bộ Xuất Báo cáo Kiểm kê (Word `.docx`, Excel Chi tiết `.xlsx`, Admin Khách hàng `.xlsx`)
 
-- **Trạng thái:** 📋 Đặc tả chi tiết chờ phê duyệt (`2026-12-03` — Triển khai ngay sau khi Đợt 4A PASS 100%)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — PASS 100% `ci:gate` 65/65 tests, `next build` & Chrome DevTools MCP E2E live trên Docker Supabase `cic_netzero`)
 - **Thời gian dự kiến:** 2–3 ngày
 - **Phụ thuộc cài mới:** **`docx`** (thư viện tạo file `.docx` OOXML chuẩn, loại bỏ hoàn toàn cơ chế regex HTML dễ vỡ của `PhpWord` cũ).
 
