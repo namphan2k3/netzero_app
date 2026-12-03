@@ -6,19 +6,18 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, FileSpreadsheet, Send, Upload } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import type { SupportedScopeSlug } from "@/features/emissions/builders";
+import type { SpreadsheetType } from "@/features/spreadsheets/types";
 import { ActivityMetaCard } from "./activity-meta-card";
+import { ExcelImportDialog } from "./excel-import-dialog";
 import {
   buildSubmitPayload,
   createInitialScopeStates,
   type AllScopeStates,
 } from "./form-state-helpers";
-import { CombustionFields } from "./forms/combustion-fields";
-import { ElectricityFields } from "./forms/electricity-fields";
-import { GreenTreeFields } from "./forms/green-tree-fields";
-import { LeakFields } from "./forms/leak-fields";
-import { ProcessFields } from "./forms/process-fields";
-import { SteamFields } from "./forms/steam-fields";
+import { resolveLeakBranch } from "./forms/leak-fields";
+import { resolveProcessBranch } from "./forms/process-fields";
 import { InventoryTable } from "./inventory-table";
+import { ScopeFormFieldsRouter } from "./scope-form-fields-router";
 import { ScopeSummaryBanner } from "./scope-summary-banner";
 import type {
   CompanyWithPerms,
@@ -66,6 +65,35 @@ export function ScopeWorkspaceShell({
   const [documentFileName, setDocumentFileName] = useState<string | null>(null);
   const [status, setStatus] = useState<0 | 1>(1);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+
+  const resolveActiveSpreadsheetType = (): SpreadsheetType => {
+    if (scopeSlug === "nguon-co-dinh") return "fixed";
+    if (scopeSlug === "nguon-di-dong") return "mobile";
+    if (scopeSlug === "nguon-ro-ri") {
+      const em = workspace?.options.emissions.find(
+        (e) => e.id === states?.leak.emissionId,
+      );
+      const b = resolveLeakBranch(em?.slug);
+      return b === "pccc" ? "leak-pccc" : b === "xlnt" ? "leak-xlnt" : "leak-mcl";
+    }
+    if (scopeSlug === "phat-thai-tu-qua-trinh-san-xuat") {
+      const em = workspace?.options.emissions.find(
+        (e) => e.id === states?.process.emissionId,
+      );
+      const b = resolveProcessBranch(em?.slug);
+      return b === "steel"
+        ? "process-steel"
+        : b === "coal"
+          ? "process-coal"
+          : "process-cement";
+    }
+    if (scopeSlug === "phat-thai-gian-tiep-dien") return "electricity";
+    if (scopeSlug === "phat-thai-gian-tiep-hoi") return "steam";
+    return "green-tree";
+  };
+
+  const activeSpreadsheetType = resolveActiveSpreadsheetType();
 
   const notify = useCallback(
     (tone: "success" | "error" | "info", message: string) => {
@@ -296,28 +324,21 @@ export function ScopeWorkspaceShell({
 
               {!isEdit ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
+                  <a
+                    href={`/api/spreadsheets/templates/${encodeURIComponent(activeSpreadsheetType)}`}
                     onClick={() =>
-                      notify(
-                        "info",
-                        "Tính năng Tải file mẫu Excel (2 sheet Data + Reference) sẽ được mở ở Giai đoạn 4.",
-                      )
+                      notify("info", "Đang tải tệp Excel mẫu có sẵn danh sách thả xuống...")
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-emerald-100"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5" />
                     Tải file mẫu
-                  </button>
+                  </a>
                   <button
                     type="button"
-                    onClick={() =>
-                      notify(
-                        "info",
-                        "Tính năng Import hàng loạt từ Excel sẽ được mở ở Giai đoạn 4.",
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    disabled={writableCompanies.length === 0}
+                    onClick={() => setImportOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     Import
@@ -326,71 +347,13 @@ export function ScopeWorkspaceShell({
               ) : null}
             </div>
 
-            {(scopeSlug === "nguon-co-dinh" || scopeSlug === "nguon-di-dong") && (
-              <CombustionFields
-                options={workspace.options}
-                state={states.combustion}
-                editMode={isEdit}
-                onChange={(combustion) =>
-                  setStates((prev) => (prev ? { ...prev, combustion } : prev))
-                }
-              />
-            )}
-
-            {scopeSlug === "nguon-ro-ri" && (
-              <LeakFields
-                options={workspace.options}
-                state={states.leak}
-                editMode={isEdit}
-                onChange={(leak) =>
-                  setStates((prev) => (prev ? { ...prev, leak } : prev))
-                }
-              />
-            )}
-
-            {scopeSlug === "phat-thai-tu-qua-trinh-san-xuat" && (
-              <ProcessFields
-                options={workspace.options}
-                state={states.process}
-                editMode={isEdit}
-                onChange={(process) =>
-                  setStates((prev) => (prev ? { ...prev, process } : prev))
-                }
-              />
-            )}
-
-            {scopeSlug === "phat-thai-gian-tiep-dien" && (
-              <ElectricityFields
-                options={workspace.options}
-                state={states.electricity}
-                editMode={isEdit}
-                onChange={(electricity) =>
-                  setStates((prev) => (prev ? { ...prev, electricity } : prev))
-                }
-              />
-            )}
-
-            {scopeSlug === "phat-thai-gian-tiep-hoi" && (
-              <SteamFields
-                options={workspace.options}
-                state={states.steam}
-                editMode={isEdit}
-                onChange={(steam) =>
-                  setStates((prev) => (prev ? { ...prev, steam } : prev))
-                }
-              />
-            )}
-
-            {scopeSlug === "hap-thu-tu-cay-xanh" && (
-              <GreenTreeFields
-                options={workspace.options}
-                state={states.greenTree}
-                editMode={isEdit}
-                onChange={(greenTree) =>
-                  setStates((prev) => (prev ? { ...prev, greenTree } : prev))
-                }
-              />
-            )}
+            <ScopeFormFieldsRouter
+              scopeSlug={scopeSlug}
+              options={workspace.options}
+              states={states}
+              editMode={isEdit}
+              onChange={setStates}
+            />
           </div>
 
           {/* Right 5 cols: Activity Metadata & Evidence Upload */}
@@ -488,6 +451,20 @@ export function ScopeWorkspaceShell({
           onNotify={notify}
         />
       ) : null}
+
+      <ExcelImportDialog
+        open={importOpen}
+        spreadsheetType={activeSpreadsheetType}
+        onClose={() => setImportOpen(false)}
+        onImported={(importedCount) => {
+          notify(
+            "success",
+            `Đã import thành công ${importedCount} bản ghi từ tệp Excel vào cơ sở dữ liệu.`,
+          );
+          setPage(1);
+          void loadWorkspace();
+        }}
+      />
 
       <ToastBanner toast={toast} onClose={() => setToast(null)} />
     </div>

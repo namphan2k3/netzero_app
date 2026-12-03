@@ -1,6 +1,6 @@
 # Giai đoạn 4A: 11 Bộ Excel Template Chuẩn Bố Cục & 11 Luồng Import Hàng Loạt
 
-- **Trạng thái:** 📋 Đặc tả chi tiết chờ phê duyệt (`2026-12-03`)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — PASS 100% `ci:gate` 61/61 tests, `next build` & Chrome DevTools MCP E2E live trên Docker Supabase `cic_netzero`)
 - **Thời gian dự kiến:** 4–5 ngày
 - **Phụ thuộc cài mới:** **`exceljs`** (duy nhất 1 thư viện chuẩn Node.js hỗ trợ full styling, column width, merged cells, borders, freeze panes & OOXML Data Validation).
 

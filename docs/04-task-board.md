@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-03** | Trạng thái tổng thể: **Hoàn thành 100% Giai đoạn 0, 1 (đã migrate + seed vào Docker Supabase `cic_netzero`), 2 và toàn bộ Giai đoạn 3 (`3A + 3B + 3C`)** → Sẵn sàng chuyển sang **Giai đoạn 4 (Excel Templates/Import & Báo cáo Word/Excel)**.
+> Cập nhật lần cuối: **2026-12-03** | Trạng thái tổng thể: **Hoàn thành 100% Giai đoạn 0, 1 (Docker Supabase `cic_netzero`), 2, 3 (`3A + 3B + 3C`) và Giai đoạn 4 – Đợt 4A (11 bộ Excel Template & Import)** → Sẵn sàng duyệt chuyển sang **Đợt 4B (Xuất Báo cáo Word `.docx` & Excel Chi tiết)**.
 
 ---
 
@@ -64,10 +64,10 @@
 - [x] Phạm vi 1 (4 trang + 4 trang cập nhật `/cap-nhat/[id]`), Phạm vi 2 (2 trang + 2 cập nhật), Hấp thụ cây xanh (+ cập nhật), upload minh chứng `<= 5MB` + tải về qua `/api/private-docs` (Signed URL 15 phút + kiểm tra `can_view`), Kết quả phát thải (`/ket-qua-phat-thai`), Danh sách tin tức (`/tin-tuc`), Chi tiết bài viết (`/bai-viet/[slug]` hỗ trợ slug cũ `-{id}`, sanitize HTML & đồng bộ badge chưa đọc Topbar).
 - [x] Unit/API Tests (`tests/unit/phase3c-apis.test.ts`, `56/56` tests PASS) + `ci:gate` + `next build` + Kiểm thử E2E & đối chiếu 1:1 Desktop (`1280×800`) / Mobile (`390×844`) trên **Docker Supabase Self-Host (`DATA_SOURCE=db`)** bằng Chrome DevTools MCP (**0 lỗi Console, 0 lỗi Network, `overflowX: false`**).
 
-## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`0%` — Spec `4A` & `4B` chờ duyệt) — [Spec](./phases/phase-04-spreadsheets-and-reports.md)
-### Đợt 4A: 11 Bộ Excel Template chuẩn bố cục & 11 Luồng Import — [Spec 4A](./phases/phase-04a-excel-templates-and-imports.md)
-- [x] Rà soát toàn bộ 34 lớp Export & 10 lớp Import PHP gốc và hoàn thiện đặc tả [phase-04a-excel-templates-and-imports.md](./phases/phase-04a-excel-templates-and-imports.md) (chờ phê duyệt Phase-Gate).
-- [ ] Cài `exceljs`, xây `excel-style-kit.ts` (auto-width tiếng Việt không dính cột, wrapText, borders, freeze panes, dropdown `'ThamChiếu'`, chống Formula Injection), 11 bộ Template + 11 bộ Import + Modal Import UI + Round-Trip Tests & MCP E2E.
+## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`50%` — ✅ Đợt 4A hoàn thành · 📋 Đợt 4B chờ duyệt) — [Spec](./phases/phase-04-spreadsheets-and-reports.md)
+### Đợt 4A: 11 Bộ Excel Template chuẩn bố cục & 11 Luồng Import (`100%`) — [Spec 4A](./phases/phase-04a-excel-templates-and-imports.md)
+- [x] Rà soát toàn bộ 34 lớp Export & 10 lớp Import PHP gốc và hoàn thiện đặc tả [phase-04a-excel-templates-and-imports.md](./phases/phase-04a-excel-templates-and-imports.md).
+- [x] Cài `exceljs`, xây `excel-style-kit.ts` (auto-width tiếng Việt không dính cột, `wrapText`, viền mảnh, đóng băng hàng 1, dropdown `'ThamChiếu'`, chống Formula Injection), **11 bộ Template + 11 bộ Import** (`fixed`, `mobile`, `leak-mcl`, `leak-pccc`, `leak-xlnt`, `process-cement` ma trận 12 tháng, `process-steel`, `process-coal`, `electricity`, `steam`, `green-tree`), `ExcelImportDialog` hiển thị lỗi theo dòng/cột nối vào 7 trang tính toán, Round-Trip Tests (`14/14` bộ test, `61/61` cases) & Chrome DevTools MCP E2E live trên Docker Supabase (`cic_netzero`) đối chiếu `app.netzero2050.vn`.
 ### Đợt 4B: 3 Bộ Xuất Báo cáo (Word `.docx`, Excel Chi tiết `.xlsx`, Admin Khách hàng `.xlsx`) — [Spec 4B](./phases/phase-04b-reports-excel-and-word.md)
 - [x] Rà soát `ResultsExcelExport.php`, `ResultsWordExport.php`, `results-word.blade.php`, `results_pdf.blade.php`, `CustomersExport.php` và hoàn thiện đặc tả [phase-04b-reports-excel-and-word.md](./phases/phase-04b-reports-excel-and-word.md).
 - [ ] Cài `docx`, xây 3 bộ xuất báo cáo, nối nút `"Xuất báo cáo tổng"` & `"Xuất báo cáo chi tiết"` trên `/ket-qua-phat-thai` (tôn trọng `can_export`), kiểm thử parse-back `.xlsx`/`.docx` & MCP E2E.

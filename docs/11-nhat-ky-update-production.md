@@ -4,6 +4,31 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 4 – Đợt 4A: 11 Bộ Excel Template Chuẩn Bố Cục, 11 Luồng Import Hàng Loạt & Modal Import UI (`exceljs`)
+
+### 1. Thư viện & Bộ chuẩn bố cục chống "Dính 1 Cục"
+- **Thư viện mới:** Cài đặt `exceljs` (`npm run security:audit`: `0` lỗ hổng chưa xử lý).
+- **Style Kit (`src/features/spreadsheets/excel-style-kit.ts`):**
+  - Tự động tính độ rộng cột có đệm cho tiếng Việt có dấu & mũi tên dropdown (`applySmartColumnWidths`, đảm bảo `width >= 10`, không bao giờ rơi về mặc định `8.43`), tiêu đề xanh NetZero `#079E7A` in đậm chữ trắng (`height: 34`, `wrapText: true`, đóng băng dòng 1 `ySplit = 1`), viền mảnh đồng bộ, định dạng số thực `#,##0.##` và text ngày `@`.
+  - Tạo sheet `ThamChiếu` động từ dữ liệu thật `cic_netzero` và gắn OOXML Data Validation trích dẫn chuẩn `'ThamChiếu'!$A$2:$A$N` (loại bỏ hoàn toàn công thức VLOOKUP `#REF!` ở cột ẩn Z của bản PHP cũ).
+  - Chống **Excel Formula Injection** (`sanitizeFormulaCell` trung hòa tiền tố `=`, `+`, `-`, `@`, `\t`, `\r`) và kiểm tra magic bytes ZIP `PK` (`50 4B 03 04`), giới hạn `<= 5MB` và `<= 2.000` dòng/lần import.
+
+### 2. 11 Bộ Template & 11 Luồng Import + Sửa lỗi bản PHP cũ
+- **11 nhánh đầy đủ:** `fixed`, `mobile`, `leak-mcl`, `leak-pccc`, `leak-xlnt`, `process-cement` (ma trận ngang 15 cột × 16 dòng có merge `D8:O8..D16:O16` & dropdown `C12`/`C16`), `process-steel` (4 giai đoạn kèm `emission_steel_items`), `process-coal`, `electricity`, `steam`, `green-tree`.
+- **API & Bảo mật:** `GET /api/spreadsheets/templates/[type]` & `POST /api/spreadsheets/import/[type]` (kiểm tra phiên khách hàng, kiểm tra quyền `can_add` cho từng cơ sở trong file → trả `403` nếu không có quyền, xác thực nguyên tử atomic → trả `422` kèm `rowErrors` và **0 bản ghi lưu nửa chừng** khi có dòng lỗi).
+- **UI trên 7 trang tính toán:** Xây dựng `ExcelImportDialog` (`src/components/emissions/excel-import-dialog.tsx`) hiển thị rõ nhánh đang import, link tải mẫu, kéo-thả `.xlsx` và bảng lỗi chi tiết (`Dòng | Cột | Chi tiết lỗi`); tự động chuyển đổi mẫu động trên `Nguồn rò rỉ` (MCL/PCCC/XLNT) và `Quá trình sản xuất` (Xi măng/Thép/Than). Tách `scope-form-fields-router.tsx` & `imports/leak-xlnt.ts` để giữ mọi file dưới ngưỡng `500` dòng (`AQ-01`).
+- **Khắc phục lỗi của bản PHP gốc:** Sửa bug `strtoupper('Có') === 'Có'` ở `FixedSourceImport.php`, bug mất trạng thái `"Hoàn thiện"` ở `CementSourceImport.php`, và ghi nhận bug `HomeController.php` cũ lọc `$firstYear = 2024` nhưng nhãn dropdown ghi `"Năm 2026"` (bản mới hiển thị đúng từng năm: `2024 = 340.526,77` và `2026 = 1.199.280,76` tấn CO₂e).
+
+### 3. Kết quả kiểm thử & Đối chiếu trực tiếp với `https://app.netzero2050.vn`
+- `npm run ci:gate`: PASS 100% (`298` tệp quét secret 0 rò rỉ, `0` lỗi TS, `0` cảnh báo ESLint, `14/14` bộ test / `61/61` test cases PASS gồm Layout Anti-Squish Audit 11/11 file `.xlsx`, Round-Trip 11/11 nhánh tính `ghg-engine`, Atomic 422, Tenant 403, Fake-file 400, Unauth 401 & `AQ-01..AQ-09`).
+- `npm run build`: PASS 100% (`33` routes + Edge Middleware `27 kB`).
+- **Chrome DevTools MCP E2E trên Docker Supabase (`DATA_SOURCE=db`, `http://localhost:3010`) & Đối chiếu `https://app.netzero2050.vn`:**
+  - Tải đủ `11/11` file `.xlsx` live HTTP `200` + Import thành công `11/11` nhánh (`17` bản ghi) vào PostgreSQL `cic_netzero` và dọn sạch `17/17`.
+  - Kiểm thử chọn file trực tiếp trong `ExcelImportDialog` trên `/hap-thu-tu-cay-xanh`, kiểm tra chuyển nhánh động `Nguồn rò rỉ` & `Quá trình sản xuất`, xác nhận **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`** cả Desktop (`1280×800`) và Mobile (`390×844`).
+  - Đối chiếu `/ket-qua-phat-thai` với `https://app.netzero2050.vn/ket-qua-phat-thai`: khớp tuyệt đối **`1.539.807,53 tấn CO₂e`** (`Phạm vi 1`: Xi măng `1.199.224,66` + CN năng lượng `1.269,66` + CN SX&XD `407,11` + Than `55,80` + PCCC `0,31`; `Phạm vi 2`: Điện `338.850,00`; `Cây xanh`: `0`).
+
+---
+
 ## [2026-12-03] Giai đoạn 3C – Toàn bộ Màn hình Phạm vi 1/2, Cây xanh, Kết quả, Minh chứng Private Storage, Tin tức & Kết nối Docker Supabase Self-Host (`cic_netzero`)
 
 ### 1. Hạ tầng Docker Supabase Self-Host & Migration `0008`

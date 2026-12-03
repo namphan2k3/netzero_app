@@ -170,6 +170,26 @@ export const emissionsService = {
     return { ids, count: ids.length };
   },
 
+  async createBatchPayloads(params: {
+    payloads: NewEmissionRecordPayload[];
+    actorId: string;
+    source: string;
+    requestId?: string;
+  }) {
+    const ids = await getEmissionRepo().createBatch(
+      params.payloads,
+      params.actorId,
+    );
+    logger.info("Created emission batch payloads", {
+      module: "emissions",
+      action: "createBatchPayloads",
+      requestId: params.requestId,
+      actorId: params.actorId,
+      meta: { source: params.source, count: ids.length },
+    });
+    return { ids, count: ids.length };
+  },
+
   async updateScopeRecord(params: {
     recordId: string;
     scopeSlug: SupportedScopeSlug;
