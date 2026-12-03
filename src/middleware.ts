@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  ADMIN_SESSION_COOKIE,
   CUSTOMER_SESSION_COOKIE,
+  verifyAdminCookieEdge,
   verifyCustomerCookieEdge,
 } from "@/lib/auth/edge-session";
 
 const PUBLIC_PREFIXES = [
   "/customer/",
+  "/admin/login",
   "/api/health",
   "/api/auth/",
   "/api/master-data/summary",
@@ -28,8 +31,29 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // API routes return 401 JSON via their own requireCustomerSession guard
+  // API routes return 401/403 JSON via their own requireCustomerSession / requireAdminSession guard
   if (pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
+  // Dedicated Admin CMS guard separated completely from SaaS customer cookie
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const adminToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+    const isAdminAuthed = await verifyAdminCookieEdge(adminToken);
+
+    if (!isAdminAuthed) {
+      const loginUrl = new URL("/admin/login", request.url);
+      const nextPath = `${pathname}${search}`;
+      if (nextPath && nextPath !== "/admin" && nextPath !== "/admin/dashboards") {
+        loginUrl.searchParams.set("next", nextPath);
+      }
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (pathname === "/admin") {
+      return NextResponse.redirect(new URL("/admin/dashboards", request.url));
+    }
+
     return NextResponse.next();
   }
 

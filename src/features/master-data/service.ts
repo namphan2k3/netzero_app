@@ -1,5 +1,6 @@
 import "server-only";
 import { getMasterDataRepo } from "@/lib/repo-factory";
+import type { MasterDataTableKey } from "./repository";
 import type {
   FuelEntity,
   GasEntity,
@@ -54,5 +55,30 @@ export const masterDataService = {
   async findEmissionBySlug(slug: string) {
     const emissions = await getMasterDataRepo().getAllEmissions();
     return emissions.find((e) => e.slug === slug && e.status === 1) ?? null;
+  },
+
+  async createCatalogItem(
+    table: MasterDataTableKey,
+    payload: Record<string, unknown>,
+    actorId?: string | null,
+  ) {
+    return getMasterDataRepo().createItem(table, payload, actorId);
+  },
+
+  async updateCatalogItem(
+    table: MasterDataTableKey,
+    id: string,
+    payload: Record<string, unknown>,
+    actorId?: string | null,
+  ) {
+    return getMasterDataRepo().updateItem(table, id, payload, actorId);
+  },
+
+  async deleteCatalogItem(
+    table: MasterDataTableKey,
+    id: string,
+    actorId?: string | null,
+  ) {
+    return getMasterDataRepo().deleteItem(table, id, actorId);
   },
 };

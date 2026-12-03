@@ -4,6 +4,28 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 5 – Đợt 5A: Admin Auth 3 Vai trò Tách biệt, Khung Quản trị, Dashboard & Generic CRUD 10 Danh mục Hệ số Phát thải
+
+### 1. Admin Auth & RBAC 3 Vai trò (`admin` / `staff` / `user`)
+- **Feature Module chuẩn 5 file (`src/features/admin-users/`):** Kết nối `cic_netzero.admin_profiles` qua `getAdminUserRepo()`, hỗ trợ đăng nhập bằng `username` hoặc `email`, kiểm tra `status = 1`, `deleted_at IS NULL` và `session_revoked_at`.
+- **Cách ly hoàn toàn phiên Admin & Khách hàng SaaS:** Nâng cấp `src/lib/auth/edge-session.ts`, `session-cookie.ts`, `tenant-guard.ts` và `src/middleware.ts` để bảo vệ mọi tuyến `/admin/*` bằng cookie riêng `nz_admin_session` (`ADMIN_SESSION_SECRET`); đổi mật khẩu qua `/api/admin/profile` tự động thu hồi mọi phiên cũ.
+- **Khắc phục lỗi production cũ:** Sửa triệt để lỗi HTTP `500` trên `/admin/dashboards` và `/admin/factors` (không truyền `emission_id`), loại bỏ hoàn toàn 6 lỗi Console JS và lỗi cuộn ngang Desktop trên bảng dữ liệu.
+
+### 2. Generic CRUD cho Đủ 10 Danh mục Hệ số & Phạm vi (`src/features/admin-catalogs/`)
+- Mở rộng `MasterDataRepository` (`mock.repo.ts` + `db.repo.ts`) hỗ trợ Create/Update/Delete kèm bắt lỗi khóa ngoại PostgreSQL `23503` thân thiện bằng tiếng Việt.
+- Xây dựng cấu hình khai báo thống nhất (`registry.ts`, `validation.ts`, `service.ts`) + API `/api/admin/dashboard`, `/api/admin/catalogs/[resource]`, `/api/admin/catalogs/[resource]/[id]` (khóa cứng `admin`/`staff`, role `user` nhận `403`).
+- Xây dựng `AdminWorkspaceShell` (Sidebar thu gọn `w-64 ↔ w-16` + Mobile Drawer giữ đúng cây menu 1:1 bản gốc, tự ẩn mục theo role), `/admin/login`, `/admin/dashboards`, `/admin/profile` và 10 trang danh mục qua `/admin/[resource]` (`fueles`, `gases`, `annuals`, `emissions`, `factors`, `leakages`, `processes`, `steels`, `green_trees`, `scopes` hỗ trợ cả `?id=1|2|3|12`).
+
+### 3. Kết quả kiểm thử & Đối chiếu trực tiếp với `https://app.netzero2050.vn/admin`
+- `npm run ci:gate`: PASS 100% (`338` tệp quét secret 0 rò rỉ, `0` lỗ hổng npm, `0` lỗi TS, `0` cảnh báo ESLint, **`16/16` bộ test / `68/68` test cases PASS** gồm `tests/unit/phase5a-admin-catalogs.test.ts` test cách ly cookie, RBAC 3 vai trò, thu hồi phiên khi đổi mật khẩu, CRUD 10 danh mục & `AQ-01..AQ-09`).
+- `npm run build`: PASS 100% (`44` routes + Edge Middleware `27.1 kB`).
+- **Chrome DevTools MCP E2E trên Docker Supabase (`DATA_SOURCE=db`, `cic_netzero`):**
+  - Kiểm tra truy cập `/admin` khi chưa đăng nhập Admin (dù đang có cookie khách hàng) → chuyển hướng sạch về `/admin/login`.
+  - Đăng nhập `admin` / `admin_cic` → `/admin/dashboards` khớp chính xác số liệu production (`29` khách hàng, `22` cơ sở, `3` admin, `23` nhiên liệu, `2` hệ số năm, `8` quá trình, `60` mốc cây xanh, `120` hệ số EF, `137` GWP, `14` rò rỉ, `13` thép, `12` phạm vi, `8` audit logs).
+  - Kiểm thử trực tiếp 13/13 tuyến `/admin/*` trả HTTP `200`; bấm trực tiếp nút Thêm (`2031: 0,5432`) → Sửa (`0,5111`) → Xóa qua `ConfirmDialog` trên `/admin/annuals` (PostgreSQL `cic_netzero`), kiểm thử phân trang `/admin/green_trees` (`Trang 1/4 → 2/4`) & Mobile drawer — **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`**.
+
+---
+
 ## [2026-12-03] Giai đoạn 4 – Đợt 4B: 3 Bộ Xuất Báo cáo Kiểm kê (Word `.docx` A4 2 Trang, Excel Chi tiết `.xlsx` 2 Sheet, Admin Khách hàng `.xlsx`)
 
 ### 1. Thư viện & Kiến trúc Xuất Báo cáo

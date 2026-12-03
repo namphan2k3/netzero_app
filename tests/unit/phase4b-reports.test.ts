@@ -18,6 +18,7 @@ vi.mock("next/headers", () => ({
 import { GET as adminCustomersExportGet } from "@/app/api/admin/customers/export/route";
 import { GET as resultsReportGet } from "@/app/api/reports/results/route";
 import { GET as resultsJsonGet } from "@/app/api/results/route";
+import { adminUsersService } from "@/features/admin-users/service";
 import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
 import {
@@ -44,10 +45,16 @@ async function loginAsCustomer(id = MOCK_OWNER_ID, email = MOCK_OWNER_EMAIL) {
   cookieJar.set(CUSTOMER_SESSION_COOKIE, token);
 }
 
-async function loginAsAdmin(role: "admin" | "staff" = "admin") {
+const MOCK_ADMIN_ID = "e80362a6-df5d-419c-9f32-b731a2b85109";
+
+async function loginAsAdmin(
+  role: "admin" | "staff" = "admin",
+  id = MOCK_ADMIN_ID,
+  email = "admin-1@mock.netzero.local",
+) {
   const token = await signSessionToken("admin", {
-    sub: "00000000-0000-4000-8000-000000000001",
-    email: `${role}@cic.com.vn`,
+    sub: id,
+    email,
     role,
   });
   cookieJar.set(ADMIN_SESSION_COOKIE, token);
@@ -130,9 +137,23 @@ describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Custome
     expect(badFmt.status).toBe(400);
 
     // Non-admin role ("staff") cannot export admin customers -> 403
-    await loginAsAdmin("staff");
+    const tempStaff = await adminUsersService.createAdmin({
+      actorId: MOCK_ADMIN_ID,
+      input: {
+        username: `staff_4b_${Date.now()}`,
+        fullName: "Nhân viên Kiểm duyệt 4B",
+        email: `staff-4b-${Date.now()}@mock.netzero.local`,
+        role: "staff",
+        status: 1,
+      },
+    });
+    await loginAsAdmin("staff", tempStaff.id, tempStaff.email);
     const staffAdmin = await adminCustomersExportGet();
     expect(staffAdmin.status).toBe(403);
+    await adminUsersService.deleteAdmin({
+      actorId: MOCK_ADMIN_ID,
+      targetAdminId: tempStaff.id,
+    });
 
     // Sub-user with can_view=true but can_export=false -> 403
     const subUser = await customersService.createSubUser({

@@ -12,21 +12,22 @@ function fromBase64UrlEdge(input: string): Uint8Array {
   return bytes;
 }
 
-function resolveEdgeCustomerSecret(): string | null {
-  const configured = process.env.CUSTOMER_SESSION_SECRET;
+function resolveEdgeSecret(aud: "customer" | "admin"): string | null {
+  const configured =
+    aud === "admin"
+      ? process.env.ADMIN_SESSION_SECRET
+      : process.env.CUSTOMER_SESSION_SECRET;
   if (configured && configured.length >= 32) {
     return configured;
   }
   if (process.env.NODE_ENV === "production") {
     return null;
   }
-  return "dev-only-insecure-customer-secret-do-not-use-in-prod-32chars";
+  return `dev-only-insecure-${aud}-secret-do-not-use-in-prod-32chars`;
 }
 
-/**
- * Edge-safe HMAC-SHA256 verification for Next.js Middleware (uses only Web Crypto + atob).
- */
-export async function verifyCustomerCookieEdge(
+async function verifyAudienceCookieEdge(
+  aud: "customer" | "admin",
   token: string | undefined | null,
 ): Promise<boolean> {
   if (!token) return false;
@@ -36,7 +37,7 @@ export async function verifyCustomerCookieEdge(
   if (!encodedPayload || !encodedSig) return false;
 
   try {
-    const secret = resolveEdgeCustomerSecret();
+    const secret = resolveEdgeSecret(aud);
     if (!secret) return false;
     const key = await crypto.subtle.importKey(
       "raw",
@@ -65,7 +66,7 @@ export async function verifyCustomerCookieEdge(
 
     const nowSec = Math.floor(Date.now() / 1000);
     return (
-      decoded.aud === "customer" &&
+      decoded.aud === aud &&
       typeof decoded.sub === "string" &&
       typeof decoded.exp === "number" &&
       decoded.exp > nowSec
@@ -73,4 +74,19 @@ export async function verifyCustomerCookieEdge(
   } catch {
     return false;
   }
+}
+
+/**
+ * Edge-safe HMAC-SHA256 verification for Next.js Middleware (uses only Web Crypto + atob).
+ */
+export async function verifyCustomerCookieEdge(
+  token: string | undefined | null,
+): Promise<boolean> {
+  return verifyAudienceCookieEdge("customer", token);
+}
+
+export async function verifyAdminCookieEdge(
+  token: string | undefined | null,
+): Promise<boolean> {
+  return verifyAudienceCookieEdge("admin", token);
 }

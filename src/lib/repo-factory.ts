@@ -1,4 +1,7 @@
 import "server-only";
+import { dbAdminUserRepo } from "@/features/admin-users/db.repo";
+import { mockAdminUserRepo } from "@/features/admin-users/mock.repo";
+import type { AdminUserRepository } from "@/features/admin-users/repository";
 import { dbArticleRepo } from "@/features/articles/db.repo";
 import { mockArticleRepo } from "@/features/articles/mock.repo";
 import type { ArticleRepository } from "@/features/articles/repository";
@@ -60,4 +63,10 @@ export function getEmissionRepo(): EmissionRepository {
 
 export function getArticleRepo(): ArticleRepository {
   return resolveDataSource("ARTICLES") === "db" ? dbArticleRepo : mockArticleRepo;
+}
+
+export function getAdminUserRepo(): AdminUserRepository {
+  return resolveDataSource("ADMIN_USERS") === "db"
+    ? dbAdminUserRepo
+    : mockAdminUserRepo;
 }

@@ -1,6 +1,6 @@
 # Bảng Theo Dõi Tiến Độ – CIC NetZero Migration (`docs/04-task-board.md`)
 
-> Cập nhật lần cuối: **2026-12-03** | Trạng thái tổng thể: **Hoàn thành 100% Giai đoạn 0, 1 (Docker Supabase `cic_netzero`), 2, 3 (`3A + 3B + 3C`) và toàn bộ Giai đoạn 4 (`4A + 4B`)** → Sẵn sàng lập kế hoạch chi tiết & triển khai **Giai đoạn 5 (Admin CMS 3 vai trò & Deploy Viettel Self-Host)**.
+> Cập nhật lần cuối: **2026-12-03** | Trạng thái tổng thể: **Hoàn thành 100% Giai đoạn 0, 1 (Docker Supabase `cic_netzero`), 2, 3 (`3A + 3B + 3C`), 4 (`4A + 4B`) và Giai đoạn 5 – Đợt 5A (Admin Auth 3 vai trò, Dashboard & 10 Danh mục Hệ số)** → Sẵn sàng duyệt chuyển sang **Đợt 5B (Khách hàng/Công ty, Users Admin, CMS 7 mục, Media & `/admin/info`)**.
 
 ---
 
@@ -72,10 +72,10 @@
 - [x] Rà soát `ResultsExcelExport.php`, `ResultsWordExport.php`, `results_pdf.blade.php`, `CustomersExport.php` và hoàn thiện đặc tả [phase-04b-reports-excel-and-word.md](./phases/phase-04b-reports-excel-and-word.md).
 - [x] Cài `docx`, xây **3 bộ xuất báo cáo** (`results-word.ts` + `results-word-tables.ts` A4 2 trang nhúng logo, `results-excel.ts` 2 sheet `Tổng hợp` + `Chi tiết nguồn phát thải` 24 cột, `customers-excel.ts` 9 cột Admin), mở rộng `requireAdminSession`, nối 2 nút `"Xuất báo cáo tổng"` (`.docx`) & `"Xuất báo cáo chi tiết"` (`.xlsx`) trên `/ket-qua-phat-thai` (tôn trọng `can_export`), kiểm thử parse-back nhị phân `.xlsx`/`.docx` (`15/15` bộ test, `65/65` cases) & Chrome DevTools MCP E2E đối chiếu 1:1 `app.netzero2050.vn`.
 
-## Giai đoạn 5: Admin CMS 3 Vai trò & Triển khai Production Viettel (`0%` — Spec `5A`, `5B`, `5C` chờ duyệt) — [Spec](./phases/phase-05-admin-cms-and-deploy.md)
-### Đợt 5A: Admin Auth 3 Vai trò, Shell, Dashboard & 10 Danh mục Hệ số — [Spec 5A](./phases/phase-05a-admin-auth-and-catalogs.md)
-- [x] Khảo sát trực tiếp `https://app.netzero2050.vn/admin` bằng MCP, đối chiếu `routes/web.php` & schema `cic_netzero`, hoàn thiện đặc tả 5A/5B/5C (chờ phê duyệt Phase-Gate).
-- [ ] Admin Auth tách biệt (`nz_admin_session`, `admin_profiles`, 3 role `admin`/`staff`/`user`), Middleware `/admin/*`, `AdminWorkspaceShell` + `AdminDataTable` (không cuộn ngang Desktop), `/admin/dashboards` (sửa lỗi 500 cũ), `/admin/profile` & Generic CRUD đủ 10 bảng hệ số phát thải + Phạm vi.
+## Giai đoạn 5: Admin CMS 3 Vai trò & Triển khai Production Viettel (`35%` — ✅ Đợt 5A hoàn thành · 📋 Đợt 5B & 5C chờ duyệt) — [Spec](./phases/phase-05-admin-cms-and-deploy.md)
+### Đợt 5A: Admin Auth 3 Vai trò, Shell, Dashboard & 10 Danh mục Hệ số (`100%`) — [Spec 5A](./phases/phase-05a-admin-auth-and-catalogs.md)
+- [x] Khảo sát trực tiếp `https://app.netzero2050.vn/admin` bằng MCP, đối chiếu `routes/web.php` & schema `cic_netzero`, hoàn thiện đặc tả 5A/5B/5C.
+- [x] Admin Auth tách biệt (`nz_admin_session`, `admin_profiles` chuẩn 5 file, 3 role `admin`/`staff`/`user`, thu hồi phiên khi đổi mật khẩu), Middleware `/admin/*`, `AdminWorkspaceShell` + `AdminCatalogView` (không cuộn ngang Desktop, thẻ xếp tầng Mobile), `/admin/dashboards` (sửa lỗi 500 cũ), `/admin/profile` & Generic CRUD đủ 10 bảng hệ số phát thải + Phạm vi (`16/16` bộ test, `68/68` cases & MCP E2E live trên Docker Supabase `cic_netzero`).
 ### Đợt 5B: Khách hàng/Công ty, Users Admin, CMS 7 Mục, Media & `/admin/info` — [Spec 5B](./phases/phase-05b-admin-customers-cms-and-settings.md)
 - [ ] Quản lý Khách hàng / Công ty / Tài khoản con (nối nút Export Excel Đợt 4B + duyệt trạng thái + quota), Quản lý Users Admin (chống tự xóa/hạ quyền), CMS Tin tức/Hướng dẫn/Chính sách/Banner/Pages/Redirects/Sitemap (`/sitemap.xml`), Media Library (`cic-netzero-public`), Cài đặt Website & Báo cáo (`/admin/info`).
 ### Đợt 5C: Bộ Triển khai Viettel Self-Host (`deploy/viettel/`) & Runbook Cutover — [Spec 5C](./phases/phase-05c-viettel-deploy-and-cutover.md)

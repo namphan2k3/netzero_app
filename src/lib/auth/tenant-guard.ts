@@ -1,5 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
+import type { AdminProfileEntity } from "@/features/admin-users/schema";
+import { adminUsersService } from "@/features/admin-users/service";
 import type { CompanyPermissionAction } from "@/features/companies/schema";
 import {
   companiesService,
@@ -123,16 +125,17 @@ export async function assertWithinCompanyQuota(
 export interface AuthenticatedAdmin {
   adminId: string;
   email: string;
-  role: string;
+  role: "admin" | "staff" | "user";
+  admin: AdminProfileEntity;
   session: SessionPayload;
 }
 
 /**
  * Xác thực phiên Quản trị viên từ cookie `nz_admin_session` (tách biệt hoàn toàn với `nz_customer_session`).
- * Hỗ trợ kiểm tra vai trò cụ thể (`admin`, `staff`, ...).
+ * Kiểm tra tài khoản còn hoạt động, chưa bị thu hồi phiên (`session_revoked_at`) và khớp vai trò (`admin`, `staff`, `user`).
  */
 export async function requireAdminSession(
-  allowedRoles?: readonly string[],
+  allowedRoles?: readonly ("admin" | "staff" | "user")[],
   tokenOverride?: string | null,
 ): Promise<AuthenticatedAdmin> {
   const token =
@@ -149,7 +152,24 @@ export async function requireAdminSession(
     );
   }
 
-  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(payload.role)) {
+  const admin = await adminUsersService.getById(payload.sub);
+  if (!admin || admin.status !== 1 || admin.deleted_at !== null) {
+    throw new AuthGuardError(
+      401,
+      "ADMIN_ACCOUNT_INACTIVE",
+      "Tài khoản quản trị không tồn tại hoặc đang bị tạm khóa.",
+    );
+  }
+
+  if (isSessionRevoked(payload.iat, admin.session_revoked_at)) {
+    throw new AuthGuardError(
+      401,
+      "ADMIN_SESSION_REVOKED",
+      "Phiên quản trị đã hết hiệu lực. Vui lòng đăng nhập lại.",
+    );
+  }
+
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(admin.role)) {
     throw new AuthGuardError(
       403,
       "ADMIN_FORBIDDEN_ROLE",
@@ -158,9 +178,10 @@ export async function requireAdminSession(
   }
 
   return {
-    adminId: payload.sub,
-    email: payload.email,
-    role: payload.role,
+    adminId: admin.id,
+    email: admin.email,
+    role: admin.role,
+    admin,
     session: payload,
   };
 }

@@ -1,6 +1,6 @@
 # Giai đoạn 5A: Admin Auth 3 Vai trò, Admin Shell, Dashboard & 10 Danh mục Hệ số Phát thải
 
-- **Trạng thái:** 📋 Đặc tả chi tiết chờ phê duyệt (`2026-12-03`)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — PASS 100% `ci:gate` 68/68 tests, `next build` & Chrome DevTools MCP E2E live trên Docker Supabase `cic_netzero`)
 - **Thời gian dự kiến:** 3–4 ngày
 - **Phụ thuộc mới:** Không cần cài thêm thư viện ngoài (dùng sẵn Next.js 14, Zod, Lucide, Tailwind, Supabase `cic_netzero`).
 
