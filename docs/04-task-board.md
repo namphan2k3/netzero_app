@@ -64,9 +64,13 @@
 - [x] Phạm vi 1 (4 trang + 4 trang cập nhật `/cap-nhat/[id]`), Phạm vi 2 (2 trang + 2 cập nhật), Hấp thụ cây xanh (+ cập nhật), upload minh chứng `<= 5MB` + tải về qua `/api/private-docs` (Signed URL 15 phút + kiểm tra `can_view`), Kết quả phát thải (`/ket-qua-phat-thai`), Danh sách tin tức (`/tin-tuc`), Chi tiết bài viết (`/bai-viet/[slug]` hỗ trợ slug cũ `-{id}`, sanitize HTML & đồng bộ badge chưa đọc Topbar).
 - [x] Unit/API Tests (`tests/unit/phase3c-apis.test.ts`, `56/56` tests PASS) + `ci:gate` + `next build` + Kiểm thử E2E & đối chiếu 1:1 Desktop (`1280×800`) / Mobile (`390×844`) trên **Docker Supabase Self-Host (`DATA_SOURCE=db`)** bằng Chrome DevTools MCP (**0 lỗi Console, 0 lỗi Network, `overflowX: false`**).
 
-## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`0%`)
-- [ ] 10 bộ template Excel 2 sheet (`Data` + `Reference` dropdown) & 10 bộ Import (`exceljs` + Zod row validation).
-- [ ] Export kết quả kiểm kê Excel (`exceljs`), Báo cáo Word (`docx`), Danh sách khách hàng Admin (`exceljs`).
+## Giai đoạn 4: Excel Templates / Import & Báo cáo Word/Excel (`0%` — Spec `4A` & `4B` chờ duyệt) — [Spec](./phases/phase-04-spreadsheets-and-reports.md)
+### Đợt 4A: 11 Bộ Excel Template chuẩn bố cục & 11 Luồng Import — [Spec 4A](./phases/phase-04a-excel-templates-and-imports.md)
+- [x] Rà soát toàn bộ 34 lớp Export & 10 lớp Import PHP gốc và hoàn thiện đặc tả [phase-04a-excel-templates-and-imports.md](./phases/phase-04a-excel-templates-and-imports.md) (chờ phê duyệt Phase-Gate).
+- [ ] Cài `exceljs`, xây `excel-style-kit.ts` (auto-width tiếng Việt không dính cột, wrapText, borders, freeze panes, dropdown `'ThamChiếu'`, chống Formula Injection), 11 bộ Template + 11 bộ Import + Modal Import UI + Round-Trip Tests & MCP E2E.
+### Đợt 4B: 3 Bộ Xuất Báo cáo (Word `.docx`, Excel Chi tiết `.xlsx`, Admin Khách hàng `.xlsx`) — [Spec 4B](./phases/phase-04b-reports-excel-and-word.md)
+- [x] Rà soát `ResultsExcelExport.php`, `ResultsWordExport.php`, `results-word.blade.php`, `results_pdf.blade.php`, `CustomersExport.php` và hoàn thiện đặc tả [phase-04b-reports-excel-and-word.md](./phases/phase-04b-reports-excel-and-word.md).
+- [ ] Cài `docx`, xây 3 bộ xuất báo cáo, nối nút `"Xuất báo cáo tổng"` & `"Xuất báo cáo chi tiết"` trên `/ket-qua-phat-thai` (tôn trọng `can_export`), kiểm thử parse-back `.xlsx`/`.docx` & MCP E2E.
 
 ## Giai đoạn 5: Admin CMS & Triển khai Production Viettel (`0%`)
 - [ ] Admin CMS (`/admin/*`): Auth Admin tách biệt, CRUD 10 bảng hệ số phát thải, Khách hàng/Công ty, Tin tức/Hướng dẫn/Điều khoản (CKEditor 5 + Media Library), Banner/Redirect/Settings.

@@ -1,56 +1,47 @@
 # Giai đoạn 4: Hệ thống 11 Bộ Excel Template/Import & 3 Bộ Báo cáo Excel/Word
 
-- **Trạng thái:** ⬜ Chờ Giai đoạn 3
+- **Trạng thái:** 📋 Đã lập đặc tả chi tiết chia 2 đợt `4A → 4B` (`2026-12-03` — Chờ phê duyệt trước khi triển khai theo Phase-Gate)
 - **Thời gian dự kiến:** 6–8 ngày
-- **Đầu vào:** Hoàn thành Giai đoạn 2 (`ghg-engine`) và Giai đoạn 3 (SaaS Frontend + Tenant Guard).
+- **Đầu vào:** Hoàn thành 100% Giai đoạn 1 (DB `cic_netzero` chạy live trên Docker Supabase), Giai đoạn 2 (`ghg-engine` 11 nhánh) và Giai đoạn 3 (toàn bộ SaaS Frontend + Tenant Guard 5 cờ quyền).
+- **Nguồn đối chiếu trực tiếp:** Đã rà soát toàn bộ **34 lớp Export** (`d:\Workspace\netzero\app\Exports\*`), **10 lớp Import** (`d:\Workspace\netzero\app\Imports\*`) và 2 mẫu Blade báo cáo (`results-word.blade.php`, `results_pdf.blade.php`) của hệ thống gốc.
 
 ---
 
-## 1. Mục tiêu Giai đoạn 4
-Chuyển đổi trọn vẹn **34 lớp Export + 11 lớp Import** từ PHP (`maatwebsite/excel` + `PhpWord`) sang hệ thống **`src/features/spreadsheets/`** sử dụng **`exceljs`** và **`docx`** chạy trên Next.js Route Handlers (Node.js runtime), giữ nguyên trải nghiệm nhập liệu hàng loạt bằng Excel có **Dropdown Data Validation** và xuất báo cáo chuẩn định dạng kiểm kê.
+## 1. Lộ trình Tách 2 Đợt Triển khai & Kiểm chứng Độc lập
+
+Để đảm bảo **mọi file Excel mở ra chuẩn bố cục (tuyệt đối không bị co dính cột/chữ thành 1 cục)** và **mọi nhánh công thức đều được test Round-Trip 100%**, Giai đoạn 4 được tách làm 2 đợt:
+
+| Đợt | Tài liệu đặc tả chi tiết | Phạm vi bàn giao | Trạng thái |
+| :-: | :--- | :--- | :---: |
+| **Đợt 4A** | [phase-04a-excel-templates-and-imports.md](./phase-04a-excel-templates-and-imports.md) | Cài `exceljs`, xây bộ chuẩn bố cục `excel-style-kit.ts` (tính độ rộng cột tiếng Việt + chiều cao dòng + wrapText + viền + freeze pane + dropdown `'ThamChiếu'`), **11 bộ Excel Template + 11 luồng Import** (bao gồm ma trận 12 tháng Xi măng), nối nút `"Tải file mẫu"` & Modal `"Import"` trên cả 7 trang tính toán, Round-Trip Test 11/11 nhánh & MCP E2E | 📋 Spec chờ duyệt |
+| **Đợt 4B** | [phase-04b-reports-excel-and-word.md](./phase-04b-reports-excel-and-word.md) | Cài `docx`, xây **3 bộ Báo cáo Export** (`Xuất báo cáo tổng` Word `.docx` A4 2 trang, `Xuất báo cáo chi tiết` Excel `.xlsx` 2 sheet `Tổng hợp` + `Chi tiết`, và `Xuất danh sách khách hàng` Admin Excel `.xlsx`), nối vào `/ket-qua-phat-thai` (khóa bởi `can_export`), kiểm thử parse-back `.xlsx`/`.docx` & MCP E2E | 📋 Spec chờ duyệt |
 
 ---
 
-## 2. Danh sách 11 Bộ Template Excel & Import (`exceljs`)
+## 2. Bộ Quy chuẩn Bắt buộc chống lỗi "Dính 1 Cục" cho File Excel (`excel-style-kit.ts`)
 
-Mỗi bộ gồm **2 Sheet**: Sheet 1 (`DuLieu` – có công thức/dropdown chọn công ty, nhiên liệu, khí, trạng thái, ngày bắt đầu/kết thúc) và Sheet 2 (`ThamChieu` – dữ liệu động lấy từ 10 bảng hệ số + danh sách công ty của khách hàng đang đăng nhập):
+Vì `exceljs` **không có cơ chế `autoSize` tự động** như PhpSpreadsheet (nếu bỏ qua, mọi cột bị mặc định rộng `8.43` gây cắt chữ và dính chặt toàn bộ bảng), mọi file `.xlsx` sinh ra ở Giai đoạn 4 bắt buộc đi qua `src/features/spreadsheets/excel-style-kit.ts`:
 
-| # | Nhánh kiểm kê | Endpoint Tải Template (`GET`) | Endpoint Import (`POST`) | Tham chiếu PHP cũ |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | Đốt cố định | `/api/spreadsheets/templates/fixed` | `/api/spreadsheets/import/fixed` | `FixedSourceTemplateExport` / `FixedSourceImport` |
-| 2 | Đốt di động | `/api/spreadsheets/templates/mobile` | `/api/spreadsheets/import/mobile` | `ScopeOneController::exportTemplateMobile` / `importMobileSource` |
-| 3 | Rò rỉ MCL | `/api/spreadsheets/templates/leak-mcl` | `/api/spreadsheets/import/leak-mcl` | `LeakMCLSourceTemplateExport` / `MclImport` |
-| 4 | Rò rỉ PCCC | `/api/spreadsheets/templates/leak-pccc` | `/api/spreadsheets/import/leak-pccc` | `LeakPCCCSourceTemplateExport` / `PcccImport` |
-| 5 | Rò rỉ XLNT | `/api/spreadsheets/templates/leak-xlnt` | `/api/spreadsheets/import/leak-xlnt` | `LeakXLNTSourceTemplateExport` / `XlntImport` |
-| 6 | SX Xi măng | `/api/spreadsheets/templates/process-cement` | `/api/spreadsheets/import/process-cement` | `ProcessCementSourceTemplateExport` / `CementSourceImport` |
-| 7 | SX Thép | `/api/spreadsheets/templates/process-steel` | `/api/spreadsheets/import/process-steel` | `SteelSourceTemplateExport` / `SteelSourceImport` |
-| 8 | Khai thác than | `/api/spreadsheets/templates/process-coal` | `/api/spreadsheets/import/process-coal` | `CoalSourceTemplateExport` / `CoalSourceImport` |
-| 9 | Điện (Scope 2) | `/api/spreadsheets/templates/electricity` | `/api/spreadsheets/import/electricity` | `ElectricitySourceTemplateExport` / `ElectricitySourceImport` |
-| 10 | Hơi (Scope 2) | `/api/spreadsheets/templates/steam` | `/api/spreadsheets/import/steam` | `SteamSourceTemplateExport` / `SteamSourceImport` |
-| 11 | Cây xanh | `/api/spreadsheets/templates/green-tree` | `/api/spreadsheets/import/green-tree` | `GreenTreeSourceTemplateExport` / `GreenTreeSourceImport` |
-
-### Quy chuẩn an toàn khi Import Excel
-1. Kiểm tra MIME + magic bytes `.xlsx`, giới hạn dung lượng `<= 5 MB` và tối đa `2.000` dòng/lần import.
-2. Kiểm tra quyền `can_add` cho **từng `company_id`** xuất hiện trong file Excel.
-3. Validate từng dòng bằng Zod; nếu có lỗi, **không ghi nửa chừng** — trả JSON danh sách lỗi chi tiết `{ rowNumber, column, message }` để UI hiển thị bảng lỗi rõ ràng.
-4. Tính toán toàn bộ qua `ghg-engine`, sau đó ghi 1 lần bằng RPC atomic `create_emission_batch`.
+1. **Độ rộng cột tính tự động có đệm tiếng Việt (`applySmartColumnWidths`):**
+   - Duyệt toàn bộ ô của từng cột (tiêu đề + dữ liệu mẫu + nội dung dài nhất), tính độ rộng theo công thức `Math.min(maxWidth, Math.max(minWidth, maxLineLength * 1.25 + 6))`.
+   - Cột dropdown được cộng thêm `+4` ký tự cho mũi tên chọn; cột văn bản dài (`Mục`, `Tên cơ sở`, `Ghi chú`) có trần tối đa `48` kết hợp `wrapText: true`.
+2. **Chiều cao dòng & Căn lề rõ ràng:**
+   - Hàng tiêu đề (`Row 1` hoặc hàng tiêu đề bảng): `height = 34`, chữ trắng đậm `11pt` (font `Arial`), nền xanh NetZero `#079E7A`, căn giữa ngang/dọc, `wrapText: true`, đóng băng hàng tiêu đề (`views: [{ state: "frozen", ySplit: 1 }]`).
+   - Hàng dữ liệu: `height >= 24` (tự tăng nếu chuỗi nhiều dòng), căn phải cho cột số, căn giữa cho mã/ngày/trạng thái/đơn vị, căn trái cho mô tả/tên cơ sở/ghi chú.
+   - Viền khung mảnh đồng bộ (`#CBD5E1`) toàn vùng bảng, tô màu nền nhẹ xen kẽ cho dòng mẫu (`#F8FAFC`) để người dùng phân biệt tức thì vùng nhập liệu.
+3. **Định dạng dữ liệu chuẩn & Dropdown không gây cảnh báo Excel Repair:**
+   - Số lượng/phát thải dùng số thực (`number`) kèm `numFmt: "#,##0.##"` (không lưu số dạng chuỗi khiến Excel không `SUM()` được).
+   - Cột ngày (`Ngày từ`, `Ngày đến`) đặt `numFmt: "@"` (text `dd-mm-yyyy`) để tránh lỗi đảo ngày/tháng theo locale Windows, nhưng bộ Import chấp nhận linh hoạt cả `Excel Date serial`, `dd-mm-yyyy`, `dd/mm/yyyy` và `yyyy-mm-dd`.
+   - Công thức Data Validation tham chiếu sheet thứ 2 luôn bọc dấu nháy đơn chuẩn OOXML: `'ThamChiếu'!$A$2:$A$100` (tuyệt đối không để công thức VLOOKUP `#REF!` ở cột ẩn Z như bản PHP cũ).
+4. **Bảo mật & Toàn vẹn:**
+   - Chống **Excel Formula Injection**: mọi giá trị chuỗi do người dùng nhập bắt đầu bằng `=`, `+`, `-`, `@`, `\t`, `\r` đều được trung hòa tiền tố `'` trước khi ghi ra file xuất.
+   - Kiểm tra MIME + magic bytes `.xlsx` (`50 4B 03 04`), dung lượng `<= 5 MB`, tối đa `2.000` dòng/lần import.
+   - Xác thực **atomic**: nếu có bất kỳ dòng nào lỗi (sai tên nhiên liệu, sai ngày, số âm, thiếu quyền `can_add` cho cơ sở), trả HTTP `422` kèm bảng lỗi chi tiết `{ rowNumber, column, message }` và **không ghi bất kỳ bản ghi nào nửa chừng**.
 
 ---
 
-## 3. Ba Bộ Export Báo cáo
-1. **Export Kết quả Kiểm kê dạng Excel (`/api/reports/results?format=xlsx`)** — thay `ResultsExcelExport.php`:
-   - Kiểm tra cờ quyền `can_export` trên `company_memberships`.
-   - Tổng hợp theo Phạm vi 1, Phạm vi 2, Hấp thụ cây xanh, Tổng phát thải ròng (Net Emission), kèm metadata công ty & kỳ kiểm kê.
-2. **Export Báo cáo Kiểm kê dạng Word (`/api/reports/results?format=docx`)** — thay `ResultsWordExport.php`:
-   - Dùng thư viện **`docx`** tạo cấu trúc tài liệu chuẩn (Trang bìa + Logo `logo_cic`/`logo_app` + `description_export`/`footer_export` từ `site_settings`, bảng kết quả từng phạm vi, tổng hợp ròng, chân trang đánh số trang).
-   - Loại bỏ hoàn toàn cơ chế regex HTML dễ vỡ của `PhpWord` cũ.
-3. **Export Danh sách Khách hàng Admin (`/api/admin/customers/export`)** — thay `CustomersExport.php` (tính năng mới nhất vừa đồng bộ ngày 26/06/2026 từ HostingViet):
-   - Bảo vệ bởi `requireAdmin(['admin'])`, chống CSV/Excel Formula Injection (escape tiền tố `=`, `+`, `-`, `@`).
-
----
-
-## 4. Tiêu chí Nghiệm thu (DoD Giai đoạn 4)
-- [ ] Round-trip Unit Test cho cả 11 bộ: sinh Template `.xlsx` → điền dữ liệu mẫu bằng `exceljs` → đẩy qua parser Import → xác minh kết quả tính khớp `ghg-engine` và lưu thành công.
-- [ ] Test chống Excel Formula Injection & test kiểm tra báo lỗi dòng sai định dạng.
-- [ ] Test sinh file `.docx` & `.xlsx` kết quả kiểm kê hợp lệ (mở sạch bằng Microsoft Word / Excel / LibreOffice).
+## 3. Tiêu chí Nghiệm thu Tổng thể Giai đoạn 4
+- [ ] Hoàn thành 100% Đợt 4A (11 Template + 11 Import + Layout Audit Test + Round-Trip Test 11/11 + MCP E2E).
+- [ ] Hoàn thành 100% Đợt 4B (Word `.docx` + Detailed Excel `.xlsx` + Admin Customers `.xlsx` + Parse-Back Tests + MCP E2E).
 - [ ] `npm run ci:gate` và `npm run build` PASS 100%.
+- [ ] Cập nhật `docs/04-task-board.md`, `docs/phases/README.md`, `docs/11-nhat-ky-update-production.md`.
