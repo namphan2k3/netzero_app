@@ -72,6 +72,11 @@
 - [x] Rà soát `ResultsExcelExport.php`, `ResultsWordExport.php`, `results_pdf.blade.php`, `CustomersExport.php` và hoàn thiện đặc tả [phase-04b-reports-excel-and-word.md](./phases/phase-04b-reports-excel-and-word.md).
 - [x] Cài `docx`, xây **3 bộ xuất báo cáo** (`results-word.ts` + `results-word-tables.ts` A4 2 trang nhúng logo, `results-excel.ts` 2 sheet `Tổng hợp` + `Chi tiết nguồn phát thải` 24 cột, `customers-excel.ts` 9 cột Admin), mở rộng `requireAdminSession`, nối 2 nút `"Xuất báo cáo tổng"` (`.docx`) & `"Xuất báo cáo chi tiết"` (`.xlsx`) trên `/ket-qua-phat-thai` (tôn trọng `can_export`), kiểm thử parse-back nhị phân `.xlsx`/`.docx` (`15/15` bộ test, `65/65` cases) & Chrome DevTools MCP E2E đối chiếu 1:1 `app.netzero2050.vn`.
 
-## Giai đoạn 5: Admin CMS & Triển khai Production Viettel (`0%`)
-- [ ] Admin CMS (`/admin/*`): Auth Admin tách biệt, CRUD 10 bảng hệ số phát thải, Khách hàng/Công ty, Tin tức/Hướng dẫn/Điều khoản (CKEditor 5 + Media Library), Banner/Redirect/Settings.
-- [ ] Bộ script deploy `deploy/viettel/` cho VM `171.244.61.130` (schema `cic_netzero`, GoTrue `auth_netzero`, Apache SSL) và Cutover từ HostingViet.
+## Giai đoạn 5: Admin CMS 3 Vai trò & Triển khai Production Viettel (`0%` — Spec `5A`, `5B`, `5C` chờ duyệt) — [Spec](./phases/phase-05-admin-cms-and-deploy.md)
+### Đợt 5A: Admin Auth 3 Vai trò, Shell, Dashboard & 10 Danh mục Hệ số — [Spec 5A](./phases/phase-05a-admin-auth-and-catalogs.md)
+- [x] Khảo sát trực tiếp `https://app.netzero2050.vn/admin` bằng MCP, đối chiếu `routes/web.php` & schema `cic_netzero`, hoàn thiện đặc tả 5A/5B/5C (chờ phê duyệt Phase-Gate).
+- [ ] Admin Auth tách biệt (`nz_admin_session`, `admin_profiles`, 3 role `admin`/`staff`/`user`), Middleware `/admin/*`, `AdminWorkspaceShell` + `AdminDataTable` (không cuộn ngang Desktop), `/admin/dashboards` (sửa lỗi 500 cũ), `/admin/profile` & Generic CRUD đủ 10 bảng hệ số phát thải + Phạm vi.
+### Đợt 5B: Khách hàng/Công ty, Users Admin, CMS 7 Mục, Media & `/admin/info` — [Spec 5B](./phases/phase-05b-admin-customers-cms-and-settings.md)
+- [ ] Quản lý Khách hàng / Công ty / Tài khoản con (nối nút Export Excel Đợt 4B + duyệt trạng thái + quota), Quản lý Users Admin (chống tự xóa/hạ quyền), CMS Tin tức/Hướng dẫn/Chính sách/Banner/Pages/Redirects/Sitemap (`/sitemap.xml`), Media Library (`cic-netzero-public`), Cài đặt Website & Báo cáo (`/admin/info`).
+### Đợt 5C: Bộ Triển khai Viettel Self-Host (`deploy/viettel/`) & Runbook Cutover — [Spec 5C](./phases/phase-05c-viettel-deploy-and-cutover.md)
+- [ ] Bộ file `deploy/viettel/` (systemd cổng `3011`, GoTrue `supabase-auth-netzero` cổng `9997` DB `cic_netzero_auth`, Apache SSL, `backup-netzero.sh`, `deploy-release.sh --rollback`, `env.production.example`), Runbook Cloud → Viettel & Full Regression E2E.
