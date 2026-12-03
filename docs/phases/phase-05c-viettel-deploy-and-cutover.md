@@ -1,6 +1,6 @@
 # Giai đoạn 5C: Bộ Triển khai Viettel Self-Host (`deploy/viettel/`) & Runbook Cutover
 
-- **Trạng thái:** 📋 Đặc tả chi tiết chờ phê duyệt (`2026-12-03` — Triển khai ngay sau Đợt 5B PASS 100%)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — Đã nghiệm thu 100% `ci:gate` 79/79 tests, `161/161` smoke files, `next build` & Dual-Session Full Regression trên `next start` + Docker Supabase `cic_netzero`)
 - **Thời gian dự kiến:** 1–2 ngày
 
 ---

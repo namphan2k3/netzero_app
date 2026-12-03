@@ -1,0 +1,48 @@
+[Unit]
+Description=CIC NetZero 2050 Next.js Production Service
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netzeroweb
+Group=netzeroweb
+WorkingDirectory=/opt/cic-web-netzero-current
+Environment=NODE_ENV=production
+Environment=PORT=3011
+Environment=HOSTNAME=127.0.0.1
+Environment=HOME=/var/lib/cic-web-netzero
+Environment=TMPDIR=/tmp
+EnvironmentFile=/opt/cic-web-netzero-config/.env.production
+ExecStart=/opt/cic-web-netzero-current/node_modules/.bin/next start -H 127.0.0.1 -p 3011
+Restart=on-failure
+RestartSec=5
+UMask=0077
+StateDirectory=cic-web-netzero
+StateDirectoryMode=0700
+
+# Hardening & Resource Limits (isolated from ERP2 and cic-web-robot)
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+LimitNOFILE=65536
+MemoryMax=1536M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

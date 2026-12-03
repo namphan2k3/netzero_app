@@ -1,6 +1,6 @@
 # Giai đoạn 5: Admin CMS 3 Vai trò & Triển khai Production (Cloud → Viettel Self-Host)
 
-- **Trạng thái:** 🚧 Đang triển khai (`✅ Hoàn thành Đợt 5A` · `📋 Đợt 5B & 5C chờ phê duyệt`)
+- **Trạng thái:** ✅ Hoàn thành 100% (`✅ Đợt 5A` · `✅ Đợt 5B` · `✅ Đợt 5C` — Toàn bộ Migration NetZero → Next.js 14 + Supabase đạt 100% DoD)
 - **Thời gian dự kiến:** 8–10 ngày
 - **Đầu vào:** Hoàn thành 100% Giai đoạn 0, 1, 2, 3 (`3A+3B+3C`) và 4 (`4A+4B`).
 
@@ -38,14 +38,14 @@ Qua khảo sát trực tiếp bằng Chrome DevTools MCP (`admin` / `admin_cic`)
 | Đợt | Tài liệu đặc tả chi tiết | Phạm vi bàn giao cốt lõi | Trạng thái |
 | :-: | :--- | :--- | :---: |
 | **Đợt 5A** | [phase-05a-admin-auth-and-catalogs.md](./phase-05a-admin-auth-and-catalogs.md) | Admin Auth tách biệt (`nz_admin_session`, `admin_profiles`, 3 vai trò `admin`/`staff`/`user`), Middleware `/admin/*`, `AdminWorkspaceShell` + `AdminDataTable` (không cuộn ngang Desktop, Mobile cards), `/admin/dashboards` (sửa lỗi 500 cũ), `/admin/profile` & **Generic CRUD cho đủ 10 danh mục Hệ số phát thải + Phạm vi** | ✅ Hoàn thành |
-| **Đợt 5B** | [phase-05b-admin-customers-cms-and-settings.md](./phase-05b-admin-customers-cms-and-settings.md) | Quản lý Khách hàng / Tài khoản con / Cơ sở (nối nút Export Excel Đợt 4B + duyệt trạng thái + quota), Quản lý Người dùng Admin (chống tự xóa/hạ quyền), CMS Tin tức / Hướng dẫn / Chính sách / Banner / Meta Pages / Redirects / Sitemap (`/sitemap.xml`), Media Library (`cic-netzero-public`), Cấu hình Website & Báo cáo (`/admin/info` nối trực tiếp Word Đợt 4B) | 📋 Spec chờ duyệt |
-| **Đợt 5C** | [phase-05c-viettel-deploy-and-cutover.md](./phase-05c-viettel-deploy-and-cutover.md) | Bộ kịch bản triển khai `deploy/viettel/` cô lập (systemd cổng `3011`, GoTrue `supabase-auth-netzero` cổng `9997` DB `cic_netzero_auth`, Apache SSL, `backup-netzero.sh`, `deploy-release.sh --rollback`, `env.production.example`), Runbook Staging Cloud → Viettel Cutover & Full Regression E2E | 📋 Spec chờ duyệt |
+| **Đợt 5B** | [phase-05b-admin-customers-cms-and-settings.md](./phase-05b-admin-customers-cms-and-settings.md) | Quản lý Khách hàng / Tài khoản con / Cơ sở (nối nút Export Excel Đợt 4B + duyệt trạng thái + quota), Quản lý Người dùng Admin (chống tự xóa/hạ quyền), CMS Tin tức / Hướng dẫn / Chính sách / Banner / Meta Pages / Redirects / Sitemap (`/sitemap.xml`), Media Library (`cic-netzero-public`), Cấu hình Website & Báo cáo (`/admin/info` nối trực tiếp Word Đợt 4B) | ✅ Hoàn thành |
+| **Đợt 5C** | [phase-05c-viettel-deploy-and-cutover.md](./phase-05c-viettel-deploy-and-cutover.md) | Bộ kịch bản triển khai `deploy/viettel/` cô lập (systemd cổng `3011`, GoTrue `supabase-auth-netzero` cổng `9997` DB `cic_netzero_auth`, Apache SSL, `backup-netzero.sh`, `deploy-release.sh --rollback`, `env.production.example`), Runbook Staging Cloud → Viettel Cutover & Full Regression E2E | ✅ Hoàn thành |
 
 ---
 
 ## 3. Tiêu chí Nghiệm thu Tổng thể Giai đoạn 5
 - [x] Hoàn thành 100% Đợt 5A (Admin Auth 3 vai trò + Shell + Dashboard + 10 Danh mục Hệ số + Unit/RBAC Tests + MCP E2E trên Docker Supabase `cic_netzero`).
-- [ ] Hoàn thành 100% Đợt 5B (Khách hàng/Công ty + Users Admin + CMS 7 mục + Media Library + `/admin/info` + Unit/API Tests + MCP E2E).
-- [ ] Hoàn thành 100% Đợt 5C (Bộ `deploy/viettel/` + Runbook Cutover + Full Regression Smoke & MCP Audit).
-- [ ] `npm run ci:gate` và `npm run build` PASS 100%; 0 lỗi Console, 0 lỗi Network, `overflowX: false` cả Desktop (`1280×800`) và Mobile (`390×844`).
-- [ ] Cập nhật `docs/04-task-board.md`, `docs/phases/README.md`, `docs/11-nhat-ky-update-production.md`.
+- [x] Hoàn thành 100% Đợt 5B (Khách hàng/Công ty + Users Admin + CMS 7 mục + Media Library + `/admin/info` + Unit/API Tests + MCP E2E).
+- [x] Hoàn thành 100% Đợt 5C (Bộ `deploy/viettel/` + Runbook Cutover + Full Regression Smoke & MCP Audit).
+- [x] `npm run ci:gate` và `npm run build` PASS 100%; 0 lỗi Console, 0 lỗi Network, `overflowX: false` cả Desktop (`1280×800`) và Mobile (`390×844`).
+- [x] Cập nhật `docs/04-task-board.md`, `docs/phases/README.md`, `docs/11-nhat-ky-update-production.md`.

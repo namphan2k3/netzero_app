@@ -4,6 +4,27 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 5 – Đợt 5C (Hoàn tất 100% Dự án): Bộ Triển khai Viettel Self-Host (`deploy/viettel/`), Runbook Cutover & Full Regression E2E
+
+### 1. Bộ 7 Tệp Vận hành Cô lập cho VM Viettel (`171.244.61.130`)
+- `deploy/viettel/cic-web-netzero.service`: Unit `systemd` hardening đầy đủ, chạy user riêng `netzeroweb`, gắn loopback **`127.0.0.1:3011`**, `NODE_ENV=production`, giới hạn RAM `1536M` & CPU `200%`.
+- `deploy/viettel/docker-compose.netzero-auth.yml`: Container GoTrue độc lập **`supabase-auth-netzero`** gắn **`127.0.0.1:9997`**, database riêng **`cic_netzero_auth`** (hoàn toàn tách biệt với các hệ thống khác trên cùng VM).
+- `deploy/viettel/apache-app.netzero2050.vn.conf`: VirtualHost HTTPS Let's Encrypt cho `app.netzero2050.vn`, reverse proxy `/` → `127.0.0.1:3011/`, `/storage/v1/` → `127.0.0.1:8000/storage/v1/`, không mở `/rest/v1/` hay `/auth/v1/` ra Internet, `LimitRequestBody 10485760` (`10MB`), HSTS/CSP.
+- `deploy/viettel/backup-netzero.sh`: Cron sao lưu hằng ngày (`03:00`) riêng schema `cic_netzero` + DB `cic_netzero_auth` + config, nén `gzip -9`, xác minh toàn vẹn **`sha256sum -c`** và xoay vòng giữ 14 ngày.
+- `deploy/viettel/deploy-release.sh`: Script triển khai zero-guesswork kiểm tra đủ biến môi trường production (`DATA_SOURCE=db`, session secrets, Supabase/DB), chạy `npm ci` + `npm run db:migrate` + `npm run build`, chuyển symlink atomic, healthcheck `http://127.0.0.1:3011/api/health` và tự động **`--rollback`** khi lỗi.
+- `deploy/viettel/env.production.example` & `deploy/viettel/README.md`: Mẫu biến môi trường 100% placeholder an toàn và **Runbook 2 chặng** (Staging Supabase Cloud UAT → Cutover DNS & dữ liệu mới nhất từ HostingViet sang Viettel Self-Host + quy trình Rollback khẩn cấp).
+
+### 2. Kiểm thử Toàn hệ thống (Full Regression) & Nghiệm thu 100% DoD
+- **Cập nhật bộ khóa chất lượng:** Mở rộng `scripts/smoke-test.mjs` kiểm tra đủ **`161/161` tệp cốt lõi Phase 0–5C**, mở rộng `AQ-09` khóa cấu trúc 5 file cho đủ 7 domain modules (`master-data`, `companies`, `customers`, `emissions`, `articles`, `admin-users`, `cms`) và bổ sung `tests/unit/phase5c-deploy-readiness.test.ts` (`7` test cô lập hạ tầng Viettel).
+- `npm run ci:gate`: **PASS 100%** (`402` tệp quét secret 0 rò rỉ, `0` lỗ hổng npm, `0` lỗi TS, `0` cảnh báo ESLint, **`18/18` bộ test / `79/79` test cases PASS**, `161/161` smoke files).
+- `npm run build`: **PASS 100%** (`76` routes + Edge Middleware `27.1 kB`).
+- **Dual-Session Full Regression bằng Chrome DevTools MCP trên `next start` Production Server + Docker Supabase (`DATA_SOURCE=db`, `cic_netzero`):**
+  - Xác minh đồng thời 2 phiên tách biệt (`nz_customer_session` & `nz_admin_session`): toàn bộ **`31/31` tuyến** (`11` tuyến Khách hàng SaaS + `20` tuyến Quản trị Admin) trả HTTP **`200`** không xung đột.
+  - Xác nhận `/api/health` (`200`, `db`, `cic_netzero`), Kết quả phát thải **`1.539.807,53 tấn CO₂e`** khớp tuyệt đối bản gốc `app.netzero2050.vn`, 3 bộ xuất báo cáo (Word `.docx` `70.922 bytes`, Excel chi tiết `.xlsx` `13.094 bytes`, Admin Khách hàng `.xlsx` `9.029 bytes`) + `/sitemap.xml` đều HTTP **`200`**.
+  - **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`** cả Desktop (`1280×800`) và Mobile (`390×844`).
+
+---
+
 ## [2026-12-03] Giai đoạn 5 – Đợt 5B: Quản lý Khách hàng/Cơ sở/Tài khoản con, Tài khoản Quản trị 3 Vai trò, CMS Nội dung, Thư viện Media, Sitemap XML & Cài đặt Mẫu Báo cáo
 
 ### 1. Tầng Dữ liệu 5-File CMS & Mở rộng Nghiệp vụ Quản trị

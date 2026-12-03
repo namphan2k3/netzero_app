@@ -187,6 +187,8 @@ describe("CIC NetZero Architecture & Code Quality Guards", () => {
       "customers",
       "emissions",
       "articles",
+      "admin-users",
+      "cms",
     ];
     const requiredFiles = [
       "schema.ts",
