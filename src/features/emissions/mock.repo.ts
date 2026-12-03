@@ -132,6 +132,81 @@ export const mockEmissionRepo: EmissionRepository = {
     return createdIds;
   },
 
+  async updateRecord(recordId, item) {
+    const idx = recordsStore.findIndex(
+      (r) => r.id === recordId && r.deleted_at === null,
+    );
+    if (idx === -1) return false;
+    const prev = recordsStore[idx]!;
+    const now = new Date().toISOString();
+
+    recordsStore[idx] = {
+      ...prev,
+      name: item.name,
+      company_id: item.company_id,
+      scope_id: item.scope_id,
+      emission_id: item.emission_id,
+      fuel_id: item.fuel_id,
+      gas_id: item.gas_id,
+      gwp_id: item.gwp_id,
+      process_id: item.process_id,
+      annual_id: item.annual_id,
+      source_label: item.source_label,
+      amount: item.amount,
+      unit: item.unit,
+      heat: item.heat,
+      use_default: item.use_default,
+      start_date: item.start_date,
+      end_date: item.end_date,
+      note: item.note,
+      document_path: item.document_path,
+      co2: item.co2,
+      ch4: item.ch4,
+      n2o: item.n2o,
+      result: item.result,
+      status: item.status,
+      tree_age: item.tree_age,
+      tree_name: item.tree_name,
+      tree_type: item.tree_type,
+      tree_growth: item.tree_growth,
+      updated_at: now,
+    };
+
+    for (let i = detailsStore.length - 1; i >= 0; i--) {
+      if (detailsStore[i]?.record_id === recordId) detailsStore.splice(i, 1);
+    }
+    for (const detail of item.detail_items ?? []) {
+      detailsStore.push({
+        id: ensureUuid(),
+        legacy_id: null,
+        record_id: recordId,
+        detail_kind: detail.detail_kind,
+        payload: detail.payload,
+        total: detail.total,
+        created_at: now,
+        updated_at: now,
+      });
+    }
+
+    for (let i = steelsStore.length - 1; i >= 0; i--) {
+      if (steelsStore[i]?.record_id === recordId) steelsStore.splice(i, 1);
+    }
+    for (const steel of item.steel_items ?? []) {
+      steelsStore.push({
+        id: ensureUuid(),
+        legacy_id: null,
+        record_id: recordId,
+        steel_id: steel.steel_id,
+        amount: steel.amount,
+        total: steel.total,
+        created_at: now,
+        updated_at: now,
+      });
+    }
+
+    return true;
+  },
+
   async bulkSoftDelete(recordIds, allowedCompanyIds) {
     const idSet = new Set(recordIds);
     const companySet = new Set(allowedCompanyIds);

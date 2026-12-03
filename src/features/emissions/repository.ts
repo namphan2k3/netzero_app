@@ -14,6 +14,11 @@ export interface EmissionRepository {
     records: NewEmissionRecordPayload[],
     actorId?: string | null,
   ): Promise<string[]>;
+  updateRecord(
+    recordId: string,
+    payload: NewEmissionRecordPayload,
+    actorId?: string | null,
+  ): Promise<boolean>;
   bulkSoftDelete(
     recordIds: string[],
     allowedCompanyIds: string[],

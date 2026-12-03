@@ -271,6 +271,7 @@ export const emissionDetailItemRowSchema = z.object({
     "leak_pccc",
     "leak_xlnt",
     "process_cement",
+    "process_steel",
     "process_coal",
     "steam",
     "other",

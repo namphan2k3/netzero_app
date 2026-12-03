@@ -14,6 +14,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "netzero2050.vn",
+      },
+      {
+        protocol: "https",
         hostname: "netzero.vn",
       },
       {
@@ -39,7 +43,7 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.supabase.co https://app.netzero2050.vn https://netzero.vn https://*.googleusercontent.com https://*.fbcdn.net; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' https://accounts.google.com https://www.facebook.com; connect-src 'self' https://*.supabase.co https://accounts.google.com https://graph.facebook.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.supabase.co https://app.netzero2050.vn https://netzero2050.vn https://netzero.vn https://*.googleusercontent.com https://*.fbcdn.net; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' https://accounts.google.com https://www.facebook.com; connect-src 'self' https://*.supabase.co https://accounts.google.com https://graph.facebook.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
           },
           {
             key: "X-DNS-Prefetch-Control",

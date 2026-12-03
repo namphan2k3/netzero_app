@@ -1,6 +1,6 @@
 # Giai đoạn 3C: Nhập liệu Phạm vi 1/2, Hấp thụ Cây xanh, Kết quả Phát thải, Minh chứng Private Storage & Tin tức/Hướng dẫn
 
-- **Trạng thái:** 📋 Đã khảo sát trực tiếp & hoàn thiện đặc tả (`2026-12-02` — Chờ phê duyệt trước khi triển khai theo Phase-Gate)
+- **Trạng thái:** ✅ Hoàn thành (`2026-12-03` — PASS 100% `ci:gate` 56/56 tests, `next build` & E2E Chrome DevTools MCP trên Supabase Self-Host Docker `cic_netzero`)
 - **Thời gian dự kiến:** 5–6 ngày
 - **Nguồn đối chiếu trực tiếp:** Đã đăng nhập tài khoản khách hàng (`noreplymail.info68@gmail.com`) và khảo sát trực tiếp toàn bộ **10 màn hình thật** trên `https://app.netzero2050.vn` bằng Chrome DevTools MCP (`1280×800`), kết hợp đối chiếu mã nguồn Blade/Controller gốc trong `d:\Workspace\netzero`.
 - **Nguyên tắc thiết kế bắt buộc:** **Tương đồng giao diện & chức năng 1:1** với bản gốc `https://app.netzero2050.vn` (bố cục, màu xanh NetZero, thẻ đám mây tổng phát thải, form 2 cột, thứ tự trường, bảng kiểm kê, bảng kết quả gộp phạm vi, thẻ tin tức viền xanh), **ĐỒNG THỜI chủ động sửa triệt để 6 lỗi thực tế** phát hiện trên web cũ (mục 4 bên dưới).

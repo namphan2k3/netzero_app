@@ -4,6 +4,30 @@
 
 ---
 
+## [2026-12-03] Giai đoạn 3C – Toàn bộ Màn hình Phạm vi 1/2, Cây xanh, Kết quả, Minh chứng Private Storage, Tin tức & Kết nối Docker Supabase Self-Host (`cic_netzero`)
+
+### 1. Hạ tầng Docker Supabase Self-Host & Migration `0008`
+- **Migration `0008_widen_numeric_and_detail_kinds.sql`:** Mở rộng các cột số `NUMERIC(18, 6)` → `NUMERIC(28, 6)` trong `cic_netzero.emission_records`, `emission_detail_items`, `emission_steel_items` để tiếp nhận an toàn mọi bản ghi sản lượng/phát thải lịch sử lớn (`>= 10^12`), đồng thời bổ sung `process_steel` vào ràng buộc `detail_kind`.
+- **Triển khai & Nạp dữ liệu thật trên Docker (`cic-supabase-selfhost`):** Chạy `npm run db:migrate -- --seed` thành công toàn bộ 8 migrations + `supabase/seed.sql` vào schema cô lập `cic_netzero` (**12 scopes, 22 cơ sở, 30 khách hàng, 160 bản ghi phát thải thật, 29 bài viết**), mở `PGRST_DB_SCHEMAS=public,storage,cic_netzero` trên `supabase-rest` và kết nối `.env.local` sang `DATA_SOURCE=db`.
+- **Cập nhật CSP (`next.config.mjs`):** Bổ sung `https://netzero2050.vn` vào `images.remotePatterns` và `Content-Security-Policy` (`img-src`) để ảnh bài viết chính thức của CIC NetZero hiển thị mượt, 0 lỗi CSP.
+
+### 2. Chức năng & Giao diện Đợt 3C (1:1 bản gốc + sửa 6 lỗi cũ)
+- **Tầng Service & API (`9` Route Handlers mới):**
+  - Mở rộng `EmissionRepository` (`updateRecord`) + 6 builder gọi thuần `ghg-engine` cho đủ **11 nhánh tính toán** + `getScopeWorkspace` + `getResultsSummary`.
+  - API `/api/emissions/workspace`, `/api/emissions/records`, `/api/emissions/records/[id]` (`GET/PATCH/DELETE`), `/api/emissions/bulk-delete`, `/api/private-docs/upload` (`<= 5MB`, whitelist JPEG/PNG/WEBP/XLSX/XLS/PDF), `/api/private-docs` (cấp Signed URL 15 phút / stream bảo mật kiểm tra `can_view`), `/api/results`, `/api/articles`, `/api/articles/[slug]`.
+- **17 tuyến giao diện mới (10 màn hình chính + 7 trang `/cap-nhat/[id]`):**
+  - 7 trang tính toán + 7 trang sửa cho Phạm vi 1 (Nguồn cố định, Nguồn di động, Nguồn rò rỉ 3 nhánh MCL/PCCC/XLNT, Quá trình sản xuất 3 nhánh Xi măng/Thép 4 giai đoạn/Khai thác than), Phạm vi 2 (Điện, Hơi) và Hấp thụ từ cây xanh.
+  - Trang `/ket-qua-phat-thai` gộp Phạm vi 1/2/3 + Hấp thụ cây xanh, lọc Năm/Cơ sở/Nguồn, khớp chính xác `1.539.807,53 tấn CO₂e` với bản production.
+  - Trang `/tin-tuc` phân trang 5 bài/trang & `/bai-viet/[slug]` (hỗ trợ cả slug cũ `-{legacyId}`, sanitize HTML & ẩn ảnh local 404, chỉ đánh dấu `customer_article_reads` khi người dùng thực sự mở trang và đồng bộ giảm badge chưa đọc Topbar theo thời gian thực).
+- **Sửa triệt để 6 lỗi thực tế của web cũ:** Hết đè chữ cột bảng kiểm kê (`EF` / `Nguồn EF`, `Tốc độ TT` / `Từ ngày`), hết tràn số lớn trên thẻ tổng xanh, hiển thị đúng mô tả riêng từng phạm vi, Việt hóa 100% nhãn bảng (`Cơ sở`, `Thao tác`), dùng `ConfirmDialog` + `ToastBanner` + tải minh chứng bảo mật và loại bỏ ảnh vỡ `localhost`.
+
+### 3. Kết quả kiểm thử
+- `npm run ci:gate`: PASS 100% (`276` tệp quét secret 0 rò rỉ, `0` lỗi TS, `0` cảnh báo ESLint, `13/13` bộ test / `56/56` test cases PASS bao gồm `phase3c-apis.test.ts` test đủ 11 nhánh công thức & `AQ-01..AQ-09`).
+- `npm run build`: PASS 100% (`31` routes + Edge Middleware `27 kB`).
+- **Chrome DevTools MCP E2E trên Docker Supabase (`DATA_SOURCE=db`, `http://localhost:3010`):** Xác minh đăng nhập DB thật, đối chiếu 1:1 Nguồn cố định / Nguồn rò rỉ / Quá trình sản xuất / Cây xanh / Kết quả phát thải (`1.539.807,53 tấn CO₂e`) / Tin tức / Chi tiết bài viết; test Tạo → Sửa → Xóa bản ghi thật trong PostgreSQL `cic_netzero`; xác minh giảm badge thông báo Topbar (`15 → 13`), **0 lỗi Console**, **0 lỗi Network**, **`overflowX: false`** cả Desktop (`1280×800`) và Mobile (`390×844`).
+
+---
+
 ## [2026-12-02] Đồng bộ Giao diện 1:1 với `app.netzero2050.vn` (Phase 3B Alignment) & Cập nhật Quy chuẩn Docs
 
 ### 1. Phạm vi thay đổi

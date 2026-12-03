@@ -46,8 +46,25 @@ export function SaasTopbar({
   >(null);
   const [notifFilter, setNotifFilter] = useState<"all" | "unread">("all");
   const [darkMode, setDarkMode] = useState(false);
+  const [liveUnreadCount, setLiveUnreadCount] = useState(unreadCount);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setLiveUnreadCount(unreadCount);
+  }, [unreadCount]);
+
+  useEffect(() => {
+    function handleUnreadEvent(e: Event) {
+      const next = (e as CustomEvent<number>).detail;
+      if (typeof next === "number" && Number.isFinite(next)) {
+        setLiveUnreadCount(next);
+      }
+    }
+    window.addEventListener("nz:unread-count", handleUnreadEvent);
+    return () =>
+      window.removeEventListener("nz:unread-count", handleUnreadEvent);
+  }, []);
 
   useEffect(() => {
     try {
@@ -173,9 +190,9 @@ export function SaasTopbar({
               unoptimized
               className="h-[22px] w-[22px] object-contain"
             />
-            {unreadCount > 0 && (
+            {liveUnreadCount > 0 && (
               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-caption-min font-bold text-white">
-                {unreadCount > 99 ? "99+" : unreadCount}
+                {liveUnreadCount > 99 ? "99+" : liveUnreadCount}
               </span>
             )}
           </button>
@@ -207,7 +224,7 @@ export function SaasTopbar({
                         : "bg-slate-100 text-slate-600"
                     }`}
                   >
-                    Chưa đọc ({unreadCount})
+                    Chưa đọc ({liveUnreadCount})
                   </button>
                 </div>
               </div>

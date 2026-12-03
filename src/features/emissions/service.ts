@@ -9,6 +9,11 @@ import { masterDataService } from "@/features/master-data/service";
 import { logger } from "@/lib/logger";
 import { getEmissionRepo } from "@/lib/repo-factory";
 import {
+  buildScopePayloads,
+  type SupportedScopeSlug,
+} from "./builders";
+import { aggregateResultsSummary } from "./results";
+import {
   fixedCombustionBatchInputSchema,
   type DashboardBundle,
   type EmissionListFilter,
@@ -17,6 +22,7 @@ import {
   type RecentActivityItem,
   type YearlyCompanyEmissionRow,
 } from "./schema";
+import { buildScopeWorkspaceData } from "./workspace";
 
 const SCOPE_ROUTE_MAP: Record<string, string> = {
   "nguon-co-dinh": "/pham-vi-1/nguon-co-dinh",
@@ -130,6 +136,134 @@ export const emissionsService = {
       meta: { requested: params.recordIds.length, deletedCount },
     });
     return deletedCount;
+  },
+
+  async createScopeRecords(params: {
+    scopeSlug: SupportedScopeSlug;
+    customerId: string;
+    companyName: string;
+    input: unknown;
+    requestId?: string;
+  }) {
+    const bundle = await masterDataService.getMasterBundle();
+    const scope = bundle.scopes.find((s) => s.slug === params.scopeSlug);
+    if (!scope) {
+      throw new Error(`Không tìm thấy phạm vi "${params.scopeSlug}".`);
+    }
+
+    const payloads = buildScopePayloads(params.scopeSlug, params.input, {
+      customerId: params.customerId,
+      companyName: params.companyName,
+      scopeId: scope.id,
+      scopeName: scope.name,
+      bundle,
+    });
+
+    const ids = await getEmissionRepo().createBatch(payloads, params.customerId);
+    logger.info("Created scope emission records", {
+      module: "emissions",
+      action: "createScopeRecords",
+      requestId: params.requestId,
+      actorId: params.customerId,
+      meta: { scopeSlug: params.scopeSlug, count: ids.length },
+    });
+    return { ids, count: ids.length };
+  },
+
+  async updateScopeRecord(params: {
+    recordId: string;
+    scopeSlug: SupportedScopeSlug;
+    customerId: string;
+    companyName: string;
+    input: unknown;
+    requestId?: string;
+  }) {
+    const bundle = await masterDataService.getMasterBundle();
+    const scope = bundle.scopes.find((s) => s.slug === params.scopeSlug);
+    if (!scope) {
+      throw new Error(`Không tìm thấy phạm vi "${params.scopeSlug}".`);
+    }
+
+    const payloads = buildScopePayloads(params.scopeSlug, params.input, {
+      customerId: params.customerId,
+      companyName: params.companyName,
+      scopeId: scope.id,
+      scopeName: scope.name,
+      bundle,
+    });
+    const first = payloads[0];
+    if (!first) {
+      throw new Error("Dữ liệu cập nhật không hợp lệ.");
+    }
+
+    const updated = await getEmissionRepo().updateRecord(
+      params.recordId,
+      first,
+      params.customerId,
+    );
+    logger.info("Updated scope emission record", {
+      module: "emissions",
+      action: "updateScopeRecord",
+      requestId: params.requestId,
+      actorId: params.customerId,
+      meta: { scopeSlug: params.scopeSlug, recordId: params.recordId, updated },
+    });
+    return updated;
+  },
+
+  async getScopeWorkspace(params: {
+    scopeSlug: SupportedScopeSlug;
+    companyIds: string[];
+    companyNamesById: Record<string, string>;
+    year?: number | null;
+    companyId?: string | null;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const bundle = await masterDataService.getMasterBundle();
+    const scope = bundle.scopes.find((s) => s.slug === params.scopeSlug);
+    if (!scope) {
+      throw new Error(`Không tìm thấy phạm vi "${params.scopeSlug}".`);
+    }
+
+    const allScopeRecords = await getEmissionRepo().list({
+      companyIds: params.companyIds,
+      scopeId: scope.id,
+    });
+
+    return buildScopeWorkspaceData({
+      scopeSlug: params.scopeSlug,
+      allScopeRecords,
+      bundle,
+      companyNamesById: params.companyNamesById,
+      year: params.year ?? null,
+      companyId: params.companyId ?? null,
+      page: params.page ?? 1,
+      pageSize: params.pageSize ?? 10,
+    });
+  },
+
+  async getResultsSummary(params: {
+    companyIds: string[];
+    year?: number | null;
+    companyId?: string | null;
+    scopeId?: string | null;
+  }) {
+    const [allConfirmedRecords, bundle] = await Promise.all([
+      getEmissionRepo().list({
+        companyIds: params.companyIds,
+        status: 1,
+      }),
+      masterDataService.getMasterBundle(),
+    ]);
+
+    return aggregateResultsSummary({
+      allConfirmedRecords,
+      bundle,
+      year: params.year ?? null,
+      companyId: params.companyId ?? null,
+      scopeId: params.scopeId ?? null,
+    });
   },
 
   async getDashboardStats(companyIds: string[], year: number) {

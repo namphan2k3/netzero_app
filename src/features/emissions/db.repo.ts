@@ -69,6 +69,87 @@ export const dbEmissionRepo: EmissionRepository = {
     return z.array(z.string().uuid()).parse(data ?? []);
   },
 
+  async updateRecord(recordId, item, actorId) {
+    const supabase = createSupabaseActorClient(actorId ?? null);
+    const { data, error } = await supabase
+      .from("emission_records")
+      .update({
+        name: item.name,
+        company_id: item.company_id,
+        scope_id: item.scope_id,
+        emission_id: item.emission_id,
+        fuel_id: item.fuel_id,
+        gas_id: item.gas_id,
+        gwp_id: item.gwp_id,
+        process_id: item.process_id,
+        annual_id: item.annual_id,
+        source_label: item.source_label,
+        amount: item.amount,
+        unit: item.unit,
+        heat: item.heat,
+        use_default: item.use_default,
+        start_date: item.start_date,
+        end_date: item.end_date,
+        note: item.note,
+        document_path: item.document_path,
+        co2: item.co2,
+        ch4: item.ch4,
+        n2o: item.n2o,
+        result: item.result,
+        status: item.status,
+        tree_age: item.tree_age,
+        tree_name: item.tree_name,
+        tree_type: item.tree_type,
+        tree_growth: item.tree_growth,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", recordId)
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw new Error(translatePgError(error));
+    if (!data) return false;
+
+    const delDetails = await supabase
+      .from("emission_detail_items")
+      .delete()
+      .eq("record_id", recordId);
+    if (delDetails.error) throw new Error(translatePgError(delDetails.error));
+
+    if (item.detail_items && item.detail_items.length > 0) {
+      const insDetails = await supabase.from("emission_detail_items").insert(
+        item.detail_items.map((d) => ({
+          record_id: recordId,
+          detail_kind: d.detail_kind,
+          payload: d.payload,
+          total: d.total,
+        })),
+      );
+      if (insDetails.error) throw new Error(translatePgError(insDetails.error));
+    }
+
+    const delSteels = await supabase
+      .from("emission_steel_items")
+      .delete()
+      .eq("record_id", recordId);
+    if (delSteels.error) throw new Error(translatePgError(delSteels.error));
+
+    if (item.steel_items && item.steel_items.length > 0) {
+      const insSteels = await supabase.from("emission_steel_items").insert(
+        item.steel_items.map((s) => ({
+          record_id: recordId,
+          steel_id: s.steel_id,
+          amount: s.amount,
+          total: s.total,
+        })),
+      );
+      if (insSteels.error) throw new Error(translatePgError(insSteels.error));
+    }
+
+    return true;
+  },
+
   async bulkSoftDelete(recordIds, allowedCompanyIds, actorId) {
     const supabase = createSupabaseActorClient(actorId ?? null);
     const { data, error } = await supabase.rpc("bulk_soft_delete_emissions", {

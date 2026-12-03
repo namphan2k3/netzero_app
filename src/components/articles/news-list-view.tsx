@@ -1,0 +1,167 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+
+interface NewsItem {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  createdAt: string;
+  isRead: boolean;
+}
+
+function formatDateTimeVn(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(d);
+}
+
+export function NewsListView() {
+  const [items, setItems] = useState<NewsItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  const loadNews = useCallback(async (targetPage: number) => {
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `/api/articles?type=news&page=${targetPage}&pageSize=5`,
+      );
+      const json = (await res.json()) as {
+        ok: boolean;
+        items?: NewsItem[];
+        page?: number;
+        totalPages?: number;
+        total?: number;
+      };
+      if (res.ok && json.ok) {
+        setItems(json.items ?? []);
+        setTotalPages(json.totalPages ?? 1);
+        setTotal(json.total ?? 0);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadNews(page);
+  }, [page, loadNews]);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+          Danh sách tin tức
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Cùng khám phá các tin tức mới cập nhật từ Net Zero
+        </p>
+      </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        {loading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((k) => (
+              <div
+                key={k}
+                className="h-20 animate-pulse rounded-xl bg-slate-100"
+              />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-500">
+            Chưa có tin tức nào được đăng tải.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {items.map((item) => (
+              <Link
+                key={item.id}
+                href={`/bai-viet/${encodeURIComponent(item.slug)}`}
+                className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-base font-bold leading-snug text-brand-primary">
+                    {item.title}
+                  </h2>
+                  {!item.isRead ? (
+                    <span
+                      title="Chưa đọc"
+                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-primary"
+                    />
+                  ) : null}
+                </div>
+                {item.summary ? (
+                  <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">
+                    {item.summary}
+                  </p>
+                ) : null}
+                <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>{formatDateTimeVn(item.createdAt)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
+          <span className="text-xs sm:text-sm">
+            Tổng cộng <strong>{total}</strong> bài viết
+          </span>
+
+          {totalPages > 1 ? (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                aria-label="Trang trước"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPage(p)}
+                  className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-semibold ${
+                    p === page
+                      ? "bg-brand-primary text-white"
+                      : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Trang sau"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -12,6 +12,7 @@ const EXPECTED_MIGRATIONS = [
   "0005_cms_and_seo.sql",
   "0006_rls_and_storage.sql",
   "0007_atomic_rpc_functions.sql",
+  "0008_widen_numeric_and_detail_kinds.sql",
 ];
 
 function readAllMigrations(): Array<{ file: string; content: string }> {

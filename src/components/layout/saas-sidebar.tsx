@@ -145,10 +145,9 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
                         <li key={c.href}>
                           <Link
                             href={c.href}
-                            prefetch={false}
                             onClick={onClose}
                             className={`block rounded-lg px-2.5 py-1.5 text-caption-min transition ${
-                              pathname === c.href
+                              pathname.startsWith(c.href)
                                 ? "bg-emerald-50 font-semibold text-brand-primary"
                                 : "text-slate-600 hover:bg-slate-100 hover:text-brand-primary"
                             }`}
@@ -187,10 +186,9 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
                         <li key={c.href}>
                           <Link
                             href={c.href}
-                            prefetch={false}
                             onClick={onClose}
                             className={`block rounded-lg px-2.5 py-1.5 text-caption-min transition ${
-                              pathname === c.href
+                              pathname.startsWith(c.href)
                                 ? "bg-emerald-50 font-semibold text-brand-primary"
                                 : "text-slate-600 hover:bg-slate-100 hover:text-brand-primary"
                             }`}
@@ -212,7 +210,6 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
                 {/* Hấp thụ từ cây xanh */}
                 <Link
                   href="/hap-thu-tu-cay-xanh"
-                  prefetch={false}
                   onClick={onClose}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition ${
                     isTree
@@ -250,7 +247,6 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
               <div className="mt-1 pl-3">
                 <Link
                   href="/ket-qua-phat-thai"
-                  prefetch={false}
                   onClick={onClose}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition ${
                     isResult
@@ -288,7 +284,6 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
               <div className="mt-1 pl-3">
                 <Link
                   href="/tin-tuc"
-                  prefetch={false}
                   onClick={onClose}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition ${
                     isNews

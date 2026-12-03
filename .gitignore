@@ -10,6 +10,7 @@
 
 # Testing & coverage
 /coverage
+/.local-private-docs/
 
 # Environment & secrets (NEVER commit real env or key files)
 .env

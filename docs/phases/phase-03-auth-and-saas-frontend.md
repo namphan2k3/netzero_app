@@ -1,6 +1,6 @@
 # Giai đoạn 3: Xác thực Multi-tenant, Phân quyền & Toàn bộ SaaS Frontend
 
-- **Trạng thái:** ⏭️ Đang triển khai theo 3 đợt (`3A → 3B → 3C`)
+- **Trạng thái:** ✅ Hoàn thành cả 3 đợt (`3A → 3B → 3C`)
 - **Thời gian dự kiến:** 12–15 ngày
 - **Đầu vào:** Hoàn thành Giai đoạn 1 (DB + Seed) và Giai đoạn 2 (GHG Engine đã kiểm chứng 100%).
 
@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :---: |
 | **Đợt 3A** | [phase-03a-data-layer-and-auth-guard.md](./phase-03a-data-layer-and-auth-guard.md) | 5 Feature Modules 5-file (`master-data`, `companies`, `customers`, `emissions`, `articles`), Session Token + Revocation, Tenant Guard (5 cờ quyền + quota), Mail/OTP service & Unit Tests | ✅ Hoàn thành |
 | **Đợt 3B** | [phase-03b-auth-dashboard-and-accounts.md](./phase-03b-auth-dashboard-and-accounts.md) | API + UI Đăng nhập/Đăng ký OTP/Google & Facebook OAuth, Layout SaaS, Dashboard Tổng quan (3 biểu đồ + 4 KPI), Hồ sơ, Quản lý Cơ sở & Tài khoản con (`/tai-khoan/*`) | ✅ Hoàn thành |
-| **Đợt 3C** | [phase-03c-emissions-results-and-news.md](./phase-03c-emissions-results-and-news.md) | Toàn bộ màn hình nhập/sửa/xóa Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, Kết quả phát thải, Upload minh chứng Private Storage + Signed URL, Tin tức/Hướng dẫn/Chính sách | 📋 Spec chờ duyệt |
+| **Đợt 3C** | [phase-03c-emissions-results-and-news.md](./phase-03c-emissions-results-and-news.md) | Toàn bộ màn hình nhập/sửa/xóa Phạm vi 1 (4 trang), Phạm vi 2 (2 trang), Cây xanh, Kết quả phát thải, Upload minh chứng Private Storage + Signed URL, Tin tức/Hướng dẫn/Chính sách | ✅ Hoàn thành |
 
 ---
 
