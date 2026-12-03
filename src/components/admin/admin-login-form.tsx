@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, ShieldCheck, User } from "lucide-react";
+import { Eye, EyeOff, Lock, User } from "lucide-react";
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -58,11 +58,7 @@ export function AdminLoginForm() {
             className="h-11 w-auto object-contain"
             priority
           />
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Cổng Quản trị Hệ thống (Admin CMS)
-          </div>
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
+          <h1 className="mt-4 text-xl font-bold text-slate-900">
             Đăng nhập Quản trị viên
           </h1>
           <p className="mt-1 text-xs text-slate-500">

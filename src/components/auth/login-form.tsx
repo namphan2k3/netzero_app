@@ -4,18 +4,16 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 interface LoginFormProps {
   nextPath?: string;
   initialError?: string;
-  isMockMode: boolean;
 }
 
 export function LoginForm({
   nextPath = "/",
   initialError,
-  isMockMode,
 }: LoginFormProps) {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
@@ -64,12 +62,6 @@ export function LoginForm({
     }
   }
 
-  function fillDemoAccount() {
-    setIdentifier("customer-368@mock.netzero.local");
-    setPassword("123456");
-    setError(null);
-  }
-
   return (
     <div className="space-y-4">
       {error && (
@@ -78,24 +70,6 @@ export function LoginForm({
           className="rounded-xl border border-rose-300/60 bg-rose-950/75 px-4 py-2.5 text-caption-pill font-medium text-rose-100"
         >
           {error}
-        </div>
-      )}
-
-      {isMockMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/60 px-3.5 py-2 text-caption-min text-emerald-100">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-            <span>
-              Mẫu: <strong>customer-368@mock.netzero.local</strong>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={fillDemoAccount}
-            className="rounded-full bg-emerald-500 px-3 py-0.5 text-caption-min font-bold text-white transition hover:bg-emerald-400"
-          >
-            Điền nhanh
-          </button>
         </div>
       )}
 

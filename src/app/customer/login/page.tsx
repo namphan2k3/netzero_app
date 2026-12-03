@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 import { LoginForm } from "@/components/auth/login-form";
-import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Đăng nhập tài khoản",
@@ -22,7 +21,6 @@ export default function CustomerLoginPage({ searchParams }: LoginPageProps) {
       <LoginForm
         nextPath={searchParams.next}
         initialError={searchParams.error}
-        isMockMode={env.DATA_SOURCE === "mock"}
       />
     </AuthSplitShell>
   );
