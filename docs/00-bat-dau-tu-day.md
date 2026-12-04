@@ -10,7 +10,9 @@ Dự án viết lại hệ thống kiểm kê khí nhà kính **CIC NetZero (`ap
 | [docs/02-data-model.md](./02-data-model.md) | Ánh xạ 31 bảng MySQL cũ → Schema PostgreSQL `cic_netzero` |
 | [docs/03-kien-truc.md](./03-kien-truc.md) | Sơ đồ 4 lớp + GHG Engine + Lộ trình Cloud → Viettel Self-Host |
 | [docs/04-task-board.md](./04-task-board.md) | **Bảng theo dõi tiến độ trực tiếp** từ Giai đoạn 0 → Giai đoạn 5 |
+| [docs/05-design-system-va-style.md](./05-design-system-va-style.md) | **Hệ thống Thiết kế, Font `Inter`, Design Tokens & Chuẩn Giao diện 1:1** cho cả SaaS & Admin |
 | [docs/11-nhat-ky-update-production.md](./11-nhat-ky-update-production.md) | Nhật ký thay đổi DB, Env, Auth và vận hành Production |
+| [docs/12-bao-cao-kiem-thu-va-doi-chieu.md](./12-bao-cao-kiem-thu-va-doi-chieu.md) | **Báo cáo Kiểm thử E2E & Đối chiếu 1:1** toàn hệ thống |
 
 ## 2. Chạy nhanh ở máy local
 ```bash

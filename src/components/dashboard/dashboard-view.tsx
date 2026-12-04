@@ -160,21 +160,28 @@ export function DashboardView({
 
       {/* 4 KPI Cards matching app.netzero2050.vn (all 4 fit cleanly without clipping) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: Total Gradient Card */}
-        <article className="nz-card-total flex flex-col justify-between rounded-2xl p-5 text-center text-white shadow-md">
-          <div>
-            <p className="text-caption-pill font-bold text-white/95">
+        {/* Card 1: Total Gradient Card with union.png watermark */}
+        <article className="nz-card-total relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-center text-white shadow-md">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/union.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 top-2 h-24 w-auto opacity-25"
+          />
+          <div className="relative z-10">
+            <p className="text-body-std font-bold text-white/95">
               Tổng lượng khí thải
             </p>
             <p className="mt-2 text-heading-section font-black tracking-tight text-white">
               {formatViNumber(kpi.total, 2)}
             </p>
-            <p className="text-caption-min font-medium text-white/90">
+            <p className="text-body-sub font-medium text-white/95">
               tấn CO2e
             </p>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 pt-2 text-caption-min">
+          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 pt-2 text-caption-pill">
             <div>
               <p className="font-semibold text-white">Phạm vi 1</p>
               <div className="mt-1.5 h-1 w-full rounded-full bg-white/75" />
@@ -194,14 +201,14 @@ export function DashboardView({
         <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-caption-pill font-semibold text-sky-600">
+              <p className="text-body-sub font-semibold text-sky-600">
                 Phạm vi 1
               </p>
               <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-heading-card font-black text-slate-900">
+                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
                   {formatViNumber(kpi.scope1, 2)}
                 </span>
-                <span className="text-caption-min text-slate-600">tấn CO2e</span>
+                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
             </div>
             <MiniSparkline colorClass="bg-sky-500" />
@@ -213,14 +220,14 @@ export function DashboardView({
         <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-caption-pill font-semibold text-emerald-600">
+              <p className="text-body-sub font-semibold text-emerald-600">
                 Phạm vi 2
               </p>
               <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-heading-card font-black text-slate-900">
+                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
                   {formatViNumber(kpi.scope2, 2)}
                 </span>
-                <span className="text-caption-min text-slate-600">tấn CO2e</span>
+                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
             </div>
             <MiniSparkline colorClass="bg-emerald-500" />
@@ -228,21 +235,21 @@ export function DashboardView({
           <ScopeDeltaRow current={kpi.scope2} previous={kpi.prevScope2} />
         </article>
 
-        {/* Card 4: Scope 3 */}
+        {/* Card 4: Scope 3 (Legacy red #FF2222 accent) */}
         <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-caption-pill font-semibold text-cyan-600">
+              <p className="text-body-sub font-semibold text-scope-three">
                 Phạm vi 3
               </p>
               <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-heading-card font-black text-slate-900">
+                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
                   {formatViNumber(kpi.scope3, 2)}
                 </span>
-                <span className="text-caption-min text-slate-600">tấn CO2e</span>
+                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
             </div>
-            <MiniSparkline colorClass="bg-cyan-500" />
+            <MiniSparkline colorClass="bg-scope-three" />
           </div>
           <ScopeDeltaRow current={kpi.scope3} previous={kpi.prevScope3} />
         </article>

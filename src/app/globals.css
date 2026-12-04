@@ -114,6 +114,59 @@
   html.dark-theme header button:hover {
     @apply border-slate-600 bg-slate-800 text-slate-100;
   }
+
+  /* Legacy 1:1 Admin Panel visual alignment (Gentelella green #5cb246, #f7f7f7 canvas, bordered tables, crisp 14px text) */
+  .admin-workspace section.rounded-2xl {
+    @apply rounded border border-admin-border bg-white shadow-none;
+  }
+
+  .admin-workspace table {
+    @apply border-collapse border border-slate-300 text-sm;
+  }
+
+  .admin-workspace table thead tr {
+    @apply bg-admin-green text-white;
+  }
+
+  .admin-workspace table thead th {
+    @apply rounded-none border border-white/25 py-3 text-sm font-semibold;
+  }
+
+  .admin-workspace table tbody td {
+    @apply border border-slate-200 py-3 text-sm;
+  }
+
+  .admin-workspace table tbody tr:nth-child(even) {
+    @apply bg-admin-bg/70;
+  }
+
+  .admin-workspace .nz-btn-green {
+    background: #5cb246;
+    @apply rounded text-sm font-semibold text-white hover:bg-admin-green-dark;
+  }
+
+  .admin-workspace button.bg-sky-600,
+  .admin-workspace a.bg-sky-600 {
+    @apply rounded bg-admin-info text-sm font-semibold text-white hover:bg-admin-primary;
+  }
+
+  .admin-workspace button.bg-rose-600 {
+    @apply rounded bg-admin-danger text-sm font-semibold text-white hover:bg-rose-700;
+  }
+
+  .admin-workspace table .bg-emerald-100 {
+    @apply bg-admin-green-dark text-white;
+  }
+
+  .admin-workspace input[type="search"],
+  .admin-workspace select {
+    @apply rounded text-sm;
+  }
+
+  .saas-table-bordered th,
+  .saas-table-bordered td {
+    @apply border border-slate-200;
+  }
 }
 
 @keyframes nz-marquee {

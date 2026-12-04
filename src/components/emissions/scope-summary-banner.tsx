@@ -42,26 +42,24 @@ export function ScopeSummaryBanner({
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* Left: Green Gradient Cloud Total Card (1:1 legacy visual + Bug #2 fixed) */}
+        {/* Left: Green Gradient Cloud Total Card with legacy union.png watermark */}
         <div className="nz-card-total relative overflow-hidden rounded-2xl p-5 text-white shadow-sm lg:col-span-5">
-          {/* Decorative soft cloud silhouette */}
-          <svg
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/union.png"
+            alt=""
             aria-hidden="true"
-            viewBox="0 0 220 120"
-            className="pointer-events-none absolute -right-4 -top-2 h-32 w-48 opacity-15"
-            fill="currentColor"
-          >
-            <path d="M58 106h118a32 32 0 0 0 5-63.6A46 46 0 0 0 92 28a38 38 0 0 0-34 22.8A28 28 0 0 0 58 106Z" />
-          </svg>
+            className="pointer-events-none absolute right-2 top-2 h-28 w-auto opacity-25"
+          />
 
           <div className="relative z-10 flex h-full flex-col justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white/90">{metricLabel}</p>
+              <p className="text-base font-semibold text-white/95">{metricLabel}</p>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                 <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
                   {formatVnNumber(totalTco2e, 2)}
                 </span>
-                <span className="text-sm font-semibold text-white/95">
+                <span className="text-base font-semibold text-white/95">
                   tấn CO₂e
                 </span>
               </div>

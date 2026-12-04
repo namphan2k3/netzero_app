@@ -92,6 +92,10 @@
    - **Dark Mode Topbar Dropdowns (`globals.css`):** Khắc phục triệt để tương phản nền tối/chữ sáng cho dropdown Thông báo, dropdown Hỗ trợ và nút hover trên Header.
    - **`AdminRichTextEditor` & Mobile Admin (`admin-rich-text-editor.tsx`, `admin-articles-view.tsx`, `admin-customers-table.tsx`):** Gỡ chữ lặp `H2 H2`/`H3 H3`, đổi input Link sang `type="text"` tránh xung đột validation form, thêm nút bật/tắt `Slide` & `Trạng thái` trên Mobile `/admin/news`, cắt gọn email dài có `title` tooltip ở `/admin/customers`.
    - **Tìm kiếm Tin tức (`/tin-tuc`) & Sitemap Host/Port (`/sitemap.xml`):** Thêm ô `"Tìm kiếm tin tức..."` lọc trực tiếp theo tiêu đề/tóm tắt; `/sitemap.xml` tự nhận đúng host/port đang chạy (`localhost:3010`) thay vì cứng `:3000`.
+5. **Đợt Căn Chỉnh Giao Diện 1:1 Sát Bản Gốc & Đối Chiếu Trực Tiếp Bằng Chrome DevTools MCP (`2026-12-04`):**
+   - **Tài nguyên & Font:** Copy `zalo-img.png`, `union.png`, `user.png`; chuyển sang font **`Inter`** (`14px–16px` rõ nét); định nghĩa đầy đủ token màu gốc trong `tailwind.config.ts` & xuất bản `docs/05-design-system-va-style.md`.
+   - **Khách hàng SaaS (đối chiếu MCP trên `/`, `/ket-qua-phat-thai`, `/pham-vi-1/nguon-co-dinh`):** Hiện đủ nền mờ `background-dashboard.png`, watermark `union.png`, cụm 4 icon nổi gồm **Zalo**, Scope 3 đỏ `#FF2222`, bảng Kết quả kẻ đủ ô dọc–ngang + dòng `"HẤP THỤ TỪ CÂY XANH"` nền `#198754` chữ trắng, tiêu đề bảng tính toán chữ xanh lá `#5FB13A`.
+   - **Quản trị Admin (đối chiếu MCP trực tiếp với `app.netzero2050.vn/login` & ảnh chụp `/admin/users`):** Khớp 1:1 `/admin/login` nền tối `#121726`, Sidebar 2 nhóm `THÔNG TIN CHUNG` + `THÔNG TIN WEBSITE`, icon đồng bộ gốc, `Welcome, <username>` + `user.png`, Topbar `#EDEDED`, nền `#F7F7F7`, bảng kẻ ô dọc–ngang `#5CB246` chữ `14px`, nút `#5BC0DE`/`#D9534F`, chân trang `Net Zero - Admin Dashboard`.
 
 ---
 

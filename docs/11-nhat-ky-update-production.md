@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-04] Căn Chỉnh Giao Diện 1:1 Sát Bản Gốc (Cả Trang Khách Hàng & Quản Trị Admin) + Xuất Bản `docs/05-design-system-va-style.md`
+
+- **Đồng bộ Tài nguyên & Typography:** Copy 3 ảnh gốc (`zalo-img.png`, `union.png`, `user.png`) sang `public/images/`; chuyển font hệ thống sang **`Inter`** (`--font-inter`); khai báo đầy đủ design tokens chuẩn gốc trong `tailwind.config.ts` và quy tắc bảng kẻ ô `.admin-workspace` / `.saas-table-bordered` trong `src/app/globals.css`.
+- **Trang Khách hàng SaaS:** Nâng cỡ chữ Sidebar/Topbar/Footer/Bảng/Nút lên `14px–16px` rõ nét; bật nền mờ `background-dashboard.png` trên toàn bộ Dashboard, 7 màn hình tính phát thải & `/ket-qua-phat-thai`; gắn watermark `union.png` vào thẻ Tổng phát thải; bổ sung lại icon nổi **Zalo (`zalo-img.png`)** + nút `+` Mobile; đổi Scope 3 sang đỏ `#FF2222`; kẻ ô bảng Kết quả và tô dòng `"HẤP THỤ TỪ CÂY XANH"` xanh đậm `#198754` chữ trắng; tiêu đề bảng tính toán nền `#F3F4F6` chữ xanh lá `#5FB13A`.
+- **Trang Quản trị Admin:** Đổi `/admin/login` sang nền tối `#121726` chuẩn gốc; tách đúng 2 nhóm Sidebar **`THÔNG TIN CHUNG`** & **`THÔNG TIN WEBSITE`** (`Quản lý người dùng`, `Cài đặt`) với icon gốc (`Table2`, `User`, `Monitor`, `Users`, `Settings`), avatar `Welcome, <username>`, vạch dọc xanh lá active bên phải, Topbar `#EDEDED`, nền `#F7F7F7`, bảng kẻ ô dọc–ngang header `#5CB246` chữ `14px`, nút `Sửa`/`Xóa` chuẩn `#5BC0DE`/`#D9534F`, và chân trang `Net Zero - Admin Dashboard`.
+- **Xác minh đối chiếu trực tiếp bằng Chrome DevTools MCP (`app.netzero2050.vn` ↔ `localhost:3010`):** Chụp đối chiếu trực tiếp `/admin/login`, `/admin/users`, `/`, `/ket-qua-phat-thai`, `/pham-vi-1/nguon-co-dinh` — khớp sát gốc 1:1, `npm run ci:gate` (**19/19 bộ test / 84/84 tests PASS**) & `npm run build` (**PASS**). Đã xuất bản tài liệu style tại `docs/05-design-system-va-style.md`.
+
+---
+
 ## [2026-12-04] Kiểm Thử Tương Tác E2E Sâu Toàn Hệ Thống (Khách hàng SaaS + Quản trị Admin) – Vá 10 Lỗi Thực Tế & Cập Nhật `docs/12`
 
 - **Bảo mật & Nghiệp vụ:** Bật xác thực mật khẩu Admin trong chế độ `DATA_SOURCE=mock` (chặn mật khẩu sai `401`), chặn `Tổng số lượng bình < Số bình đã dùng` ở PCCC (`leak-pccc.ts`), khử trùng lặp `HFC-32`/`HFC-41` trong dropdown Môi chất lạnh (`workspace.ts`), hỗ trợ lọc đệ quy `emissionId` bao gồm cấp 4 XLNT tại `/admin/leakages` & `/admin/factors` (`admin-catalogs/service.ts`).

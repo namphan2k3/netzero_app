@@ -13,24 +13,19 @@ export interface AdminNavItem {
   href?: string;
   icon:
     | "dashboard"
-    | "fuel"
-    | "gas"
-    | "annual"
-    | "emission"
-    | "tree"
-    | "steel"
-    | "scope"
+    | "table"
     | "customer"
-    | "website";
+    | "website"
+    | "users"
+    | "settings";
   roles: readonly AdminRole[];
   implemented?: boolean;
   children?: AdminNavChild[];
 }
 
 /**
- * Cây menu 1:1 với sidebar của `https://app.netzero2050.vn/admin`
- * (bổ sung mục Tổng quan ở đầu để khắc phục lỗi HTTP 500 `/admin/dashboards` bản gốc).
- * 3 bảng hệ số liên kết (`factors`, `leakages`, `processes`) đi vào trực tiếp từ nút `Hệ số PT` trong `Quản lý loại hình phát thải`.
+ * Nhóm 1 – THÔNG TIN CHUNG: bám sát 1:1 sidebar của `https://app.netzero2050.vn/admin`
+ * (bổ sung Tổng quan ở đầu để khắc phục lỗi 500 `/admin/dashboards` bản cũ).
  */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
@@ -45,7 +40,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "fueles",
     label: "Quản lý nhiên liệu",
     href: "/admin/fueles",
-    icon: "fuel",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
@@ -53,7 +48,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "gases",
     label: "Quản lý hệ số GWP",
     href: "/admin/gases",
-    icon: "gas",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
@@ -61,7 +56,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "annuals",
     label: "Quản lý hệ số phát thải năm",
     href: "/admin/annuals",
-    icon: "annual",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
@@ -69,7 +64,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "emissions",
     label: "Quản lý loại hình phát thải",
     href: "/admin/emissions",
-    icon: "emission",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
@@ -77,7 +72,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "green_trees",
     label: "Quản lý hệ số hấp thụ cây",
     href: "/admin/green_trees",
-    icon: "tree",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
@@ -85,14 +80,14 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: "steels",
     label: "Quản lý hệ số QTSX thép",
     href: "/admin/steels",
-    icon: "steel",
+    icon: "table",
     roles: ["admin", "staff"],
     implemented: true,
   },
   {
     id: "scopes",
     label: "Quản lý phạm vi",
-    icon: "scope",
+    icon: "table",
     roles: ["admin", "staff"],
     children: [
       { label: "Phạm vi 1", href: "/admin/scopes?id=1", roles: ["admin", "staff"], implemented: true },
@@ -122,9 +117,29 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
       { label: "Quản lý meta description", href: "/admin/pages", roles: ["admin", "staff", "user"], implemented: true },
       { label: "Quản lý chuyển hướng", href: "/admin/redirects", roles: ["admin", "staff", "user"], implemented: true },
       { label: "Quản lý sitemap", href: "/admin/sitemaps", roles: ["admin"], implemented: true },
-      { label: "Quản lý người dùng", href: "/admin/users", roles: ["admin"], implemented: true },
-      { label: "Cài đặt", href: "/admin/info", roles: ["admin", "staff"], implemented: true },
     ],
+  },
+];
+
+/**
+ * Nhóm 2 – THÔNG TIN WEBSITE: tách riêng 1:1 theo sidebar gốc `master.blade.php`
+ */
+export const ADMIN_WEBSITE_INFO_ITEMS: AdminNavItem[] = [
+  {
+    id: "users",
+    label: "Quản lý người dùng",
+    href: "/admin/users",
+    icon: "users",
+    roles: ["admin"],
+    implemented: true,
+  },
+  {
+    id: "info",
+    label: "Cài đặt",
+    href: "/admin/info",
+    icon: "settings",
+    roles: ["admin", "staff"],
+    implemented: true,
   },
 ];
 

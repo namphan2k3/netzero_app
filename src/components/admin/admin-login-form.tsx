@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, User } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -80,180 +80,174 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-slate-100 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-xl sm:p-8">
-        <div className="mb-6 flex flex-col items-center text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-admin-login-bg px-4 py-10">
+      {/* Logo above box matching legacy login.blade.php */}
+      <div className="mb-5 text-center">
+        <Link href="/admin/login" className="inline-block">
           <Image
-            src="/images/logo-app-green.png"
+            src="/images/logo-app-white.png"
             alt="CIC NetZero 2050"
-            width={160}
-            height={44}
-            className="h-11 w-auto object-contain"
+            width={150}
+            height={52}
+            unoptimized
             priority
+            className="mx-auto h-12 w-auto object-contain"
           />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            Đăng nhập Quản trị viên
+        </Link>
+      </div>
+
+      {/* Crisp 400px White Metronic Card matching login.css 1:1 */}
+      <div className="w-full max-w-[400px] overflow-hidden rounded-md bg-white shadow-2xl">
+        <div className="px-7 pb-6 pt-6">
+          <h1 className="mb-5 text-center text-2xl font-normal text-admin-login-title">
+            {forgotMode ? "Quên mật khẩu" : "Đăng nhập"}
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Phiên đăng nhập quản trị tách biệt hoàn toàn với tài khoản doanh nghiệp.
-          </p>
-        </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
-          >
-            {error}
-          </div>
-        )}
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700"
+            >
+              {error}
+            </div>
+          )}
 
-        {forgotSuccess && (
-          <div
-            role="status"
-            className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
-          >
-            {forgotSuccess}
-          </div>
-        )}
+          {forgotSuccess && (
+            <div
+              role="status"
+              className="mb-4 rounded border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800"
+            >
+              {forgotSuccess}
+            </div>
+          )}
 
-        {forgotMode ? (
-          <form onSubmit={(e) => void handleForgotSubmit(e)} className="space-y-4">
-            <p className="text-xs text-slate-600">
-              Nhập email tài khoản quản trị để hệ thống cấp lại mật khẩu mới qua hộp thư.
-            </p>
-            <div>
-              <label
-                htmlFor="admin-forgot-email"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
-              >
-                Email quản trị <span className="text-rose-500">*</span>
-              </label>
+          {forgotMode ? (
+            <form onSubmit={(e) => void handleForgotSubmit(e)} className="space-y-4">
+              <p className="text-sm text-slate-600">
+                Nhập email quản trị để cấp lại mật khẩu
+              </p>
               <input
                 id="admin-forgot-email"
                 type="email"
                 required
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder="admin@cic.com.vn"
-                className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                placeholder="Email"
+                className="h-11 w-full rounded-sm border border-admin-login-input bg-admin-login-input px-3.5 text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:border-slate-400"
               />
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setForgotMode(false);
-                  setError(null);
-                  setForgotSuccess(null);
-                }}
-                className="h-10 flex-1 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Quay lại
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="nz-btn-green h-10 flex-1 rounded-xl text-xs font-semibold shadow-sm disabled:opacity-60"
-              >
-                {submitting ? "Đang gửi..." : "Lấy mật khẩu"}
-              </button>
-            </div>
-          </form>
-        ) : (
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div>
-            <label
-              htmlFor="admin-identifier"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              Tên đăng nhập hoặc Email <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="admin-identifier"
-                type="text"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="admin hoặc email quản trị"
-                className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              />
-            </div>
-          </div>
+              <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode(false);
+                    setError(null);
+                    setForgotSuccess(null);
+                  }}
+                  className="rounded-sm border border-admin-green-dark bg-white px-4 py-2 text-sm font-semibold text-admin-green-dark hover:bg-emerald-50"
+                >
+                  Quay lại
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-sm bg-admin-green-dark px-5 py-2 text-sm font-semibold uppercase text-white hover:bg-admin-green disabled:opacity-60"
+                >
+                  {submitting ? "Đang gửi..." : "Lấy mật khẩu"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+              <div>
+                <label htmlFor="admin-identifier" className="sr-only">
+                  Tên tài khoản
+                </label>
+                <input
+                  id="admin-identifier"
+                  type="text"
+                  required
+                  autoComplete="off"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Tên tài khoản"
+                  className="h-11 w-full rounded-sm border border-admin-login-input bg-admin-login-input px-3.5 text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:border-slate-400"
+                />
+              </div>
 
-          <div>
-            <label
-              htmlFor="admin-password"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              Mật khẩu <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="admin-password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nhập mật khẩu quản trị"
-                className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-10 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
+              <div className="relative">
+                <label htmlFor="admin-password" className="sr-only">
+                  Mật khẩu
+                </label>
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  autoComplete="off"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mật khẩu"
+                  className="h-11 w-full rounded-sm border border-admin-login-input bg-admin-login-input pl-3.5 pr-10 text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:border-slate-400"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
 
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <label className="flex items-center gap-2 text-slate-600">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-              />
-              Ghi nhớ đăng nhập
-            </label>
-            <button
-              type="button"
-              onClick={() => {
-                setForgotMode(true);
-                setError(null);
-                setForgotSuccess(null);
-              }}
-              className="font-semibold text-emerald-700 hover:underline"
-            >
-              Quên mật khẩu?
-            </button>
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="nz-btn-green h-10 w-full rounded-xl text-sm font-semibold shadow-sm disabled:opacity-60"
-          >
-            {submitting ? "Đang xác thực..." : "Đăng nhập quản trị"}
-          </button>
-        </form>
-        )}
-
-        <div className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
-          <Link
-            href="/customer/login"
-            className="font-semibold text-emerald-700 hover:underline"
-          >
-            ← Quay lại cổng đăng nhập Doanh nghiệp
-          </Link>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-sm bg-admin-green-dark px-5 py-2.5 text-sm font-semibold uppercase text-white transition hover:bg-admin-green disabled:opacity-60"
+                >
+                  {submitting ? "Đang xác thực..." : "Đăng nhập"}
+                </button>
+                <label className="flex items-center gap-1.5 text-sm text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-4 w-4 rounded-sm border-slate-300 text-admin-green-dark focus:ring-admin-green"
+                  />
+                  Ghi nhớ
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode(true);
+                    setError(null);
+                    setForgotSuccess(null);
+                  }}
+                  className="text-sm text-slate-600 hover:text-admin-green-dark hover:underline"
+                >
+                  Quên mật khẩu?
+                </button>
+              </div>
+            </form>
+          )}
         </div>
+
+        {/* Dark footer bar matching legacy login.blade.php */}
+        <div className="bg-admin-login-footer py-4 text-center">
+          <span className="text-sm font-semibold uppercase tracking-wide text-slate-200">
+            WELCOME TO LOGIN ADMIN
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-5 text-center text-caption-pill text-slate-400">
+        <p>{new Date().getFullYear()} © Công ty Cổ phần Công nghệ và Tư vấn CIC</p>
+        <Link
+          href="/customer/login"
+          className="mt-2 inline-block text-admin-login-title hover:underline"
+        >
+          ← Quay lại cổng đăng nhập Doanh nghiệp
+        </Link>
       </div>
     </div>
   );

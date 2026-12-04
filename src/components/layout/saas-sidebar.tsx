@@ -75,10 +75,10 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
           </button>
         </div>
 
-        {/* Menu Tree matching left_menu.blade.php */}
+        {/* Menu Tree matching left_menu.blade.php (15-16px clear legacy typography) */}
         <nav
           aria-label="Điều hướng chính"
-          className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-6 text-caption-pill"
+          className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-6 text-body-sub"
         >
           <Link
             href="/"
@@ -146,7 +146,7 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
                           <Link
                             href={c.href}
                             onClick={onClose}
-                            className={`block rounded-lg px-2.5 py-1.5 text-caption-min transition ${
+                            className={`block rounded-lg px-2.5 py-2 text-body-sub transition ${
                               pathname.startsWith(c.href)
                                 ? "bg-emerald-50 font-semibold text-brand-primary"
                                 : "text-slate-600 hover:bg-slate-100 hover:text-brand-primary"
@@ -187,7 +187,7 @@ export function SaasSidebar({ open, onClose }: SaasSidebarProps) {
                           <Link
                             href={c.href}
                             onClick={onClose}
-                            className={`block rounded-lg px-2.5 py-1.5 text-caption-min transition ${
+                            className={`block rounded-lg px-2.5 py-2 text-body-sub transition ${
                               pathname.startsWith(c.href)
                                 ? "bg-emerald-50 font-semibold text-brand-primary"
                                 : "text-slate-600 hover:bg-slate-100 hover:text-brand-primary"

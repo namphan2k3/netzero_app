@@ -404,18 +404,18 @@ export function SaasTopbar({
                 {getInitials(user.fullName)}
               </span>
             )}
-            <span className="hidden max-w-[130px] truncate text-caption-pill font-semibold text-slate-800 sm:inline">
+            <span className="hidden max-w-[150px] truncate text-body-sub font-semibold text-slate-800 sm:inline">
               {user.fullName}
             </span>
           </button>
 
           {openMenu === "account" && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+            <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
               <div className="space-y-0.5">
                 <Link
                   href="/tai-khoan"
                   onClick={() => setOpenMenu(null)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-caption-pill font-medium text-slate-800 hover:bg-slate-100"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sub font-medium text-slate-800 hover:bg-slate-100"
                 >
                   <User className="h-4 w-4 text-slate-600" aria-hidden="true" />
                   <span>Thông tin</span>

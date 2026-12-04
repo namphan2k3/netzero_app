@@ -189,7 +189,7 @@ export function InventoryTable({
       <div className="hidden overflow-x-auto lg:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-emerald-50/80 text-xs font-bold uppercase tracking-wide text-slate-700">
+            <tr className="border-b border-slate-200 bg-slate-100 text-sm font-semibold text-brand-lime">
               <th className="w-10 px-3 py-3 text-center">
                 <input
                   type="checkbox"

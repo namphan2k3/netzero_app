@@ -17,7 +17,7 @@ export function SaasFooter({
 
   return (
     <footer className="mt-auto px-4 py-5 sm:px-6">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 text-caption-min text-slate-700">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 text-body-sub text-slate-700">
         <Image
           src={logoUrl}
           alt="Logo CIC"

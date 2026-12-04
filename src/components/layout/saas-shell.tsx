@@ -15,10 +15,11 @@ interface SaasShellProps {
 
 export function SaasShell({
   context,
-  withDashboardBg = false,
+  withDashboardBg = true,
   children,
 }: SaasShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileSocialOpen, setMobileSocialOpen] = useState(false);
 
   return (
     <div
@@ -47,56 +48,86 @@ export function SaasShell({
         />
       </div>
 
-      {/* Floating Right Social Icons matching app.netzero2050.vn */}
-      <div className="fixed bottom-12 right-2.5 z-20 hidden flex-col gap-2 sm:flex">
-        <a
-          href={context.branding?.facebookUrl || "https://www.facebook.com/netzero2050CIC/"}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Facebook CIC NetZero"
-          className="transition hover:scale-105"
+      {/* Floating Right Social Icons matching app.netzero2050.vn (Facebook, Zalo, YouTube, LinkedIn) */}
+      <div className="fixed bottom-12 right-2.5 z-20 flex flex-col items-center gap-2">
+        <div
+          className={`flex-col gap-2 ${
+            mobileSocialOpen ? "flex" : "hidden sm:flex"
+          }`}
         >
-          <Image
-            src="/images/facebook-img.png"
-            alt="Facebook"
-            width={34}
-            height={34}
-            unoptimized
-            className="h-8 w-8 rounded-full shadow-md"
-          />
-        </a>
-        <a
-          href={context.branding?.youtubeUrl || "https://www.youtube.com/@congtycpcongnghevatuvancic6186"}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="YouTube CIC"
-          className="transition hover:scale-105"
+          <a
+            href={context.branding?.facebookUrl || "https://www.facebook.com/netzero2050CIC/"}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Facebook CIC NetZero"
+            className="transition hover:scale-105"
+          >
+            <Image
+              src="/images/facebook-img.png"
+              alt="Facebook"
+              width={36}
+              height={36}
+              unoptimized
+              className="h-9 w-9 rounded-full shadow-md"
+            />
+          </a>
+          <a
+            href="https://zalo.me/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Zalo CIC NetZero"
+            className="transition hover:scale-105"
+          >
+            <Image
+              src="/images/zalo-img.png"
+              alt="Zalo"
+              width={36}
+              height={36}
+              unoptimized
+              className="h-9 w-9 rounded-full shadow-md"
+            />
+          </a>
+          <a
+            href={context.branding?.youtubeUrl || "https://www.youtube.com/@congtycpcongnghevatuvancic6186"}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="YouTube CIC"
+            className="transition hover:scale-105"
+          >
+            <Image
+              src="/images/youtube-img.png"
+              alt="YouTube"
+              width={36}
+              height={36}
+              unoptimized
+              className="h-9 w-9 rounded-full shadow-md"
+            />
+          </a>
+          <a
+            href={context.branding?.linkedinUrl || "https://www.linkedin.com/"}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn CIC"
+            className="transition hover:scale-105"
+          >
+            <Image
+              src="/images/linkedin-img.png"
+              alt="LinkedIn"
+              width={36}
+              height={36}
+              unoptimized
+              className="h-9 w-9 rounded-full shadow-md"
+            />
+          </a>
+        </div>
+        <button
+          type="button"
+          aria-label="Mở liên kết mạng xã hội"
+          onClick={() => setMobileSocialOpen((v) => !v)}
+          className="nz-btn-green flex h-9 w-9 items-center justify-center rounded-full text-lg font-bold shadow-lg sm:hidden"
         >
-          <Image
-            src="/images/youtube-img.png"
-            alt="YouTube"
-            width={34}
-            height={34}
-            unoptimized
-            className="h-8 w-8 rounded-full shadow-md"
-          />
-        </a>
-        <a
-          href={context.branding?.linkedinUrl || "https://www.linkedin.com/"}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="LinkedIn CIC"
-          className="transition hover:scale-105"
-        >
-          <Image
-            src="/images/linkedin-img.png"
-            alt="LinkedIn"
-            width={34}
-            height={34}
-            unoptimized
-            className="h-8 w-8 rounded-full shadow-md"
-          />
-        </a>
+          {mobileSocialOpen ? "×" : "+"}
+        </button>
       </div>
     </div>
   );

@@ -329,19 +329,19 @@ export function ScopeWorkspaceShell({
                     onClick={() =>
                       notify("info", "Đang tải tệp Excel mẫu có sẵn danh sách thả xuống...")
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-emerald-100"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary bg-white px-3.5 py-2 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
                   >
-                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    <FileSpreadsheet className="h-4 w-4" />
                     Tải file mẫu
                   </a>
                   <button
                     type="button"
                     disabled={writableCompanies.length === 0}
                     onClick={() => setImportOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <Upload className="h-3.5 w-3.5" />
-                    Import
+                    <Upload className="h-4 w-4" />
+                    Import Excel
                   </button>
                 </div>
               ) : null}
