@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Loader2, Pencil, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
+import { resolvePublicAssetUrl } from "@/lib/format";
 import type { CompanyWithMembership } from "@/features/companies/schema";
 import { CompaniesList } from "./companies-list";
 
@@ -207,7 +208,7 @@ export function CompaniesManager({
                 className="relative h-20 w-20 rounded-full border border-slate-200 bg-slate-50 shadow-sm"
               >
                 <Image
-                  src={form.logoUrl || "/images/avatar.png"}
+                  src={resolvePublicAssetUrl(form.logoUrl) || "/images/avatar.png"}
                   alt="Logo cơ sở"
                   width={80}
                   height={80}

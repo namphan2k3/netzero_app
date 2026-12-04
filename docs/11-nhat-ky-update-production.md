@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-04] Đồng Bộ 1:1 Toàn Bộ 13 File Excel Xuất Ra (Logo, 26 Cột A–Z, Độ Rộng Cột, Option) & Toàn Bộ Ảnh Tin Tức / Uploads
+
+- **Ảnh Tin tức, Nội dung CKEditor, Banner & Logo Công ty (35 tệp ảnh thật):**
+  - Đồng bộ toàn bộ 28 tệp trong `public/images/uploads/{news,contents,terms,scopes,banners}` + 2 logo cơ sở (`public/images/companies/*`) + `default-image.jpg` từ bản gốc sang `netzero-web`, gắn đủ phần mở rộng `.jpg`/`.png` cho 11 tệp không đuôi (tránh bị header `X-Content-Type-Options: nosniff` chặn MIME).
+  - Nâng cấp `resolvePublicAssetUrl` (`src/lib/format.ts`), `resolveSafePublicImageUrl` & `sanitizeArticleHtml` (`src/features/articles/sanitize.ts`) để tự động viết lại ảnh CKEditor `https://app.netzero2050.vn/public/images/...` → `/images/...`, chuẩn hóa đường dẫn không đuôi, bổ sung thumbnail cho `/tin-tuc` (`news-list-view.tsx`), sửa hiển thị đủ cả 2 banner đăng nhập (`public-site-settings.ts`), sửa `<Image>` logo cơ sở (`companies-manager.tsx`), và thêm rewrite `/public/images/:path*` + `remotePatterns` Google/Facebook vào `next.config.mjs`.
+- **Đồng bộ 1:1 toàn bộ 13 File Excel Xuất Ra:**
+  - **Results Excel (`src/features/reports/results-excel.ts`):** Nhúng **Logo công ty** (fallback `logo-app-green.png`) qua `workbook.addImage(...)` trên cả sheet `Tổng hợp` (`A1`) & `Chi tiết nguồn phát thải` (`G1`, kích thước 130×76 khớp `ResultsExcelExport.php`); mở rộng bảng chi tiết từ 24 → **26 cột `A–Z`** (khôi phục cột `C: Khách hàng`, tách riêng `Y: Loại` & `Z: Tăng trưởng`, đổi `Gỗ mềm` → **`Lá kim`**); đổi tên file chuẩn `{slug}{-year}.xlsx`.
+  - **Admin Customers Excel (`customers-excel.ts`):** Đồng bộ nền tiêu đề `#5CB85C`, viền `#D0D0D0`, tự động giãn chiều cao dòng nhiều cơ sở/account, mở rộng maxWidth lên `56`, đổi tên file chuẩn `danh-sach-khach-hang-{dd-mm-YYYY}.xlsx`.
+  - **11 Mẫu Import Excel (`src/features/spreadsheets/`):** Nâng `maxWidth` từ `42` → **`62–64`** tránh cắt/gãy tiêu đề dài; khôi phục **Đốt cố định/Di động** 11 cột `A–K` + đủ toàn bộ nhiên liệu hoạt động; khôi phục **MCL** 14 cột `A–N` (thêm `E: Số lượng sử dụng`) + cột giải thích `Option` trên `ThamChiếu`; **sửa lỗi đảo ngược Option 1/2 ở PCCC** trong cả template lẫn importer (`Option 1` = tự nhập %, `Option 2` = mặc định 5%); bổ sung cột giải thích `Option` ở `XLNT`; chuẩn hóa nhãn & 2 dòng mẫu ở **Thép, Than, Điện, Hơi, Cây xanh (`Lá kim`)** và toàn bộ 11 tên file `mau-import-*.xlsx`.
+- **Kiểm thử:** Cập nhật `tests/unit/phase4b-reports.test.ts` xác minh logo nhúng (`wb.model.media.length >= 1`), 26 cột chi tiết `A–Z`, và kiểm thử live trình duyệt `/tin-tuc`, `/bai-viet/[slug]`, `/admin/news`, `/admin/guides`, `/customer/login` (0 ảnh 404).
+
+---
+
 ## [2026-12-04] Tích Hợp Direct Google & Facebook OAuth 2.0 (Tái Sử Dụng 1:1 Ứng Dụng OAuth Bản Gốc)
 
 - **Kiến trúc Direct OAuth 2.0 (`src/lib/auth/direct-oauth.ts`, `src/features/customers/oauth.service.ts`):**

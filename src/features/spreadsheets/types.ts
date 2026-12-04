@@ -26,57 +26,57 @@ export const SPREADSHEET_META: Record<
 > = {
   fixed: {
     label: "Phạm vi 1 – Nguồn cố định",
-    fileSlug: "mau-nhap-lieu-nguon-co-dinh",
+    fileSlug: "mau-import-nguon-co-dinh",
     scopeSlug: "nguon-co-dinh",
   },
   mobile: {
     label: "Phạm vi 1 – Nguồn di động",
-    fileSlug: "mau-nhap-lieu-nguon-di-dong",
+    fileSlug: "mau-import-nguon-di-dong",
     scopeSlug: "nguon-di-dong",
   },
   "leak-mcl": {
     label: "Phạm vi 1 – Rò rỉ Môi chất lạnh (MCL)",
-    fileSlug: "mau-nhap-lieu-ro-ri-mcl",
+    fileSlug: "mau-import-nguon-ro-ri-moi-chat-lanh",
     scopeSlug: "nguon-ro-ri",
   },
   "leak-pccc": {
     label: "Phạm vi 1 – Rò rỉ Bình chữa cháy CO₂ (PCCC)",
-    fileSlug: "mau-nhap-lieu-ro-ri-pccc",
+    fileSlug: "mau-import-nguon-ro-ri-binh-chua-chay",
     scopeSlug: "nguon-ro-ri",
   },
   "leak-xlnt": {
     label: "Phạm vi 1 – Rò rỉ Xử lý nước thải (XLNT)",
-    fileSlug: "mau-nhap-lieu-ro-ri-xlnt",
+    fileSlug: "mau-import-nguon-ro-ri-xu-ly-nuoc-thai",
     scopeSlug: "nguon-ro-ri",
   },
   "process-cement": {
     label: "Phạm vi 1 – Sản xuất xi măng (12 tháng)",
-    fileSlug: "mau-nhap-lieu-san-xuat-xi-mang",
+    fileSlug: "mau-import-san-xuat-xi-mang",
     scopeSlug: "phat-thai-tu-qua-trinh-san-xuat",
   },
   "process-steel": {
     label: "Phạm vi 1 – Sản xuất thép (4 giai đoạn)",
-    fileSlug: "mau-nhap-lieu-san-xuat-thep",
+    fileSlug: "mau-import-san-xuat-thep",
     scopeSlug: "phat-thai-tu-qua-trinh-san-xuat",
   },
   "process-coal": {
     label: "Phạm vi 1 – Khai thác than",
-    fileSlug: "mau-nhap-lieu-khai-thac-than",
+    fileSlug: "mau-import-khai-thac-than",
     scopeSlug: "phat-thai-tu-qua-trinh-san-xuat",
   },
   electricity: {
     label: "Phạm vi 2 – Điện đã mua",
-    fileSlug: "mau-nhap-lieu-dien-da-mua",
+    fileSlug: "mau-import-phat-thai-dien",
     scopeSlug: "phat-thai-gian-tiep-dien",
   },
   steam: {
     label: "Phạm vi 2 – Năng lượng hơi",
-    fileSlug: "mau-nhap-lieu-nang-luong-hoi",
+    fileSlug: "mau-import-phat-thai-hoi",
     scopeSlug: "phat-thai-gian-tiep-hoi",
   },
   "green-tree": {
     label: "Hấp thụ từ cây xanh",
-    fileSlug: "mau-nhap-lieu-cay-xanh",
+    fileSlug: "mau-import-hap-thu-cay-xanh",
     scopeSlug: "hap-thu-tu-cay-xanh",
   },
 };
@@ -98,7 +98,7 @@ export interface ImportParseContext {
   writableCompanies: Array<{ id: string; name: string }>;
 }
 
-export const STATUS_OPTIONS = ["Hoàn thiện", "Bản Nháp"] as const;
+export const STATUS_OPTIONS = ["Bản Nháp", "Hoàn Thiện"] as const;
 export const YES_NO_OPTIONS = ["Có", "Không"] as const;
 export const COMBUSTION_UNITS = [
   "Nghìn tấn",
@@ -106,5 +106,5 @@ export const COMBUSTION_UNITS = [
   "Nghìn m3",
   "TJ",
 ] as const;
-export const TREE_TYPES_VN = ["Gỗ cứng", "Gỗ mềm"] as const;
+export const TREE_TYPES_VN = ["Gỗ cứng", "Lá kim"] as const;
 export const TREE_GROWTH_VN = ["Thấp", "Trung bình", "Cao"] as const;

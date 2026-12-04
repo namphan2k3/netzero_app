@@ -14,14 +14,12 @@ function refRange(col: string, count: number): string {
 
 function getTemplateDates() {
   const today = new Date();
-  const nextMonth = new Date(
-    today.getFullYear(),
-    today.getMonth() + 1,
-    today.getDate(),
-  );
+  const plus1 = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const plus2 = new Date(today.getFullYear(), today.getMonth() + 2, today.getDate());
   return {
     d1: formatVnTemplateDate(today),
-    d2: formatVnTemplateDate(nextMonth),
+    d2: formatVnTemplateDate(plus1),
+    d3: formatVnTemplateDate(plus2),
   };
 }
 
@@ -53,19 +51,21 @@ export function buildLeakMclTemplateWorkbook(
   const gwpNames = gwps.map((g) => g.name);
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
-  const { d1, d2 } = getTemplateDates();
+  const { d1, d2, d3 } = getTemplateDates();
 
+  // Exact 14 columns A..N matching LeakMCLSourceDataSheet.php
   buildStandardDataSheet(wb, {
     headers: [
       "Nguồn phát thải",
       "Hệ số GWP",
-      "Loại môi chất lạnh",
+      "Loại khí",
       "Cơ sở",
-      "Option (1: Nạp thêm | 2: Thiết bị)",
-      "Lượng nạp thêm trong năm (Kg)",
-      "Lượng lắp đặt mới (Kg)",
-      "Lượng có trong hệ thống (Kg)",
-      "Lượng thải bỏ (Kg)",
+      "Số lượng sử dụng",
+      "Option",
+      "Lượng nạp thêm trong năm",
+      "Lượng lắp đặt mới",
+      "Lượng có trong hệ thống",
+      "Lượng thải bỏ",
       "Ngày từ",
       "Ngày đến",
       "Ghi chú",
@@ -74,54 +74,63 @@ export function buildLeakMclTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         uniqueGases[0] ?? "R-410A",
         companyNames[0] ?? "",
         1,
-        10,
+        1,
+        100,
         "",
         "",
         "",
         d1,
         d2,
-        "Option 1 – Thống kê theo lượng nạp thêm",
+        "",
         STATUS_OPTIONS[0],
       ],
       [
         emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR5",
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
         uniqueGases[0] ?? "R-410A",
         companyNames[0] ?? "",
+        1,
         2,
         "",
         50,
         200,
         30,
         d1,
-        d2,
-        "Option 2 – Thống kê theo lượng MCL của thiết bị",
+        d3,
+        "",
         STATUS_OPTIONS[1],
       ],
     ],
-    numericCols: [5, 6, 7, 8, 9],
-    dateCols: [10, 11],
-    leftAlignCols: [1, 3, 4, 12],
+    numericCols: [5, 6, 7, 8, 9, 10],
+    dateCols: [11, 12],
+    leftAlignCols: [1, 3, 4, 13],
     validations: [
       { colIndex: 1, formula: refRange("A", emissionNames.length) },
       { colIndex: 2, formula: refRange("B", gwpNames.length) },
       { colIndex: 3, formula: refRange("C", uniqueGases.length) },
       { colIndex: 4, formula: refRange("D", companyNames.length) },
-      { colIndex: 5, formula: '"1,2"' },
-      { colIndex: 13, formula: refRange("E", statusNames.length) },
+      { colIndex: 6, formula: '"1,2"' },
+      { colIndex: 14, formula: refRange("E", statusNames.length) },
     ],
   });
 
   buildReferenceSheet(wb, [
-    { header: "Nguồn phát thải", values: emissionNames },
-    { header: "Hệ số GWP", values: gwpNames },
-    { header: "Loại môi chất lạnh", values: uniqueGases },
+    { header: "Tên nguồn", values: emissionNames },
+    { header: "GWP", values: gwpNames },
+    { header: "Loại khí", values: uniqueGases },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
+    {
+      header: "Option",
+      values: [
+        "Option 1: Giá trị G không được trống",
+        "Option 2: Giá trị H, I, J không được trống",
+      ],
+    },
   ]);
 
   return wb;
@@ -142,15 +151,16 @@ export function buildLeakPcccTemplateWorkbook(
   const gwpNames = gwps.map((g) => g.name);
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
-  const { d1, d2 } = getTemplateDates();
+  const { d1, d2, d3 } = getTemplateDates();
 
+  // Exact 12 columns A..L & legacy Option semantics (1: custom %, 2: default 5%)
   buildStandardDataSheet(wb, {
     headers: [
       "Nguồn phát thải",
       "Hệ số GWP",
       "Cơ sở",
-      "Option (1: Mặc định 5% | 2: Tự nhập)",
-      "Hệ số rò rỉ (%)",
+      "Option",
+      "Hệ số rò rỉ",
       "Loại bình (Kg)",
       "Tổng số lượng bình",
       "Số bình đã dùng",
@@ -162,30 +172,30 @@ export function buildLeakPcccTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         companyNames[0] ?? "",
         1,
         5,
-        5,
+        10,
         20,
-        2,
+        15,
         d1,
         d2,
-        "Option 1 – Hệ số rò rỉ mặc định 5%",
+        "",
         STATUS_OPTIONS[0],
       ],
       [
         emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR5",
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
         companyNames[0] ?? "",
         2,
-        3.5,
-        8,
+        5,
+        10,
+        20,
         15,
-        1,
         d1,
-        d2,
-        "Option 2 – Tự nhập hệ số rò rỉ",
+        d3,
+        "",
         STATUS_OPTIONS[1],
       ],
     ],
@@ -202,10 +212,17 @@ export function buildLeakPcccTemplateWorkbook(
   });
 
   buildReferenceSheet(wb, [
-    { header: "Nguồn phát thải", values: emissionNames },
-    { header: "Hệ số GWP", values: gwpNames },
+    { header: "Tên nguồn", values: emissionNames },
+    { header: "GWP", values: gwpNames },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
+    {
+      header: "Option",
+      values: [
+        "Option 1: Hệ số rò rỉ nhập vào theo %",
+        "Option 2: Hệ số rò rỉ là 5%",
+      ],
+    },
   ]);
 
   return wb;
@@ -246,16 +263,16 @@ export function buildLeakXlntTemplateWorkbook(
       "Cơ sở",
       "Loại nước thải",
       "Hình thức xử lý nước thải",
-      "Option (1: Có quan trắc | 2: Nhân sự)",
+      "Option",
       "BOD đầu vào (mg/l)",
       "BOD đầu ra (mg/l)",
       "N (amoni) đầu vào (mg/l)",
       "N (amoni) đầu ra (mg/l)",
-      "Tổng lượng nước thải xử lý (m³)",
+      "Tổng lượng nước thải xử lý trong kỳ (m³)",
       "Tổng số nhân viên nhà máy",
       "Ngày công làm việc trong năm",
       "Số giờ làm việc trong ngày",
-      "Hệ số BOD bình quân đầu người",
+      "Hệ số (BOD bình quân đầu người)",
       "Ngày từ",
       "Ngày đến",
       "Ghi chú",
@@ -264,7 +281,7 @@ export function buildLeakXlntTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         companyNames[0] ?? "",
         parentNames[0] ?? "",
         childNames[0] ?? "",
@@ -280,12 +297,12 @@ export function buildLeakXlntTemplateWorkbook(
         40,
         d1,
         d2,
-        "Option 1 – Có quan trắc BOD & Amoni",
+        "",
         STATUS_OPTIONS[0],
       ],
       [
         emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR5",
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
         companyNames[0] ?? "",
         parentNames[0] ?? "",
         childNames[0] ?? "",
@@ -295,13 +312,13 @@ export function buildLeakXlntTemplateWorkbook(
         0,
         0,
         0,
-        150,
-        260,
+        100,
+        100,
         8,
         40,
         d1,
         d2,
-        "Option 2 – Ước tính theo nhân sự",
+        "",
         STATUS_OPTIONS[1],
       ],
     ],
@@ -320,12 +337,19 @@ export function buildLeakXlntTemplateWorkbook(
   });
 
   buildReferenceSheet(wb, [
-    { header: "Nguồn phát thải", values: emissionNames },
-    { header: "Hệ số GWP", values: gwpNames },
+    { header: "Tên nguồn", values: emissionNames },
+    { header: "GWP", values: gwpNames },
     { header: "Loại nước thải", values: parentNames },
     { header: "Hình thức xử lý nước thải", values: childNames },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
+    {
+      header: "Option",
+      values: [
+        "Option 1: Các cột G, H, I, J, K không được trống",
+        "Option 2: Các cột L, M, N, O không được trống",
+      ],
+    },
   ]);
 
   return wb;

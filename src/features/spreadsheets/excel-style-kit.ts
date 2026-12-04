@@ -238,7 +238,7 @@ export function buildReferenceSheet(
     });
   }
 
-  applySmartColumnWidths(sheet, { minWidth: 18, maxWidth: 44 });
+  applySmartColumnWidths(sheet, { minWidth: 18, maxWidth: 64 });
   return sheet;
 }
 
@@ -410,8 +410,8 @@ export function buildStandardDataSheet(
   }
 
   applySmartColumnWidths(sheet, {
-    minWidth: 15,
-    maxWidth: 42,
+    minWidth: 16,
+    maxWidth: 62,
     dropdownCols: dropdownColSet,
     fixedWidths: spec.minWidths,
   });

@@ -117,7 +117,7 @@ export const reportsService = {
       companyNamesById[entry.company.id] = entry.company.name;
     }
 
-    const [reportData, siteCopy] = await Promise.all([
+    const [reportData, siteCopy, currentCustomer] = await Promise.all([
       emissionsService.getResultsReportData({
         companyIds,
         year: params.year ?? null,
@@ -125,7 +125,14 @@ export const reportsService = {
         scopeId: params.scopeId ?? null,
       }),
       resolveExportSiteSettings(),
+      customersService.getById(params.customerId),
     ]);
+
+    const customerNamesById: Record<string, string> = {};
+    if (currentCustomer) {
+      customerNamesById[currentCustomer.id] =
+        currentCustomer.full_name || currentCustomer.username || currentCustomer.email;
+    }
 
     if (!siteCopy.exportEnabled) {
       throw new AuthGuardError(
@@ -163,6 +170,7 @@ export const reportsService = {
       footerNote: siteCopy.footerNote,
       exportedAt,
       companyNamesById,
+      customerNamesById,
     };
 
     const slug = slugifyAsciiFilename(c.name);
@@ -225,7 +233,7 @@ export const reportsService = {
     });
     return {
       buffer,
-      filename: `bao-cao-chi-tiet-${slug}${yearSuffix}.xlsx`,
+      filename: `${slug}${yearSuffix}.xlsx`,
       contentType: XLSX_MIME,
     };
   },
@@ -277,7 +285,10 @@ export const reportsService = {
     );
 
     const buffer = await buildAdminCustomersExcelBuffer(rows);
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
     logger.info("Exported admin customers directory Excel", {
       module: "reports",
       action: "exportAdminCustomers",
@@ -288,7 +299,7 @@ export const reportsService = {
 
     return {
       buffer,
-      filename: `danh-sach-khach-hang-netzero-${today}.xlsx`,
+      filename: `danh-sach-khach-hang-${dd}-${mm}-${yyyy}.xlsx`,
       contentType: XLSX_MIME,
     };
   },

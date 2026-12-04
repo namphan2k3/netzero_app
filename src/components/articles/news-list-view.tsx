@@ -9,6 +9,7 @@ interface NewsItem {
   title: string;
   slug: string;
   summary: string | null;
+  imageUrl?: string | null;
   externalLink: string | null;
   hasContent: boolean;
   createdAt: string;
@@ -122,31 +123,41 @@ export function NewsListView() {
                   /^https?:\/\//i.test(item.externalLink),
               );
               const cardBody = (
-                <>
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="inline-flex items-center gap-1.5 text-base font-bold leading-snug text-brand-primary">
-                      <span>{item.title}</span>
-                      {useExternal && (
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      )}
-                    </h2>
-                    {!item.isRead ? (
-                      <span
-                        title="Chưa đọc"
-                        className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-primary"
-                      />
-                    ) : null}
-                  </div>
-                  {item.summary ? (
-                    <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">
-                      {item.summary}
-                    </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                  {item.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="h-24 w-full shrink-0 rounded-lg border border-slate-200 object-cover sm:w-36"
+                    />
                   ) : null}
-                  <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
-                    <span>{formatDateTimeVn(item.createdAt)}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <h2 className="inline-flex items-center gap-1.5 text-base font-bold leading-snug text-brand-primary">
+                        <span>{item.title}</span>
+                        {useExternal && (
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                      </h2>
+                      {!item.isRead ? (
+                        <span
+                          title="Chưa đọc"
+                          className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-primary"
+                        />
+                      ) : null}
+                    </div>
+                    {item.summary ? (
+                      <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">
+                        {item.summary}
+                      </p>
+                    ) : null}
+                    <div className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
+                      <Clock className="h-3.5 w-3.5" />
+                      <span>{formatDateTimeVn(item.createdAt)}</span>
+                    </div>
                   </div>
-                </>
+                </div>
               );
 
               if (useExternal) {

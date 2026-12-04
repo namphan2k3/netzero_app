@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import ExcelJS from "exceljs";
 import {
   applySmartColumnWidths,
@@ -6,6 +8,7 @@ import {
   smartNumericFormat,
   THIN_BORDER,
 } from "@/features/spreadsheets/excel-style-kit";
+import { resolvePublicAssetUrl } from "@/lib/format";
 import { formatReportVnDate, type ResultsReportInput } from "./types";
 
 const SUMMARY_SHEET_NAME = "Tổng hợp";
@@ -13,7 +16,7 @@ const DETAIL_SHEET_NAME = "Chi tiết nguồn phát thải";
 
 function formatTreeType(code: string | null): string {
   if (code === "hard_wood") return "Gỗ cứng";
-  if (code === "coniferous") return "Gỗ mềm";
+  if (code === "coniferous") return "Lá kim";
   return "";
 }
 
@@ -22,6 +25,57 @@ function formatTreeGrowth(code: string | null): string {
   if (code === "M") return "Trung bình";
   if (code === "F") return "Cao";
   return "";
+}
+
+function loadEmbeddedLogo(
+  logoUrl: string | null | undefined,
+): { base64: string; extension: "png" | "jpeg" } | null {
+  const candidates: string[] = [];
+  if (logoUrl) {
+    const resolved = resolvePublicAssetUrl(logoUrl);
+    if (resolved.startsWith("/")) {
+      candidates.push(path.join(process.cwd(), "public", resolved.slice(1)));
+    }
+  }
+  candidates.push(
+    path.join(process.cwd(), "public", "images", "logo-app-green.png"),
+  );
+  candidates.push(path.join(process.cwd(), "public", "images", "logo-cic.png"));
+
+  for (const fullPath of candidates) {
+    if (!fs.existsSync(fullPath)) continue;
+    const buf = fs.readFileSync(fullPath);
+    const isJpeg = buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xd8;
+    const isPng =
+      buf.length >= 4 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47;
+    if (!isPng && !isJpeg) continue;
+    const ext = isJpeg ? "jpeg" : "png";
+    const mime = isJpeg ? "image/jpeg" : "image/png";
+    return {
+      base64: `data:${mime};base64,${buf.toString("base64")}`,
+      extension: ext,
+    };
+  }
+  return null;
+}
+
+function attachBannerLogo(
+  wb: ExcelJS.Workbook,
+  sheet: ExcelJS.Worksheet,
+  logoId: number | null,
+  col: number,
+  width: number,
+  height: number,
+): void {
+  if (logoId === null) return;
+  sheet.addImage(logoId, {
+    tl: { col, row: 0.15 },
+    ext: { width, height },
+  });
 }
 
 function styleBannerBlock(
@@ -34,9 +88,9 @@ function styleBannerBlock(
 ): void {
   const rows: Array<{ row: number; text: string; size: number; bold: boolean }> = [
     { row: 1, text: title, size: 14, bold: true },
-    { row: 2, text: companyLine, size: 11, bold: true },
-    { row: 3, text: addressLine, size: 10, bold: false },
-    { row: 4, text: periodLine, size: 10, bold: false },
+    { row: 2, text: companyLine, size: 12, bold: true },
+    { row: 3, text: addressLine, size: 11, bold: true },
+    { row: 4, text: periodLine, size: 11, bold: false },
   ];
 
   for (const item of rows) {
@@ -50,12 +104,16 @@ function styleBannerBlock(
       color: { argb: item.row === 1 ? EXCEL_COLORS.headerBg : EXCEL_COLORS.textDark },
     };
     cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    sheet.getRow(item.row).height = item.row === 1 ? 28 : 22;
+    sheet.getRow(item.row).height = item.row === 1 ? 30 : 22;
   }
-  sheet.getRow(5).height = 10;
+  sheet.getRow(5).height = 12;
 }
 
-function buildSummarySheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void {
+function buildSummarySheet(
+  wb: ExcelJS.Workbook,
+  input: ResultsReportInput,
+  logoId: number | null,
+): void {
   const sheet = wb.addWorksheet(SUMMARY_SHEET_NAME, {
     views: [{ state: "frozen", ySplit: 6 }],
   });
@@ -73,12 +131,12 @@ function buildSummarySheet(wb: ExcelJS.Workbook, input: ResultsReportInput): voi
     sheet,
     "D",
     title,
-    `Công ty / Cơ sở: ${input.company.name}`,
+    `Công ty: ${input.company.name}`,
     `Địa chỉ: ${input.company.address ?? "—"}`,
     periodStr,
   );
+  attachBannerLogo(wb, sheet, logoId, 0.12, 110, 56);
 
-  // Header row 6
   const headers = [
     "Phạm vi",
     "Nguồn phát thải",
@@ -184,11 +242,15 @@ function buildSummarySheet(wb: ExcelJS.Workbook, input: ResultsReportInput): voi
   }
 
   applySmartColumnWidths(sheet, {
-    fixedWidths: { 1: 22, 2: 44, 3: 28, 4: 18 },
+    fixedWidths: { 1: 26, 2: 46, 3: 30, 4: 18 },
   });
 }
 
-function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void {
+function buildDetailSheet(
+  wb: ExcelJS.Workbook,
+  input: ResultsReportInput,
+  logoId: number | null,
+): void {
   const sheet = wb.addWorksheet(DETAIL_SHEET_NAME, {
     views: [{ state: "frozen", ySplit: 6 }],
   });
@@ -200,28 +262,32 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
   const annualById = new Map(input.bundle.annuals.map((a) => [a.id, a]));
 
   const title = input.year
-    ? `BẢNG CHI TIẾT CÁC NGUỒN PHÁT THẢI KHÍ NHÀ KÍNH (${input.year})`
-    : "BẢNG CHI TIẾT CÁC NGUỒN PHÁT THẢI KHÍ NHÀ KÍNH";
+    ? `BÁO CÁO KẾT QUẢ PHÁT THẢI KHÍ NHÀ KÍNH (${input.year})`
+    : "BÁO CÁO KẾT QUẢ PHÁT THẢI KHÍ NHÀ KÍNH";
   const exportDateStr = formatReportVnDate(input.exportedAt.toISOString());
 
   styleBannerBlock(
     sheet,
-    "X",
+    "Z",
     title,
-    `Công ty / Cơ sở: ${input.company.name}`,
+    `Công ty: ${input.company.name}`,
     `Địa chỉ: ${input.company.address ?? "—"}`,
-    `Ngày xuất báo cáo: ${exportDateStr} | Tổng số bản ghi Hoàn thiện: ${input.records.length}`,
+    `Ngày xuất báo cáo: ${exportDateStr}`,
   );
+  // Matches ResultsExcelExport.php placing company logo at G1 (col index 6) with height 80
+  attachBannerLogo(wb, sheet, logoId, 6, 130, 76);
 
+  // Exact 26 columns A..Z matching ResultsExcelExport.php
   const headers = [
-    "STT",
-    "Tên hoạt động",
+    "ID",
+    "Tên nguồn",
+    "Khách hàng",
     "Phạm vi",
-    "Nhóm nguồn",
-    "Cơ sở",
     "Nguồn phát thải",
-    "Nhiên liệu / Khí",
-    "Năm hệ số",
+    "Cơ sở",
+    "Hoạt động phát thải",
+    "Nhiên liệu",
+    "Năm tính hệ số",
     "Số lượng",
     "Nhiệt lượng",
     "Đơn vị",
@@ -229,15 +295,16 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
     "Ngày bắt đầu",
     "Ngày kết thúc",
     "Ghi chú",
-    "Minh chứng",
-    "Nhiệt trị mặc định",
-    "CO₂",
-    "CH₄",
-    "N₂O",
-    "Kết quả (t CO₂e)",
+    "Tài liệu",
+    "Dùng mặc định",
+    "CO2",
+    "CH4",
+    "N2O",
+    "Kết quả",
     "Tên cây",
-    "Tuổi cây",
-    "Loại & Tăng trưởng",
+    "Tuổi",
+    "Loại",
+    "Tăng trưởng",
   ];
 
   const headerRow = sheet.getRow(6);
@@ -250,8 +317,8 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
     cell.border = THIN_BORDER;
   });
 
-  const numericCols = new Set([1, 9, 10, 18, 19, 20, 21, 23]);
-  const leftCols = new Set([2, 4, 5, 6, 7, 15, 16, 22, 24]);
+  const numericCols = new Set([1, 10, 11, 19, 20, 21, 22, 24]);
+  const centerCols = new Set([1, 9, 12, 13, 14, 15, 18, 24, 25, 26]);
 
   input.records.forEach((rec, idx) => {
     const childScope = rec.scope_id ? scopeById.get(rec.scope_id) : undefined;
@@ -266,14 +333,13 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
     const companyName =
       (rec.company_id ? input.companyNamesById[rec.company_id] : undefined) ??
       input.company.name;
-
-    const treeDetail = [formatTreeType(rec.tree_type), formatTreeGrowth(rec.tree_growth)]
-      .filter(Boolean)
-      .join(" – ");
+    const customerName =
+      (rec.customer_id ? input.customerNamesById?.[rec.customer_id] : undefined) ?? "";
 
     const rowValues: Array<string | number> = [
-      idx + 1,
+      rec.legacy_id ?? idx + 1,
       sanitizeFormulaCell(rec.name ?? emission?.name ?? childScope?.name ?? ""),
+      sanitizeFormulaCell(customerName),
       sanitizeFormulaCell(parentScope?.name ?? childScope?.name ?? ""),
       sanitizeFormulaCell(childScope?.name ?? ""),
       sanitizeFormulaCell(companyName),
@@ -288,14 +354,15 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
       formatReportVnDate(rec.end_date),
       sanitizeFormulaCell(rec.note ?? ""),
       sanitizeFormulaCell(rec.document_path ?? ""),
-      rec.use_default ? "Có" : "Không",
+      rec.use_default ? "Có" : "",
       rec.co2 ?? 0,
       rec.ch4 ?? 0,
       rec.n2o ?? 0,
       rec.result ?? 0,
       sanitizeFormulaCell(rec.tree_name ?? ""),
       rec.tree_age ?? "",
-      sanitizeFormulaCell(treeDetail),
+      sanitizeFormulaCell(formatTreeType(rec.tree_type)),
+      sanitizeFormulaCell(formatTreeGrowth(rec.tree_growth)),
     ];
 
     const row = sheet.getRow(7 + idx);
@@ -312,22 +379,37 @@ function buildDetailSheet(wb: ExcelJS.Workbook, input: ResultsReportInput): void
         };
       }
       if (numericCols.has(col)) {
-        cell.alignment = { horizontal: col === 1 ? "center" : "right", vertical: "middle" };
-        if (typeof cell.value === "number" && col !== 1 && col !== 23) {
+        cell.alignment = {
+          horizontal: col === 1 || col === 24 ? "center" : "right",
+          vertical: "middle",
+        };
+        if (typeof cell.value === "number" && col !== 1 && col !== 24) {
           cell.numFmt = smartNumericFormat(cell.value);
         }
-      } else if (leftCols.has(col)) {
-        cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
-      } else {
+      } else if (centerCols.has(col)) {
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      } else {
+        cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
       }
     });
   });
 
   applySmartColumnWidths(sheet, {
     minWidth: 12,
-    maxWidth: 44,
-    fixedWidths: { 1: 10, 8: 12, 13: 15, 14: 15, 21: 20 },
+    maxWidth: 54,
+    fixedWidths: {
+      1: 10,
+      9: 15,
+      12: 14,
+      13: 14,
+      14: 15,
+      15: 15,
+      18: 16,
+      22: 20,
+      24: 10,
+      25: 14,
+      26: 16,
+    },
   });
 }
 
@@ -338,8 +420,13 @@ export async function buildResultsExcelBuffer(
   wb.creator = "CIC NetZero 2050";
   wb.created = input.exportedAt;
 
-  buildSummarySheet(wb, input);
-  buildDetailSheet(wb, input);
+  const logo = loadEmbeddedLogo(input.company.logoUrl);
+  const logoId = logo
+    ? wb.addImage({ base64: logo.base64, extension: logo.extension })
+    : null;
+
+  buildSummarySheet(wb, input, logoId);
+  buildDetailSheet(wb, input, logoId);
 
   const out = await wb.xlsx.writeBuffer();
   return new Uint8Array(out);

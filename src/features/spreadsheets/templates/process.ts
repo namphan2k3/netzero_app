@@ -102,7 +102,7 @@ export function buildProcessCementTemplateWorkbook(
     [12, "Ngày từ", d1, "", "", "", "", "", "", "", "", "", "", "", ""],
     [13, "Ngày đến", d2, "", "", "", "", "", "", "", "", "", "", "", ""],
     [14, "Ghi chú", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-    [15, "Trạng thái", STATUS_OPTIONS[0], "", "", "", "", "", "", "", "", "", "", "", ""],
+    [15, "Trạng thái", STATUS_OPTIONS[1], "", "", "", "", "", "", "", "", "", "", "", ""],
   ];
 
   rows.forEach((vals, idx) => {
@@ -164,7 +164,7 @@ export function buildProcessCementTemplateWorkbook(
     error: "Vui lòng chọn trạng thái Hoàn thiện hoặc Bản Nháp.",
   };
 
-  const fixedWidths: Record<number, number> = { 1: 10, 2: 46, 3: 26 };
+  const fixedWidths: Record<number, number> = { 1: 10, 2: 52, 3: 24 };
   for (let c = 4; c <= 15; c++) fixedWidths[c] = 15;
   applySmartColumnWidths(sheet, { fixedWidths });
 
@@ -195,17 +195,17 @@ export function buildProcessSteelTemplateWorkbook(
     headers: [
       "Hệ số GWP",
       "Cơ sở",
-      "GĐ1: Sản lượng luyện cốc (tấn)",
+      "Sản lượng giai đoạn 1: Luyện cốc",
       "Thu hồi sản phẩm phụ",
-      "GĐ2: Sản lượng thiêu kết (tấn)",
-      "GĐ3: Sản lượng sản phẩm gang (tấn)",
-      "GĐ3: Gang chuyển sang luyện thép (tấn)",
-      "GĐ4: Dùng lò EAF",
-      "Sản lượng lò EAF (tấn)",
-      "GĐ4: Dùng lò BOF",
-      "Sản lượng lò BOF (tấn)",
-      "GĐ4: Dùng lò OHF",
-      "Sản lượng lò OHF (tấn)",
+      "Sản lượng giai đoạn 2: Thiêu kết",
+      "Sản lượng sản phẩm gang giai đoạn 3: Luyện gang",
+      "Sản lượng gang chuyển sang luyện thép giai đoạn 3: Luyện gang",
+      "Công nghệ lò EAF giai đoạn 4: Luyện thép",
+      "Sản lượng của lò EAF",
+      "Công nghệ lò BOF giai đoạn 4: Luyện thép",
+      "Sản lượng của lò BOF",
+      "Công nghệ lò OHF giai đoạn 4: Luyện thép",
+      "Sản lượng của lò OHF",
       "Ngày từ",
       "Ngày đến",
       "Ghi chú",
@@ -213,23 +213,42 @@ export function buildProcessSteelTemplateWorkbook(
     ],
     sampleRows: [
       [
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         companyNames[0] ?? "",
-        100,
+        1,
         "Có",
-        50,
-        80,
-        20,
+        1,
+        1,
+        1,
         "Có",
-        120,
-        "Không",
-        0,
+        1,
+        "Có",
+        1,
         "Không",
         0,
         d1,
         d2,
-        "Dòng mẫu sản xuất thép 4 giai đoạn",
+        "",
         STATUS_OPTIONS[0],
+      ],
+      [
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        companyNames[0] ?? "",
+        1,
+        "Không",
+        1,
+        1,
+        1,
+        "Có",
+        1,
+        "Có",
+        1,
+        "Không",
+        0,
+        d1,
+        d2,
+        "",
+        STATUS_OPTIONS[1],
       ],
     ],
     numericCols: [3, 5, 6, 7, 9, 11, 13],
@@ -250,7 +269,7 @@ export function buildProcessSteelTemplateWorkbook(
     { header: "Hệ số GWP", values: gwpNames },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
-    { header: "Có / Không", values: yesNo },
+    { header: "Giá trị", values: yesNo },
   ]);
 
   return wb;
@@ -270,14 +289,19 @@ export function buildProcessCoalTemplateWorkbook(
   const statusNames = [...STATUS_OPTIONS];
   const { d1, d2 } = getTemplateDates();
 
+  const today = new Date();
+  const plus2 = formatVnTemplateDate(
+    new Date(today.getFullYear(), today.getMonth() + 2, today.getDate()),
+  );
+
   buildStandardDataSheet(wb, {
     headers: [
       "Hệ số GWP",
       "Cơ sở",
-      "Trong khai thác: Than hầm lò (tấn)",
-      "Trong khai thác: Than lộ thiên (tấn)",
-      "Sau khai thác: Than hầm lò (tấn)",
-      "Sau khai thác: Than lộ thiên (tấn)",
+      "Khai thác hầm lò trong quá trình khai thác",
+      "Khai thác lộ thiên trong quá trình khai thác",
+      "Khai thác hầm lò sau quá trình khai thác",
+      "Khai thác lộ thiên sau quá trình khai thác",
       "Ngày từ",
       "Ngày đến",
       "Ghi chú",
@@ -285,16 +309,28 @@ export function buildProcessCoalTemplateWorkbook(
     ],
     sampleRows: [
       [
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         companyNames[0] ?? "",
-        500,
-        100,
-        500,
-        100,
+        1,
+        1,
+        1,
+        1,
         d1,
         d2,
-        "Dòng mẫu khai thác than",
+        "",
         STATUS_OPTIONS[0],
+      ],
+      [
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        companyNames[0] ?? "",
+        1,
+        1,
+        1,
+        1,
+        d1,
+        plus2,
+        "",
+        STATUS_OPTIONS[1],
       ],
     ],
     numericCols: [3, 4, 5, 6],

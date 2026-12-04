@@ -27,6 +27,7 @@ export interface ResultsReportInput {
   footerNote: string;
   exportedAt: Date;
   companyNamesById: Record<string, string>;
+  customerNamesById?: Record<string, string>;
 }
 
 export interface AdminCustomerExportRow {

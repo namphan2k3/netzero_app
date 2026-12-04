@@ -1,6 +1,7 @@
 import "server-only";
 import { siteConfig } from "@/config/site";
 import { cmsService } from "@/features/cms/service";
+import { resolvePublicAssetUrl } from "@/lib/format";
 
 export interface PublicBannerSlide {
   id: string;
@@ -35,11 +36,8 @@ function resolveSafePublicImage(
   raw: string | null | undefined,
   fallback: string,
 ): string {
-  const s = raw?.trim();
-  if (!s) return fallback;
-  if (/^(?:https?:\/\/|data:image\/|\/)/i.test(s)) return s;
-  if (s.includes("banner_1751862532.png")) return "/images/banner_1751862532.png";
-  return fallback;
+  const resolved = resolvePublicAssetUrl(raw);
+  return resolved || fallback;
 }
 
 export async function getPublicSiteBranding(): Promise<PublicSiteBranding> {

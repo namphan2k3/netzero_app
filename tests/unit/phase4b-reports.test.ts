@@ -233,8 +233,9 @@ describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Custome
     for (let c = 1; c <= 4; c++) {
       expect(summarySheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
     }
-    expect(detailSheet!.getRow(6).cellCount).toBe(24);
-    for (let c = 1; c <= 24; c++) {
+    expect(wb.model.media.length).toBeGreaterThanOrEqual(1);
+    expect(detailSheet!.getRow(6).cellCount).toBe(26);
+    for (let c = 1; c <= 26; c++) {
       expect(detailSheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
     }
 
@@ -299,7 +300,7 @@ describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Custome
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("spreadsheetml");
     expect(res.headers.get("content-disposition")).toMatch(
-      /danh-sach-khach-hang-netzero-\d{8}\.xlsx"/,
+      /danh-sach-khach-hang-\d{2}-\d{2}-\d{4}\.xlsx"/,
     );
 
     const bytes = new Uint8Array(await res.arrayBuffer());

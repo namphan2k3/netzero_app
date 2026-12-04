@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { resolvePublicAssetUrl } from "@/lib/format";
 
 export function resolveSafePublicImageUrl(rawUrl: string | null): string | null {
   if (!rawUrl) return null;
@@ -11,21 +12,28 @@ export function resolveSafePublicImageUrl(rawUrl: string | null): string | null 
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/storage\/v1\/object\/public\//i.test(trimmed)) {
     return trimmed;
   }
+  if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/images\/default-image\.jpg$/i.test(trimmed)) {
+    const defFull = path.join(process.cwd(), "public", "images", "default-image.jpg");
+    return fs.existsSync(defFull) ? "/images/default-image.jpg" : null;
+  }
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1)/i.test(trimmed)) return null;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
 
-  const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-  const localFull = path.join(process.cwd(), "public", normalized.slice(1));
+  const resolved = resolvePublicAssetUrl(trimmed);
+  if (!resolved) return null;
+  if (/^https?:\/\//i.test(resolved)) return resolved;
+
+  const localFull = path.join(process.cwd(), "public", resolved.slice(1));
   if (!fs.existsSync(localFull)) {
     return null;
   }
-  return normalized;
+  return resolved;
 }
 
 /**
  * Sanitizes article HTML from CMS/legacy MySQL dumps:
  * - Removes `<script>`, `<iframe>`, `<object>`, `<embed>` tags and inline `on*` handlers.
- * - Drops broken legacy local image tags (`localhost` / `127.0.0.1` or missing local `images/uploads/...`).
+ * - Rewrites legacy `app.netzero2050.vn/public/images/...` & relative paths to verified local `/images/...`.
+ * - Drops broken localhost/missing local static images.
  */
 export function sanitizeArticleHtml(rawHtml: string | null): string {
   if (!rawHtml) return "";
@@ -36,22 +44,14 @@ export function sanitizeArticleHtml(rawHtml: string | null): string {
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/javascript:/gi, "");
 
-  // Drop broken localhost/127.0.0.1 images or missing local static files
   cleaned = cleaned.replace(
     /<img\b[^>]*src\s*=\s*["']([^"']+)["'][^>]*>/gi,
     (fullTag, src: string) => {
-      if (/^https?:\/\/(?:localhost|127\.0\.0\.1)/i.test(src)) {
+      const safeUrl = resolveSafePublicImageUrl(src);
+      if (!safeUrl) {
         return "";
       }
-      if (/^https?:\/\//i.test(src)) {
-        return fullTag;
-      }
-      const normalized = src.startsWith("/") ? src : `/${src}`;
-      const localFull = path.join(process.cwd(), "public", normalized.slice(1));
-      if (!fs.existsSync(localFull)) {
-        return "";
-      }
-      return fullTag.replace(src, normalized);
+      return fullTag.replace(src, safeUrl);
     },
   );
 

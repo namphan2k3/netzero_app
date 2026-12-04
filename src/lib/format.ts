@@ -130,34 +130,47 @@ const LEGACY_ASSET_MAP: Record<string, string> = {
   "images/uploads/logo/logo_footer": "/images/logo-app-white.png",
   "images/uploads/logo/logo-cic": "/images/logo-cic.png",
   "images/uploads/logo/logo-app": "/images/logo-app-green.png",
-  "images/uploads/banners/banner_1751862532.png": "/images/banner_1751862532.png",
-  "images/uploads/banners/banner_1751875327.png": "/images/banner_1751875327.png",
+  "images/uploads/banners/banner_1751862532.png": "/images/uploads/banners/banner_1751862532.png",
+  "images/uploads/banners/banner_1751875327.png": "/images/uploads/banners/banner_1751875327.png",
+  "images/uploads/news/news1781855749": "/images/uploads/news/news1781855749.jpg",
+  "images/uploads/news/news1781856209": "/images/uploads/news/news1781856209.png",
+  "images/uploads/terms/term_1754377020": "/images/uploads/terms/term_1754377020.png",
+  "images/uploads/scopes/scope_1751536072": "/images/uploads/scopes/scope_1751536072.png",
+  "images/uploads/scopes/scope_1753840890": "/images/uploads/scopes/scope_1753840890.png",
+  "images/uploads/scopes/scope_1753848676": "/images/uploads/scopes/scope_1753848676.png",
+  "images/uploads/scopes/scope_1761040995": "/images/background.png",
+  "images/uploads/users/user_1744192340": "/images/user.png",
 };
 
 /**
- * Chuẩn hóa đường dẫn ảnh từ DB/seed legacy (tránh 404 relative dưới /admin/...).
+ * Chuẩn hóa đường dẫn ảnh từ DB/seed legacy (xử lý file không đuôi & tránh 404 relative dưới /admin/...).
  */
 export function resolvePublicAssetUrl(raw: string | null | undefined): string {
   if (!raw) return "";
   const trimmed = raw.trim();
   if (!trimmed) return "";
+
+  const legacyHostMatch = trimmed.match(
+    /^https?:\/\/app\.netzero2050\.vn\/(?:public\/)?(images\/.+)$/i,
+  );
+  if (legacyHostMatch?.[1]) {
+    const rel = legacyHostMatch[1].replace(/^\/+/, "");
+    return LEGACY_ASSET_MAP[rel] ?? `/${rel}`;
+  }
+
   if (
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||
-    trimmed.startsWith("data:") ||
-    trimmed.startsWith("/")
+    trimmed.startsWith("data:")
   ) {
     return trimmed;
   }
+
   const normalized = trimmed.replace(/^\/+/, "");
   if (LEGACY_ASSET_MAP[normalized]) return LEGACY_ASSET_MAP[normalized];
-  if (normalized.startsWith("images/uploads/scopes/")) {
-    return "/images/background.png";
-  }
-  if (normalized.startsWith("images/uploads/banners/")) {
-    const file = normalized.split("/").pop() ?? "";
-    if (file.includes("1751875327")) return "/images/banner_1751875327.png";
-    return "/images/banner_1751862532.png";
+  if (normalized.startsWith("public/images/")) {
+    const rel = normalized.slice("public/".length);
+    return LEGACY_ASSET_MAP[rel] ?? `/${rel}`;
   }
   return `/${normalized}`;
 }

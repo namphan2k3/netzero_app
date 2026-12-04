@@ -203,7 +203,7 @@ export const articlesService = {
         title: a.title,
         slug: a.slug,
         summary: a.summary,
-        imageUrl: a.image_url,
+        imageUrl: resolveSafePublicImageUrl(a.image_url),
         externalLink: a.external_link,
         hasContent: Boolean(a.content && a.content.trim().length > 0),
         articleType: a.article_type,

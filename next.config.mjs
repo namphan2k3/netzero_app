@@ -34,7 +34,23 @@ const nextConfig = {
         protocol: "https",
         hostname: "*.cic.com.vn",
       },
+      {
+        protocol: "https",
+        hostname: "**.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.fbcdn.net",
+      },
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/public/images/:path*",
+        destination: "/images/:path*",
+      },
+    ];
   },
   experimental: {
     serverActions: {

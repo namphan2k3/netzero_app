@@ -3,7 +3,6 @@ import {
   applySmartColumnWidths,
   EXCEL_COLORS,
   sanitizeFormulaCell,
-  THIN_BORDER,
 } from "@/features/spreadsheets/excel-style-kit";
 import type { AdminCustomerExportRow } from "./types";
 
@@ -32,6 +31,14 @@ export function buildAdminCustomersWorkbook(
     "Trạng thái",
   ];
 
+  const legacyHeaderBg = "FF5CB85C";
+  const legacyBorder: Partial<ExcelJS.Borders> = {
+    top: { style: "thin", color: { argb: "FFD0D0D0" } },
+    left: { style: "thin", color: { argb: "FFD0D0D0" } },
+    bottom: { style: "thin", color: { argb: "FFD0D0D0" } },
+    right: { style: "thin", color: { argb: "FFD0D0D0" } },
+  };
+
   const headerRow = sheet.addRow(headers);
   headerRow.height = 30;
   headerRow.eachCell((cell) => {
@@ -44,34 +51,41 @@ export function buildAdminCustomersWorkbook(
     cell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: EXCEL_COLORS.headerBg },
+      fgColor: { argb: legacyHeaderBg },
     };
     cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    cell.border = THIN_BORDER;
+    cell.border = legacyBorder;
   });
 
   const centerCols = new Set([1, 3, 4, 5, 8, 9]);
 
   rows.forEach((item, idx) => {
+    const companiesText = item.companiesList || "Không có cơ sở nào";
+    const accountsText = item.accountsList || "Không có account nào";
     const row = sheet.addRow([
       item.stt,
       sanitizeFormulaCell(item.customerName),
       sanitizeFormulaCell(item.phoneNumber),
       sanitizeFormulaCell(item.email),
       item.companyQuota,
-      sanitizeFormulaCell(item.companiesList || "Không có cơ sở nào"),
-      sanitizeFormulaCell(item.accountsList || "Không có account nào"),
+      sanitizeFormulaCell(companiesText),
+      sanitizeFormulaCell(accountsText),
       sanitizeFormulaCell(item.canCreateAccount),
       sanitizeFormulaCell(item.statusLabel),
     ]);
-    row.height = 24;
+    const estimatedLines = Math.max(
+      1,
+      Math.ceil(companiesText.length / 42),
+      Math.ceil(accountsText.length / 42),
+    );
+    row.height = Math.max(24, estimatedLines * 18);
     row.eachCell((cell, col) => {
       cell.font = {
         name: "Arial",
         size: 10,
         color: { argb: EXCEL_COLORS.textDark },
       };
-      cell.border = THIN_BORDER;
+      cell.border = legacyBorder;
       if (idx % 2 === 1) {
         cell.fill = {
           type: "pattern",
@@ -91,9 +105,9 @@ export function buildAdminCustomersWorkbook(
   });
 
   applySmartColumnWidths(sheet, {
-    minWidth: 12,
-    maxWidth: 46,
-    fixedWidths: { 1: 10, 5: 20, 8: 20, 9: 18 },
+    minWidth: 14,
+    maxWidth: 56,
+    fixedWidths: { 1: 10, 3: 18, 5: 22, 8: 22, 9: 18 },
   });
 
   return wb;

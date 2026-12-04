@@ -259,7 +259,7 @@ export function parseGreenTreeWorkbook(
       errors.push({
         rowNumber,
         column: "Loại cây",
-        message: `Loại cây "${cellToPlainText(values[3])}" phải là "Gỗ cứng" hoặc "Gỗ mềm".`,
+        message: `Loại cây "${cellToPlainText(values[3])}" phải là "Gỗ cứng" hoặc "Lá kim".`,
       });
     }
 

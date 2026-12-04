@@ -19,14 +19,12 @@ function refRange(col: string, count: number): string {
 
 function getTemplateDates() {
   const today = new Date();
-  const nextMonth = new Date(
-    today.getFullYear(),
-    today.getMonth() + 1,
-    today.getDate(),
-  );
+  const plus1 = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const plus2 = new Date(today.getFullYear(), today.getMonth() + 2, today.getDate());
   return {
     d1: formatVnTemplateDate(today),
-    d2: formatVnTemplateDate(nextMonth),
+    d2: formatVnTemplateDate(plus1),
+    d3: formatVnTemplateDate(plus2),
   };
 }
 
@@ -41,14 +39,14 @@ export function buildElectricityTemplateWorkbook(
     .filter((g) => g.parent_id === null && g.status === 1)
     .sort((a, b) => a.sort - b.sort);
   const annualYears = [...ctx.bundle.annuals]
-    .sort((a, b) => b.year - a.year)
+    .sort((a, b) => a.sort - b.sort)
     .map((a) => String(a.year));
 
   const emissionNames = [elecEm?.name ?? "Tiêu thụ điện"];
   const gwpNames = gwps.map((g) => g.name);
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
-  const { d1, d2 } = getTemplateDates();
+  const { d1, d2, d3 } = getTemplateDates();
 
   buildStandardDataSheet(wb, {
     headers: [
@@ -56,7 +54,7 @@ export function buildElectricityTemplateWorkbook(
       "Hệ số GWP",
       "Hệ số phát thải năm",
       "Cơ sở",
-      "Lượng sử dụng (MWh)",
+      "Lượng sử dụng",
       "Ngày từ",
       "Ngày đến",
       "Ghi chú",
@@ -65,14 +63,25 @@ export function buildElectricityTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         annualYears[0] ?? "2023",
         companyNames[0] ?? "",
-        250,
+        1,
         d1,
         d2,
-        "Dòng mẫu tiêu thụ điện lưới",
+        "",
         STATUS_OPTIONS[0],
+      ],
+      [
+        emissionNames[0]!,
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        annualYears[1] ?? annualYears[0] ?? "2023",
+        companyNames[0] ?? "",
+        1,
+        d1,
+        d3,
+        "",
+        STATUS_OPTIONS[1],
       ],
     ],
     numericCols: [5],
@@ -88,9 +97,9 @@ export function buildElectricityTemplateWorkbook(
   });
 
   buildReferenceSheet(wb, [
-    { header: "Nguồn phát thải", values: emissionNames },
-    { header: "Hệ số GWP", values: gwpNames },
-    { header: "Năm hệ số lưới điện", values: annualYears },
+    { header: "Tên nguồn", values: emissionNames },
+    { header: "GWP", values: gwpNames },
+    { header: "Hệ số phát thải năm", values: annualYears },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
   ]);
@@ -117,7 +126,7 @@ export function buildSteamTemplateWorkbook(
   const fuelNames = fuels.map((f) => f.name);
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
-  const { d1, d2 } = getTemplateDates();
+  const { d1, d2, d3 } = getTemplateDates();
 
   buildStandardDataSheet(wb, {
     headers: [
@@ -125,8 +134,8 @@ export function buildSteamTemplateWorkbook(
       "Hệ số GWP",
       "Loại nhiên liệu",
       "Cơ sở",
-      "Áp suất p (bar)",
-      "Lượng sử dụng (tấn)",
+      "Áp suất p",
+      "Lượng sử dụng",
       "Enthalpy hơi (kJ/kg)",
       "Hiệu suất nồi hơi (%) η/lò",
       "Ngày từ",
@@ -137,17 +146,31 @@ export function buildSteamTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR6",
+        gwpNames[0] ?? "AR5",
         fuelNames[0] ?? "",
         companyNames[0] ?? "",
-        10,
-        50,
-        2778,
-        85,
+        1,
+        1,
+        1,
+        1,
         d1,
         d2,
-        "Dòng mẫu năng lượng hơi",
+        "",
         STATUS_OPTIONS[0],
+      ],
+      [
+        emissionNames[0]!,
+        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        fuelNames[1] ?? fuelNames[0] ?? "",
+        companyNames[0] ?? "",
+        2,
+        2,
+        2,
+        2,
+        d1,
+        d3,
+        "",
+        STATUS_OPTIONS[1],
       ],
     ],
     numericCols: [5, 6, 7, 8],
@@ -163,8 +186,8 @@ export function buildSteamTemplateWorkbook(
   });
 
   buildReferenceSheet(wb, [
-    { header: "Nguồn phát thải", values: emissionNames },
-    { header: "Hệ số GWP", values: gwpNames },
+    { header: "Tên nguồn", values: emissionNames },
+    { header: "GWP", values: gwpNames },
     { header: "Loại nhiên liệu", values: fuelNames },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
@@ -188,7 +211,7 @@ export function buildGreenTreeTemplateWorkbook(
   buildStandardDataSheet(wb, {
     headers: [
       "Tên cây",
-      "Tuổi cây (năm)",
+      "Tuổi cây",
       "Số lượng",
       "Loại cây",
       "Tốc độ tăng trưởng",
@@ -200,28 +223,28 @@ export function buildGreenTreeTemplateWorkbook(
     ],
     sampleRows: [
       [
-        "Cây xà cừ",
+        "Tên cây 1",
+        1,
         10,
-        100,
         TREE_TYPES_VN[0],
-        TREE_GROWTH_VN[1],
-        d1,
-        d2,
-        companyNames[0] ?? "",
-        "Khuôn viên nhà máy",
-        STATUS_OPTIONS[0],
-      ],
-      [
-        "Cây thông",
-        5,
-        50,
-        TREE_TYPES_VN[1],
         TREE_GROWTH_VN[0],
         d1,
         d2,
         companyNames[0] ?? "",
-        "Hành lang xanh",
-        STATUS_OPTIONS[1],
+        "",
+        STATUS_OPTIONS[0],
+      ],
+      [
+        "Tên cây 2",
+        1,
+        1,
+        TREE_TYPES_VN[1],
+        TREE_GROWTH_VN[1],
+        d1,
+        d2,
+        companyNames[0] ?? "",
+        "",
+        STATUS_OPTIONS[0],
       ],
     ],
     numericCols: [2, 3],

@@ -230,8 +230,9 @@ export function parseLeakPcccWorkbook(
   for (const { rowNumber, values } of dataRows) {
     const gwp = resolveGwpEdition(values[1], rowNumber, "Hệ số GWP", ctx, errors);
     const company = resolveWritableCompany(values[2], rowNumber, "Cơ sở", ctx, errors, forbiddenCompanyNames);
-    const optVal = Number(cellToNumber(values[3]) ?? 1);
-    const rateVal = optVal === 2
+    const optVal = Number(cellToNumber(values[3]) ?? 2);
+    // Matches legacy LeakPCCCSourceReferenceSheet.php: Option 1 = custom %, Option 2 = default 5%
+    const rateVal = optVal === 1
       ? parseNonNegativeNumber(values[4], rowNumber, "Hệ số rò rỉ (%)", errors, 5)
       : 5;
     const perCyl = parseNonNegativeNumber(values[5], rowNumber, "Loại bình (Kg)", errors);
