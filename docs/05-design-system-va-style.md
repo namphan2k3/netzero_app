@@ -62,11 +62,17 @@
 
 ## 4. Chuẩn Bố Cục, Icon & Bảng Dữ Liệu
 
-1. **Sidebar Admin (`src/components/admin/admin-nav.ts` & `admin-shell.tsx`):**
-   - Tách đúng **2 nhóm** như bản gốc: **`THÔNG TIN CHUNG`** (Tổng quan, 6 danh mục GHG, Quản lý phạm vi, Quản lý khách hàng, Quản lý website gồm 7 mục con) và **`THÔNG TIN WEBSITE`** (`Quản lý người dùng`, `Cài đặt`).
-   - Icon đồng bộ gốc: `Table2` (7 mục danh mục & phạm vi), `User` (Khách hàng), `Monitor` (Website), `Users` (Người dùng), `Settings` (Cài đặt), `LayoutDashboard` (Tổng quan).
+1. **Sidebar & Topbar Admin (`src/components/admin/admin-nav.ts`, `admin-shell.tsx`, `admin-login-form.tsx`):**
+   - **Logo ở đỉnh Sidebar (`w-[230px]`):** Đặt logo xanh `logo-app-green.png` căn giữa ngay trên khối `Welcome, <username>` + avatar tròn `user.png` (khớp 1:1 `master.blade.php` L569–589), không gắn nút `<` thu gọn và không nhân bản logo lên Topbar.
+   - **Topbar `#EDEDED` tối giản:** Không chèn logo bên trái và không chèn nút pill `"Truy cập trang web"` ra ngoài; chỉ giữ cụm `user.png` + `<username>` bên phải mở dropdown đúng 3 mục (`Truy cập trang web`, `Đổi mật khẩu`, `Đăng xuất`).
+   - **Tách đúng 2 nhóm Sidebar như bản gốc (KHÔNG có mục `Tổng quan`):**
+     - **`THÔNG TIN CHUNG`**: Bắt đầu trực tiếp từ `Quản lý nhiên liệu`, `Quản lý hệ số GWP`, `Quản lý hệ số phát thải năm`, `Quản lý loại hình phát thải`, `Quản lý hệ số hấp thụ cây`, `Quản lý hệ số QTSX thép`, `Quản lý phạm vi` (4 mục con), `Quản lý khách hàng`, `Quản lý website` (7 mục con). Sau đăng nhập `/admin` và `/admin/login` điều hướng mặc định vào `/admin/banners`.
+     - **`THÔNG TIN WEBSITE`**: `Quản lý người dùng`, `Cài đặt`.
+   - Icon đồng bộ gốc: `Table2` (7 mục danh mục & phạm vi), `User` (Khách hàng), `Monitor` (Website), `Users` (Người dùng), `Settings` (Cài đặt).
    - Mục đang chọn đánh dấu bằng **vạch dọc xanh lá bên phải** (`border-r-4 border-admin-green bg-admin-bg`).
-   - Thanh 4 nút dưới chân Sidebar nền `#57B447` (`Settings`, `Maximize2`, `ExternalLink`, `Power`) và Footer trắng góc phải **`Net Zero - Admin Dashboard`**.
+   - **Thanh 4 nút dưới chân Sidebar** nền `#57B447`, icon tối `#172D44` (`text-admin-footer-icon`), nền hover xanh xám `#4A5F78` (`hover:bg-admin-footer-hover`): đúng 4 icon `Settings`, `Maximize2` (FullScreen), `EyeOff` (Lock → `/admin/profile`), `Power` (Logout); Footer trắng góc phải **`Net Zero - Admin Dashboard`**.
+   - **`/admin/login`:** Nền tối `#121726`, logo xanh lá `logo-app-green.png` ở trên khung trắng và dòng bản quyền `2026 © Sản phẩm này của Công ty cổ phần Công nghệ và Tư vấn CIC`.
+   - **Trang `/admin/users`:** Tiêu đề căn giữa `"Quản lý người dùng"`, nút `+ Thêm người dùng` nằm góc trên trái trong panel trắng, thanh `Show [15] entries` & `Search:`, 7 cột căn giữa (`STT`, `Họ tên`, `Tên đăng nhập`, `Email`, `Số điện thoại`, `Phân quyền` pill xanh lá đặc, `Hành động` xếp dọc `Cập nhật` & `Xóa`), cùng chân bảng `Showing 1 to N of N entries` và `Previous | 1 | Next`.
 2. **Bảng dữ liệu (`.admin-workspace table` & `.saas-table-bordered`):**
    - Toàn bộ bảng trong Admin và bảng tổng hợp Kết quả phát thải đều kẻ **đủ đường viền ô dọc & ngang** (`border`), sọc dòng xen kẽ nhẹ (`#F7F7F7`), không bị vỡ/tràn ngang trên Mobile (`overflowX: false`).
 3. **Dark Mode SaaS (`html.dark-theme` trong `src/app/globals.css`):**

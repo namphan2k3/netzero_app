@@ -24,18 +24,9 @@ export interface AdminNavItem {
 }
 
 /**
- * Nhóm 1 – THÔNG TIN CHUNG: bám sát 1:1 sidebar của `https://app.netzero2050.vn/admin`
- * (bổ sung Tổng quan ở đầu để khắc phục lỗi 500 `/admin/dashboards` bản cũ).
+ * Nhóm 1 – THÔNG TIN CHUNG: bám sát 1:1 sidebar của `https://app.netzero2050.vn/admin` (`master.blade.php`).
  */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  {
-    id: "dashboards",
-    label: "Tổng quan",
-    href: "/admin/dashboards",
-    icon: "dashboard",
-    roles: ["admin", "staff"],
-    implemented: true,
-  },
   {
     id: "fueles",
     label: "Quản lý nhiên liệu",

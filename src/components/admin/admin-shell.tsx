@@ -6,9 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
+  EyeOff,
   LayoutDashboard,
   LogOut,
   Maximize2,
@@ -73,7 +71,6 @@ export function AdminWorkspaceShell({
   const pathname = usePathname();
   const router = useRouter();
   const userMenuRef = useRef<HTMLDivElement | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [currentSearch, setCurrentSearch] = useState("");
@@ -136,10 +133,7 @@ export function AdminWorkspaceShell({
           <div key={item.id}>
             <button
               type="button"
-              onClick={() => {
-                if (collapsed) setCollapsed(false);
-                toggleGroup(item.id);
-              }}
+              onClick={() => toggleGroup(item.id)}
               title={item.label}
               className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium transition ${
                 groupActive
@@ -149,18 +143,16 @@ export function AdminWorkspaceShell({
             >
               <span className="flex min-w-0 items-center gap-3">
                 {renderNavIcon(item.icon, "h-4 w-4 shrink-0 text-slate-700")}
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                <span className="truncate">{item.label}</span>
               </span>
-              {!collapsed && (
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-              )}
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                  isOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
-            {!collapsed && isOpen && (
+            {isOpen && (
               <div className="ml-6 space-y-0.5 border-l border-slate-200 py-1 pl-3">
                 {visibleChildren.map((child) => {
                   const active = child.href.includes("?")
@@ -171,7 +163,7 @@ export function AdminWorkspaceShell({
                       key={child.href}
                       href={child.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`block rounded px-2.5 py-2 text-caption-pill transition ${
+                      className={`block px-2.5 py-2 text-caption-pill transition ${
                         active
                           ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-admin-green-dark"
                           : "text-slate-600 hover:bg-admin-bg/70 hover:text-slate-900"
@@ -187,7 +179,7 @@ export function AdminWorkspaceShell({
         );
       }
 
-      const href = item.href ?? "/admin/dashboards";
+      const href = item.href ?? "/admin/banners";
       const active = pathname === href || pathname.startsWith(`${href}/`);
 
       return (
@@ -203,7 +195,7 @@ export function AdminWorkspaceShell({
           }`}
         >
           {renderNavIcon(item.icon, "h-4 w-4 shrink-0 text-slate-700")}
-          {!collapsed && <span className="leading-snug">{item.label}</span>}
+          <span className="leading-snug">{item.label}</span>
         </Link>
       );
     });
@@ -211,65 +203,59 @@ export function AdminWorkspaceShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-white">
-      {/* Top Profile Header matching legacy Gentelella ("Welcome, admin" + avatar) */}
-      <div className="flex items-center justify-between border-b border-admin-border px-4 py-3.5">
-        <Link
-          href="/admin/dashboards"
-          className="flex min-w-0 items-center gap-3 overflow-hidden"
-        >
+      {/* 1. Centered Logo at top of Sidebar matching master.blade.php L569-574 */}
+      <div className="relative flex h-14 items-center justify-center px-4 pt-2">
+        <Link href="/admin/banners" className="flex items-center justify-center">
           <Image
-            src="/images/user.png"
-            alt={admin.username}
-            width={40}
-            height={40}
+            src="/images/logo-app-green.png"
+            alt="CIC NetZero 2050"
+            width={136}
+            height={46}
             unoptimized
-            className="h-10 w-10 shrink-0 rounded-full border border-slate-200 bg-slate-100 object-cover"
+            priority
+            className="h-11 w-auto object-contain"
           />
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="text-caption-pill text-slate-500">Welcome,</p>
-              <p className="truncate text-sm font-semibold text-slate-900">
-                {admin.username}
-              </p>
-            </div>
-          )}
         </Link>
-        <button
-          type="button"
-          aria-label={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
-          onClick={() => setCollapsed((c) => !c)}
-          className="hidden h-7 w-7 shrink-0 items-center justify-center rounded border border-slate-200 text-slate-500 hover:bg-slate-100 lg:inline-flex"
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
         <button
           type="button"
           aria-label="Đóng menu"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-500 hover:bg-slate-100 lg:hidden"
+          className="absolute right-2 top-3 inline-flex h-8 w-8 items-center justify-center rounded text-slate-500 hover:bg-slate-100 lg:hidden"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <nav
-        aria-label="Menu quản trị"
-        className="flex-1 overflow-y-auto py-3"
-      >
-        {!collapsed && (
-          <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
-            THÔNG TIN CHUNG
+      {/* 2. Profile block below Logo matching master.blade.php L579-589 */}
+      <div className="flex items-center gap-3 px-4 py-3">
+        <Image
+          src="/images/user.png"
+          alt={admin.username}
+          width={48}
+          height={48}
+          unoptimized
+          className="h-12 w-12 shrink-0 rounded-full border-2 border-white bg-slate-200 object-cover shadow-sm"
+        />
+        <div className="min-w-0">
+          <p className="text-caption-pill text-slate-500">Welcome,</p>
+          <p className="truncate text-sm font-medium text-slate-800">
+            {admin.username}
           </p>
-        )}
+        </div>
+      </div>
+
+      {/* 3. Two-section Sidebar menu matching master.blade.php L595-710 */}
+      <nav aria-label="Menu quản trị" className="flex-1 overflow-y-auto py-2">
+        <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
+          THÔNG TIN CHUNG
+        </p>
         <div className="space-y-0.5">{renderNavList(visibleGeneralItems)}</div>
 
         {visibleWebsiteInfoItems.length > 0 && (
-          <div className="mt-5 border-t border-admin-border pt-4">
-            {!collapsed && (
-              <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
-                THÔNG TIN WEBSITE
-              </p>
-            )}
+          <div className="mt-5 pt-2">
+            <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
+              THÔNG TIN WEBSITE
+            </p>
             <div className="space-y-0.5">
               {renderNavList(visibleWebsiteInfoItems)}
             </div>
@@ -277,18 +263,18 @@ export function AdminWorkspaceShell({
         )}
       </nav>
 
-      {/* Bottom bright green 4-button utility bar matching legacy #57B447 1:1 */}
-      <div className="grid grid-cols-4 bg-admin-green-dark text-slate-900">
+      {/* 4. Bottom 4-button utility bar matching master.blade.php L714-727 1:1 */}
+      <div className="grid grid-cols-4 bg-admin-green-dark text-admin-footer-icon">
         <Link
-          href="/admin/profile"
-          title="Hồ sơ & Cài đặt"
-          className="flex h-11 items-center justify-center transition hover:bg-admin-green hover:text-white"
+          href="/admin/info"
+          title="Settings"
+          className="flex h-10 items-center justify-center transition hover:bg-admin-footer-hover hover:text-admin-footer-icon"
         >
           <Settings className="h-4 w-4" />
         </Link>
         <button
           type="button"
-          title="Toàn màn hình"
+          title="FullScreen"
           onClick={() => {
             if (typeof document !== "undefined") {
               if (!document.fullscreenElement) {
@@ -298,24 +284,23 @@ export function AdminWorkspaceShell({
               }
             }
           }}
-          className="flex h-11 items-center justify-center transition hover:bg-admin-green hover:text-white"
+          className="flex h-10 items-center justify-center transition hover:bg-admin-footer-hover hover:text-admin-footer-icon"
         >
           <Maximize2 className="h-4 w-4" />
         </button>
         <Link
-          href="/"
-          prefetch={false}
-          title="Truy cập trang SaaS"
-          className="flex h-11 items-center justify-center transition hover:bg-admin-green hover:text-white"
+          href="/admin/profile"
+          title="Lock"
+          className="flex h-10 items-center justify-center transition hover:bg-admin-footer-hover hover:text-admin-footer-icon"
         >
-          <ExternalLink className="h-4 w-4" />
+          <EyeOff className="h-4 w-4" />
         </Link>
         <button
           type="button"
-          title="Đăng xuất quản trị"
+          title="Logout"
           aria-label="Đăng xuất quản trị"
           onClick={() => void handleLogout()}
-          className="flex h-11 items-center justify-center transition hover:bg-admin-danger hover:text-white"
+          className="flex h-10 items-center justify-center transition hover:bg-admin-footer-hover hover:text-admin-footer-icon"
         >
           <Power className="h-4 w-4" />
         </button>
@@ -325,12 +310,8 @@ export function AdminWorkspaceShell({
 
   return (
     <div className="admin-workspace flex min-h-screen bg-admin-bg text-slate-800">
-      {/* Desktop Sidebar */}
-      <aside
-        className={`hidden shrink-0 border-r border-admin-divider bg-white transition-all duration-200 lg:block ${
-          collapsed ? "w-16" : "w-60"
-        }`}
-      >
+      {/* Desktop Sidebar (fixed 230px matching Gentelella left_col) */}
+      <aside className="hidden w-[230px] shrink-0 border-r border-admin-divider bg-white lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -349,8 +330,9 @@ export function AdminWorkspaceShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Clean #EDEDED Topbar matching master.blade.php L733-767 1:1 (NO extra left logo or SaaS pill) */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-admin-divider bg-admin-topbar px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div>
             <button
               type="button"
               aria-label="Mở menu quản trị"
@@ -359,73 +341,59 @@ export function AdminWorkspaceShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <Image
-              src="/images/logo-app-green.png"
-              alt="CIC NetZero 2050"
-              width={110}
-              height={30}
-              unoptimized
-              className="h-7 w-auto object-contain"
-            />
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              prefetch={false}
-              className="hidden items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-caption-pill font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
+          <div ref={userMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen((v) => !v)}
+              className="flex items-center gap-2 rounded px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-black/5"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Truy cập trang web
-            </Link>
+              <Image
+                src="/images/user.png"
+                alt={admin.username}
+                width={28}
+                height={28}
+                unoptimized
+                className="h-7 w-7 rounded-full border border-slate-300 bg-white object-cover"
+              />
+              <span>{admin.username}</span>
+              <ChevronDown className="h-4 w-4 text-slate-500" />
+            </button>
 
-            <div ref={userMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((v) => !v)}
-                className="flex items-center gap-2 rounded px-2.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-black/5"
-              >
-                <Image
-                  src="/images/user.png"
-                  alt={admin.username}
-                  width={28}
-                  height={28}
-                  unoptimized
-                  className="h-7 w-7 rounded-full border border-slate-300 bg-white object-cover"
-                />
-                <span className="hidden sm:inline">{admin.username}</span>
-                <ChevronDown className="h-4 w-4 text-slate-500" />
-              </button>
-
-              {userMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded border border-admin-divider bg-white py-1 shadow-lg">
-                  <Link
-                    href="/admin/profile"
-                    onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-admin-bg"
-                  >
-                    <User className="h-4 w-4 text-slate-500" />
-                    Hồ sơ & Đổi mật khẩu
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-admin-danger hover:bg-rose-50"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Đăng xuất
-                  </button>
-                </div>
-              )}
-            </div>
+            {userMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-52 rounded-sm border border-admin-divider bg-white py-1 shadow-lg">
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setUserMenuOpen(false)}
+                  className="block px-4 py-2 text-sm text-slate-700 hover:bg-admin-bg"
+                >
+                  Truy cập trang web
+                </a>
+                <Link
+                  href="/admin/profile"
+                  onClick={() => setUserMenuOpen(false)}
+                  className="block px-4 py-2 text-sm text-slate-700 hover:bg-admin-bg"
+                >
+                  Đổi mật khẩu
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleLogout()}
+                  className="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-slate-700 hover:bg-admin-bg"
+                >
+                  <span>Đăng xuất</span>
+                  <LogOut className="h-3.5 w-3.5 text-slate-500" />
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
-          {children}
-        </main>
+        <main className="w-full flex-1 p-4 sm:p-6">{children}</main>
 
-        {/* Legacy Admin Footer matching master.blade.php */}
         <footer className="border-t border-admin-divider bg-white px-6 py-3 text-right text-sm text-slate-500">
           Net Zero - Admin Dashboard
         </footer>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Save, Search, ShieldAlert, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Save, ShieldAlert, Trash2, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import type { AdminRole } from "@/features/admin-users/schema";
@@ -19,9 +19,9 @@ interface AdminUserRow {
 }
 
 const ROLE_BADGE: Record<AdminRole, { label: string; cls: string }> = {
-  admin: { label: "Quản trị", cls: "bg-emerald-100 text-emerald-800" },
-  staff: { label: "Nhân viên", cls: "bg-sky-100 text-sky-800" },
-  user: { label: "Cộng tác viên", cls: "bg-amber-100 text-amber-800" },
+  admin: { label: "Quản trị", cls: "bg-admin-green text-white" },
+  staff: { label: "Nhân viên", cls: "bg-sky-600 text-white" },
+  user: { label: "Cộng tác viên", cls: "bg-amber-600 text-white" },
 };
 
 export function AdminUsersView() {
@@ -29,6 +29,8 @@ export function AdminUsersView() {
   const [currentAdminId, setCurrentAdminId] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [pageSize, setPageSize] = useState(15);
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminUserRow | null>(null);
@@ -86,6 +88,11 @@ export function AdminUsersView() {
         u.email.toLowerCase().includes(q),
     );
   }, [items, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const pagedItems = filtered.slice(startIdx, startIdx + pageSize);
 
   function openCreate() {
     setEditing(null);
@@ -179,112 +186,105 @@ export function AdminUsersView() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-            Quản lý người dùng quản trị
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Phân quyền 3 vai trò (Quản trị / Nhân viên / Cộng tác viên); đổi vai trò hoặc khóa sẽ tự động thu hồi phiên cũ.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold shadow-sm"
-        >
-          <Plus className="h-4 w-4" />
-          Thêm người dùng
-        </button>
-      </div>
+    <div className="space-y-4">
+      <h1 className="text-center text-2xl font-medium text-slate-700">
+        Quản lý người dùng
+      </h1>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={openCreate}
+            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+          >
+            <Plus className="h-4 w-4" />
+            Thêm người dùng
+          </button>
+        </div>
+
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+          <div className="flex items-center gap-2">
+            <span>Show</span>
+            <select
+              aria-label="Số dòng hiển thị"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
+            >
+              <option value={15}>15</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+            <span>entries</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="admin-users-search">Search:</label>
             <input
+              id="admin-users-search"
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm họ tên, tên đăng nhập, email..."
-              className="h-9 w-64 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-emerald-500"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="h-8 w-52 rounded border border-slate-300 bg-white px-2.5 text-sm outline-none focus:border-admin-green"
             />
           </div>
-          <span className="text-xs text-slate-500">
-            Tổng <strong>{filtered.length}</strong> tài khoản quản trị
-          </span>
         </div>
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-48 animate-pulse rounded bg-slate-100" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full table-auto border-collapse text-left text-xs">
+            <table className="w-full table-auto border-collapse text-center text-sm">
               <thead>
                 <tr className="bg-emerald-600 text-white">
-                  <th className="w-12 rounded-tl-xl px-3 py-3 text-center font-bold">STT</th>
-                  <th className="px-3 py-3 font-bold">Họ tên</th>
-                  <th className="px-3 py-3 font-bold">Tên đăng nhập</th>
-                  <th className="px-3 py-3 font-bold">Email & SĐT</th>
-                  <th className="w-32 px-3 py-3 text-center font-bold">Phân quyền</th>
-                  <th className="w-28 px-3 py-3 text-center font-bold">Trạng thái</th>
-                  <th className="w-36 rounded-tr-xl px-3 py-3 text-center font-bold">Hành động</th>
+                  <th className="w-14 px-3 py-3 text-center font-semibold">STT</th>
+                  <th className="px-3 py-3 text-center font-semibold">Họ tên</th>
+                  <th className="px-3 py-3 text-center font-semibold">Tên đăng nhập</th>
+                  <th className="px-3 py-3 text-center font-semibold">Email</th>
+                  <th className="px-3 py-3 text-center font-semibold">Số điện thoại</th>
+                  <th className="w-32 px-3 py-3 text-center font-semibold">Phân quyền</th>
+                  <th className="w-36 px-3 py-3 text-center font-semibold">Hành động</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filtered.map((u, idx) => {
+                {pagedItems.map((u, idx) => {
                   const isSelf = u.id === currentAdminId;
                   return (
-                    <tr key={u.id} className="hover:bg-emerald-50/40">
-                      <td className="px-3 py-2.5 text-center text-slate-500">{idx + 1}</td>
-                      <td className="px-3 py-2.5 font-semibold text-slate-900">
-                        {u.full_name}
-                        {isSelf && (
-                          <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                            Đang đăng nhập
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 font-bold text-slate-700">{u.username}</td>
-                      <td className="px-3 py-2.5">
-                        <div className="text-slate-800">{u.email}</div>
-                        {u.phone_number && <div className="text-slate-500">{u.phone_number}</div>}
-                      </td>
-                      <td className="px-3 py-2.5 text-center">
-                        <span className={`inline-flex rounded-full px-2.5 py-0.5 font-semibold ${ROLE_BADGE[u.role].cls}`}>
+                    <tr key={u.id} className="hover:bg-admin-bg/80">
+                      <td className="px-3 py-3 text-slate-600">{startIdx + idx + 1}</td>
+                      <td className="px-3 py-3 text-slate-700">{u.full_name}</td>
+                      <td className="px-3 py-3 font-semibold text-slate-800">{u.username}</td>
+                      <td className="px-3 py-3 text-slate-700">{u.email}</td>
+                      <td className="px-3 py-3 text-slate-700">{u.phone_number ?? ""}</td>
+                      <td className="px-3 py-3 text-center">
+                        <span className={`inline-flex rounded-full px-3 py-0.5 text-xs font-semibold ${ROLE_BADGE[u.role].cls}`}>
                           {ROLE_BADGE[u.role].label}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-center">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 font-semibold ${
-                            u.status === 1
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-rose-50 text-rose-700"
-                          }`}
-                        >
-                          {u.status === 1 ? "Hoạt động" : "Tạm khóa"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="px-3 py-3">
+                        <div className="flex flex-col items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => openEdit(u)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white"
                           >
-                            <Pencil className="h-3 w-3" />
-                            Sửa
+                            <Pencil className="h-3.5 w-3.5" />
+                            Cập nhật
                           </button>
                           <button
                             type="button"
                             disabled={isSelf}
                             title={isSelf ? "Không thể tự xóa tài khoản đang đăng nhập" : "Xóa tài khoản"}
                             onClick={() => setDeleting(u)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3.5 w-3.5" />
                             Xóa
                           </button>
                         </div>
@@ -294,6 +294,34 @@ export function AdminUsersView() {
                 })}
               </tbody>
             </table>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+              <span>
+                Showing {filtered.length === 0 ? 0 : startIdx + 1} to{" "}
+                {Math.min(startIdx + pagedItems.length, filtered.length)} of{" "}
+                {filtered.length} entries
+              </span>
+              <div className="inline-flex items-center overflow-hidden rounded border border-slate-300 text-xs">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="border-x border-slate-300 bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">
+                  {safePage}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </section>

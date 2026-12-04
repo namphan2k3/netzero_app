@@ -9,7 +9,7 @@ import { Eye, EyeOff } from "lucide-react";
 export function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/admin/dashboards";
+  const nextPath = searchParams.get("next") || "/admin/banners";
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -69,7 +69,7 @@ export function AdminLoginForm() {
       const safeTarget =
         nextPath.startsWith("/admin") && !nextPath.startsWith("/admin/login")
           ? nextPath
-          : "/admin/dashboards";
+          : "/admin/banners";
       router.push(safeTarget);
       router.refresh();
     } catch {
@@ -85,7 +85,7 @@ export function AdminLoginForm() {
       <div className="mb-5 text-center">
         <Link href="/admin/login" className="inline-block">
           <Image
-            src="/images/logo-app-white.png"
+            src="/images/logo-app-green.png"
             alt="CIC NetZero 2050"
             width={150}
             height={52}
@@ -241,13 +241,7 @@ export function AdminLoginForm() {
       </div>
 
       <div className="mt-5 text-center text-caption-pill text-slate-400">
-        <p>{new Date().getFullYear()} © Công ty Cổ phần Công nghệ và Tư vấn CIC</p>
-        <Link
-          href="/customer/login"
-          className="mt-2 inline-block text-admin-login-title hover:underline"
-        >
-          ← Quay lại cổng đăng nhập Doanh nghiệp
-        </Link>
+        <p>{new Date().getFullYear()} © Sản phẩm này của Công ty cổ phần Công nghệ và Tư vấn CIC</p>
       </div>
     </div>
   );

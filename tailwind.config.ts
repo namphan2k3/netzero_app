@@ -45,6 +45,8 @@ const config: Config = {
           "login-title": "#4DB3A5",
           "login-input": "#DDE3EC",
           "login-footer": "#1F2937",
+          "footer-hover": "#4A5F78",
+          "footer-icon": "#172D44",
         },
       },
       fontFamily: {

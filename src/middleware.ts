@@ -44,14 +44,14 @@ export async function middleware(request: NextRequest) {
     if (!isAdminAuthed) {
       const loginUrl = new URL("/admin/login", request.url);
       const nextPath = `${pathname}${search}`;
-      if (nextPath && nextPath !== "/admin" && nextPath !== "/admin/dashboards") {
+      if (nextPath && nextPath !== "/admin" && nextPath !== "/admin/banners") {
         loginUrl.searchParams.set("next", nextPath);
       }
       return NextResponse.redirect(loginUrl);
     }
 
     if (pathname === "/admin") {
-      return NextResponse.redirect(new URL("/admin/dashboards", request.url));
+      return NextResponse.redirect(new URL("/admin/banners", request.url));
     }
 
     return NextResponse.next();
