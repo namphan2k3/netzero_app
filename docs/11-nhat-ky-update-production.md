@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-04] Tích Hợp Direct Google & Facebook OAuth 2.0 (Tái Sử Dụng 1:1 Ứng Dụng OAuth Bản Gốc)
+
+- **Kiến trúc Direct OAuth 2.0 (`src/lib/auth/direct-oauth.ts`, `src/features/customers/oauth.service.ts`):**
+  - Bổ sung 6 biến môi trường chuẩn (tùy chọn) vào `src/lib/env.ts` & `.env.example`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, `FACEBOOK_REDIRECT_URI` (đã cấu hình cục bộ trong `.env.local` bị `.gitignore` chặn).
+  - Bảo vệ chống CSRF bằng cookie HTTP-only ký HMAC-SHA256 (`nz_oauth_state`, thời hạn 10 phút) và nâng Facebook Graph API từ `v3.3` cũ lên `v19.0`.
+  - Hỗ trợ đầy đủ route chuẩn bản cũ `/customer/auth/google`, `/customer/auth/google/callback`, `/customer/auth/facebook`, `/customer/auth/facebook/callback` (song song `/api/auth/oauth/[provider]` & `/api/auth/callback`). Khi triển khai lên `https://app.netzero2050.vn`, redirect URI tự động khớp 100% với Google Cloud Console & Meta for Developers hiện hành mà không cần đổi cấu hình bên thứ 3.
+- **Nghiệp vụ 1:1 bản Laravel gốc (`GoogleAuthController.php` & `SocialController.php`):**
+  - **Google:** Tự liên kết theo `google_id` / `email`; nếu email hoàn toàn mới → tự tạo tài khoản chờ duyệt (`status = 0`), đồng bộ Supabase Auth (chế độ `db`), gửi email thông báo khách & `mail_setup` Admin.
+  - **Facebook:** Chỉ liên kết & đăng nhập cho tài khoản đã đăng ký trên hệ thống (`status = 1`), từ chối nếu chưa đăng ký / chờ duyệt / bị khóa.
+- **Kiểm thử:** Bổ sung `tests/unit/direct-oauth.test.ts` (4 test cases) và xác minh redirect thực tế trên `http://localhost:3010/customer/auth/google` & `/customer/auth/facebook`.
+
+---
+
 ## [2026-12-04] Đại Đối Chiếu & Đồng Bộ 1:1 Toàn Diện Form, Nút Xóa Có Điều Kiện, Trang `/create` & `/[id]/edit` Riêng, Xuất PDF & Sitemap Thủ Công
 
 - **Kiến trúc Điều hướng & Trang Form Riêng (100% 1:1 Laravel Blade):**

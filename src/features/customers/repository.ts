@@ -14,6 +14,27 @@ export interface CustomerRepository {
   findById(customerId: string): Promise<CustomerProfileEntity | null>;
   findByEmail(email: string): Promise<CustomerProfileEntity | null>;
   findByIdentifier(identifier: string): Promise<CustomerProfileEntity | null>;
+  findByOAuthProvider(
+    provider: "google" | "facebook",
+    providerId: string,
+  ): Promise<CustomerProfileEntity | null>;
+  linkOAuthAccount(
+    customerId: string,
+    params: {
+      provider: "google" | "facebook";
+      providerId: string;
+      avatarUrl?: string | null;
+      markEmailVerified?: boolean;
+    },
+  ): Promise<CustomerProfileEntity | null>;
+  createOAuthCustomer(params: {
+    provider: "google" | "facebook";
+    providerId: string;
+    email: string;
+    fullName: string;
+    avatarUrl?: string | null;
+    status: 0 | 1;
+  }): Promise<CustomerProfileEntity>;
   listAll(): Promise<CustomerProfileEntity[]>;
   listSubUsers(parentCustomerId: string): Promise<CustomerProfileEntity[]>;
   registerCustomer(

@@ -170,7 +170,7 @@ export function LoginForm({
       {/* Stacked full-width Google / Facebook / Đăng ký buttons matching app.netzero2050.vn */}
       <div className="space-y-2.5">
         <a
-          href="/api/auth/oauth/google"
+          href="/customer/auth/google"
           className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
           <Image
@@ -185,7 +185,7 @@ export function LoginForm({
         </a>
 
         <a
-          href="/api/auth/oauth/facebook"
+          href="/customer/auth/facebook"
           className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
           <Image

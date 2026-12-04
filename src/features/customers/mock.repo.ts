@@ -396,4 +396,83 @@ export const mockCustomerRepo: CustomerRepository = {
       };
     }
   },
+
+  async findByOAuthProvider(provider, providerId) {
+    return (
+      customersStore.find(
+        (c) =>
+          c.deleted_at === null &&
+          ((c.oauth_provider === provider && c.oauth_provider_id === providerId) ||
+            (provider === "google" && c.google_id === providerId) ||
+            (provider === "facebook" && c.facebook_id === providerId)),
+      ) ?? null
+    );
+  },
+
+  async linkOAuthAccount(customerId, params) {
+    const idx = customersStore.findIndex(
+      (c) => c.id === customerId && c.deleted_at === null,
+    );
+    if (idx === -1) return null;
+    const prev = customersStore[idx]!;
+    const updated: CustomerProfileEntity = {
+      ...prev,
+      oauth_provider: params.provider,
+      oauth_provider_id: params.providerId,
+      google_id: params.provider === "google" ? params.providerId : prev.google_id,
+      facebook_id:
+        params.provider === "facebook" ? params.providerId : prev.facebook_id,
+      avatar_url: params.avatarUrl ?? prev.avatar_url,
+      email_verified: params.markEmailVerified ? true : prev.email_verified,
+      updated_at: new Date().toISOString(),
+    };
+    customersStore[idx] = updated;
+    return updated;
+  },
+
+  async createOAuthCustomer(params) {
+    const email = params.email.trim().toLowerCase();
+    const baseUser = (params.fullName || email.split("@")[0] || "user")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "user";
+    let username = baseUser;
+    let i = 1;
+    while (customersStore.some((c) => c.username === username)) {
+      username = `${baseUser}${i++}`;
+    }
+    const now = new Date().toISOString();
+    const created: CustomerProfileEntity = {
+      id: ensureUuid(),
+      legacy_id: null,
+      parent_customer_id: null,
+      username,
+      full_name: params.fullName,
+      last_name: null,
+      email,
+      phone_number: null,
+      address: null,
+      gender: null,
+      birth_date: null,
+      avatar_url: params.avatarUrl ?? null,
+      company_name: null,
+      company_field: null,
+      company_quota: 1,
+      can_create_accounts: false,
+      role: 1,
+      oauth_provider: params.provider,
+      oauth_provider_id: params.providerId,
+      google_id: params.provider === "google" ? params.providerId : null,
+      facebook_id: params.provider === "facebook" ? params.providerId : null,
+      email_verified: true,
+      status: params.status,
+      last_login_at: null,
+      session_revoked_at: null,
+      deleted_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    customersStore.push(created);
+    return created;
+  },
 };

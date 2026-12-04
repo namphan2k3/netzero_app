@@ -355,4 +355,76 @@ export const dbCustomerRepo: CustomerRepository = {
       .update({ consumed_at: new Date().toISOString() })
       .eq("id", otpId);
   },
+
+  async findByOAuthProvider(provider, providerId) {
+    const supabase = getSupabaseClient();
+    const socialCol = provider === "google" ? "google_id" : "facebook_id";
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .select("*")
+      .or(
+        `and(oauth_provider.eq.${provider},oauth_provider_id.eq.${providerId}),${socialCol}.eq.${providerId}`,
+      )
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async linkOAuthAccount(customerId, params) {
+    const supabase = createSupabaseActorClient(customerId);
+    const patch: Record<string, unknown> = {
+      oauth_provider: params.provider,
+      oauth_provider_id: params.providerId,
+      [params.provider === "google" ? "google_id" : "facebook_id"]:
+        params.providerId,
+    };
+    if (params.avatarUrl) patch.avatar_url = params.avatarUrl;
+    if (params.markEmailVerified) patch.email_verified = true;
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .update(patch)
+      .eq("id", customerId)
+      .is("deleted_at", null)
+      .select("*")
+      .maybeSingle();
+    if (error) throw new Error(translatePgError(error));
+    return data ? customerProfileSchema.parse(data) : null;
+  },
+
+  async createOAuthCustomer(params) {
+    const supabase = getSupabaseClient();
+    const email = params.email.trim().toLowerCase();
+    const slug =
+      (params.fullName || email.split("@")[0] || "user")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "user";
+    const username = `${slug}-${Date.now().toString(36).slice(-4)}`;
+    const { data, error } = await supabase
+      .from("customer_profiles")
+      .insert({
+        id: ensureUuid(),
+        parent_customer_id: null,
+        username,
+        full_name: params.fullName,
+        email,
+        avatar_url: params.avatarUrl ?? null,
+        company_quota: 1,
+        role: 1,
+        oauth_provider: params.provider,
+        oauth_provider_id: params.providerId,
+        google_id: params.provider === "google" ? params.providerId : null,
+        facebook_id: params.provider === "facebook" ? params.providerId : null,
+        email_verified: true,
+        status: params.status,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(translatePgError(error));
+    return customerProfileSchema.parse(data);
+  },
 };
