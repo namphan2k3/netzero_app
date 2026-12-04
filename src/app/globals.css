@@ -93,6 +93,27 @@
   html.dark-theme textarea {
     @apply border-slate-600 bg-slate-800 text-slate-100;
   }
+
+  html.dark-theme header [role="menu"],
+  html.dark-theme header .bg-white,
+  html.dark-theme header .bg-slate-50 {
+    @apply border-slate-700 bg-slate-900 text-slate-100;
+  }
+
+  html.dark-theme header [role="menu"] a,
+  html.dark-theme header [role="menu"] p,
+  html.dark-theme header [role="menu"] span,
+  html.dark-theme header [role="menu"] h3,
+  html.dark-theme header .bg-white a,
+  html.dark-theme header .bg-white .text-slate-700,
+  html.dark-theme header .bg-white .text-slate-600 {
+    @apply text-slate-100;
+  }
+
+  html.dark-theme header button.bg-white,
+  html.dark-theme header button:hover {
+    @apply border-slate-600 bg-slate-800 text-slate-100;
+  }
 }
 
 @keyframes nz-marquee {

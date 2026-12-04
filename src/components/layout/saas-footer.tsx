@@ -11,6 +11,10 @@ export function SaasFooter({
   organization = siteConfig.organization,
   logoUrl = "/images/logo-cic.png",
 }: SaasFooterProps) {
+  const footerText = /^sản phẩm này của/i.test(organization.trim())
+    ? organization.trim()
+    : `Sản phẩm này của ${organization.trim()}`;
+
   return (
     <footer className="mt-auto px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 text-caption-min text-slate-700">
@@ -23,7 +27,7 @@ export function SaasFooter({
           unoptimized
           className="h-6 w-auto object-contain"
         />
-        <span>Sản phẩm này của {organization}</span>
+        <span>{footerText}</span>
         <span className="text-slate-400">|</span>
         <Link
           href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"

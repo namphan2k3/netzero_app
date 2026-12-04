@@ -13,8 +13,14 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET() {
-  const baseUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+export async function GET(request: Request) {
+  const configuredBase = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  let baseUrl = configuredBase;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? "http";
+  if (host && configuredBase.includes("localhost:3000")) {
+    baseUrl = `${proto}://${host}`;
+  }
   const [articles, pages] = await Promise.all([
     articlesService.listPublished(),
     cmsService.listPages(),

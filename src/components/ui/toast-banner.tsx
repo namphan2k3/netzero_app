@@ -68,8 +68,8 @@ export function ToastBanner({ toast, onClose }: ToastBannerProps) {
       aria-live="polite"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`fixed bottom-4 left-3.5 right-3.5 z-[100] flex items-start gap-3 rounded-2xl border p-4 shadow-xl transition-all duration-700 ease-out sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-[420px] ${TONE_STYLES[toast.tone]} ${
-        fading ? "translate-y-2 scale-95 opacity-0" : "translate-y-0 scale-100 opacity-100"
+      className={`fixed left-3.5 right-3.5 top-20 z-[100] flex items-start gap-3 rounded-2xl border p-4 shadow-xl transition-all duration-700 ease-out sm:left-auto sm:right-6 sm:top-20 sm:max-w-[420px] ${TONE_STYLES[toast.tone]} ${
+        fading ? "-translate-y-2 scale-95 opacity-0" : "translate-y-0 scale-100 opacity-100"
       }`}
     >
       <Icon

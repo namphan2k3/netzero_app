@@ -26,11 +26,23 @@ export type CatalogOptionsMap = Record<
 function buildOptionsMap(
   bundle: Awaited<ReturnType<typeof masterDataService.getMasterBundle>>,
 ): CatalogOptionsMap {
+  const emissionNameById = new Map(bundle.emissions.map((e) => [e.id, e.name]));
+  const emissionNameCounts = new Map<string, number>();
+  for (const e of bundle.emissions) {
+    emissionNameCounts.set(e.name, (emissionNameCounts.get(e.name) ?? 0) + 1);
+  }
   return {
     emissions: bundle.emissions
       .slice()
       .sort((a, b) => a.sort - b.sort)
-      .map((e) => ({ value: e.id, label: e.name })),
+      .map((e) => {
+        const parentName = e.parent_id ? emissionNameById.get(e.parent_id) : null;
+        const label =
+          (emissionNameCounts.get(e.name) ?? 0) > 1 && parentName
+            ? `${e.name} (${parentName})`
+            : e.name;
+        return { value: e.id, label };
+      }),
     parentEmissions: bundle.emissions
       .filter((e) => e.parent_id === null)
       .sort((a, b) => a.sort - b.sort)
@@ -112,7 +124,25 @@ export const adminCatalogsService = {
         );
       }
     } else if (cfg.filterKey && params.filterValue) {
-      rows = rows.filter((r) => r[cfg.filterKey!.field] === params.filterValue);
+      if (cfg.filterKey.field === "emission_id") {
+        const matchingIds = new Set<string>([params.filterValue]);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const e of bundle.emissions) {
+            if (e.parent_id && matchingIds.has(e.parent_id) && !matchingIds.has(e.id)) {
+              matchingIds.add(e.id);
+              added = true;
+            }
+          }
+        }
+        rows = rows.filter(
+          (r) =>
+            typeof r.emission_id === "string" && matchingIds.has(r.emission_id),
+        );
+      } else {
+        rows = rows.filter((r) => r[cfg.filterKey!.field] === params.filterValue);
+      }
     }
 
     return {

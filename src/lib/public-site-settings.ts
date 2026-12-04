@@ -63,6 +63,9 @@ export async function getPublicSiteBranding(): Promise<PublicSiteBranding> {
     youtubeUrl:
       social.youtube?.trim() ||
       "https://www.youtube.com/@congtycpcongnghevatuvancic6186",
-    linkedinUrl: social.linkedin?.trim() || "https://www.linkedin.com/",
+    linkedinUrl:
+      social.linkedin?.trim() && /linkedin\.com/i.test(social.linkedin)
+        ? social.linkedin.trim()
+        : "https://www.linkedin.com/",
   };
 }

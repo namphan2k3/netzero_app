@@ -356,7 +356,40 @@ export function AdminArticlesView({ articleType }: { articleType: ArticleType })
                     Cập nhật: {formatShortDate(a.updated_at)} ·{" "}
                     {a.status === 1 ? "Hiển thị" : "Ẩn"}
                   </div>
-                  <div className="mt-2.5 flex items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    {articleType === "news" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleQuickToggle(a, {
+                            is_featured: !a.is_featured,
+                          })
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold ${
+                          a.is_featured
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-200 text-slate-600"
+                        }`}
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        {a.is_featured ? "Slide: Bật" : "Slide: Tắt"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleQuickToggle(a, {
+                          status: a.status === 1 ? 0 : 1,
+                        })
+                      }
+                      className={`rounded-lg px-2.5 py-1 font-semibold ${
+                        a.status === 1
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {a.status === 1 ? "Hiển thị" : "Ẩn"}
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

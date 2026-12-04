@@ -23,6 +23,13 @@ import {
   type AdminUpdateInput,
 } from "./schema";
 
+const MOCK_DEFAULT_ADMIN_PASSWORDS = new Set([
+  "admin_cic",
+  "password123",
+  "admin_password",
+]);
+const mockAdminPasswords = new Map<string, string>();
+
 export const adminUsersService = {
   async getById(adminId: string) {
     return getAdminUserRepo().findById(adminId);
@@ -76,6 +83,18 @@ export const adminUsersService = {
           ok: false,
           code: "INVALID_CREDENTIALS",
           reason: authRes.error,
+        };
+      }
+    } else {
+      const savedMockPw = mockAdminPasswords.get(admin.id);
+      const validMockPw = savedMockPw
+        ? parsed.data.password === savedMockPw
+        : MOCK_DEFAULT_ADMIN_PASSWORDS.has(parsed.data.password);
+      if (!validMockPw) {
+        return {
+          ok: false,
+          code: "INVALID_CREDENTIALS",
+          reason: "Tên đăng nhập hoặc mật khẩu quản trị không chính xác.",
         };
       }
     }
@@ -163,18 +182,22 @@ export const adminUsersService = {
   }) {
     const parsed = adminCreateInputSchema.parse(params.input);
     const created = await getAdminUserRepo().create(parsed, params.actorId);
-    if (env.DATA_SOURCE === "db" && parsed.password) {
-      const authSync = await syncSupabaseAuthUser({
-        userId: created.id,
-        email: created.email,
-        password: parsed.password,
-        fullName: created.full_name ?? created.username,
-        role: created.role,
-      });
-      if (!authSync.ok) {
-        throw new Error(
-          authSync.error ?? "Không thể đồng bộ mật khẩu tài khoản quản trị.",
-        );
+    if (parsed.password) {
+      if (env.DATA_SOURCE === "db") {
+        const authSync = await syncSupabaseAuthUser({
+          userId: created.id,
+          email: created.email,
+          password: parsed.password,
+          fullName: created.full_name ?? created.username,
+          role: created.role,
+        });
+        if (!authSync.ok) {
+          throw new Error(
+            authSync.error ?? "Không thể đồng bộ mật khẩu tài khoản quản trị.",
+          );
+        }
+      } else {
+        mockAdminPasswords.set(created.id, parsed.password);
       }
     }
     logger.info("Created admin account", {
@@ -224,6 +247,8 @@ export const adminUsersService = {
             authSync.error ?? "Không thể cập nhật mật khẩu tài khoản quản trị.",
           );
         }
+      } else {
+        mockAdminPasswords.set(updated.id, parsed.password);
       }
       await getAdminUserRepo().revokeSessions(updated.id);
     }

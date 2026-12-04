@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-04] Kiểm Thử Tương Tác E2E Sâu Toàn Hệ Thống (Khách hàng SaaS + Quản trị Admin) – Vá 10 Lỗi Thực Tế & Cập Nhật `docs/12`
+
+- **Bảo mật & Nghiệp vụ:** Bật xác thực mật khẩu Admin trong chế độ `DATA_SOURCE=mock` (chặn mật khẩu sai `401`), chặn `Tổng số lượng bình < Số bình đã dùng` ở PCCC (`leak-pccc.ts`), khử trùng lặp `HFC-32`/`HFC-41` trong dropdown Môi chất lạnh (`workspace.ts`), hỗ trợ lọc đệ quy `emissionId` bao gồm cấp 4 XLNT tại `/admin/leakages` & `/admin/factors` (`admin-catalogs/service.ts`).
+- **Giao diện, Modal & SEO:** Đưa `ToastBanner` lên góc trên phải (`top-20`), sửa trùng chữ `"Sản phẩm này của"` ở Footer/Login & link LinkedIn, khắc phục tương phản Dark Mode cho dropdown Thông báo/Hỗ trợ và hover nút Header (`globals.css`), sửa nút `H2`/`H3` & input link `type="text"` ở `AdminRichTextEditor`, bổ sung nút bật/tắt Slide/Trạng thái Mobile ở `/admin/news`, bổ sung ô tìm kiếm trên `/tin-tuc`, và sửa `/sitemap.xml` lấy đúng host/port đang chạy.
+- **Xác minh:** `npm run ci:gate` **PASS 100%** (`19/19` bộ test / `84/84` test cases), `npm run build` **PASS** (`78` routes), kiểm thử trực tiếp trình duyệt **0 lỗi Console / 0 lỗi HTTP bất thường**. Chi tiết đầy đủ ghi nhận tại `docs/12-bao-cao-kiem-thu-va-doi-chieu.md`.
+
+---
+
 ## [2026-12-03] Hoàn Tất Vá Sâu 10 Khoảng Trống Nghiệp Vụ Admin & Xuất Bản Báo Cáo Kiểm Thử (`docs/12-bao-cao-kiem-thu-va-doi-chieu.md`)
 
 ### 1. 10 Hạng mục Nghiệp vụ Admin Đã Hoàn Thiện 1:1

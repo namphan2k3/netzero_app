@@ -59,7 +59,12 @@ export function AdminCustomersTable({
                   <div className="font-bold text-slate-900">
                     {c.full_name || c.username || "Chưa đặt tên"}
                   </div>
-                  <div className="mt-0.5 break-all text-slate-600">{c.email}</div>
+                  <div
+                    title={c.email}
+                    className="mt-0.5 max-w-[220px] truncate text-slate-600"
+                  >
+                    {c.email}
+                  </div>
                   {c.phone_number && (
                     <div className="mt-0.5 text-slate-500">{c.phone_number}</div>
                   )}

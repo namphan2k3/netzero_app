@@ -369,7 +369,9 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
     expect(artItem.content).not.toContain("<script>");
 
     // Public /sitemap.xml includes the new article
-    const smRes = await publicSitemapGet();
+    const smRes = await publicSitemapGet(
+      new Request("http://localhost:3010/sitemap.xml"),
+    );
     expect(smRes.status).toBe(200);
     const smXml = await smRes.text();
     expect(smXml).toContain("<urlset");

@@ -101,7 +101,7 @@ export function AdminRichTextEditor({
           document.execCommand(
             "insertHTML",
             false,
-            `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`,
+            ` <a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a> `,
           );
         }
         if (editorRef.current) {
@@ -119,20 +119,20 @@ export function AdminRichTextEditor({
         <button
           type="button"
           title="Tiêu đề H2"
+          aria-label="Tiêu đề H2"
           onClick={() => exec("formatBlock", "H2")}
-          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200/70"
         >
-          <Heading2 className="h-3.5 w-3.5" />
-          H2
+          <Heading2 className="h-4 w-4" />
         </button>
         <button
           type="button"
           title="Tiêu đề H3"
+          aria-label="Tiêu đề H3"
           onClick={() => exec("formatBlock", "H3")}
-          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200/70"
         >
-          <Heading3 className="h-3.5 w-3.5" />
-          H3
+          <Heading3 className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -221,7 +221,7 @@ export function AdminRichTextEditor({
       {linkOpen && (
         <div className="flex items-center gap-2 border-b border-slate-200 bg-emerald-50/60 px-3 py-2">
           <input
-            type="url"
+            type="text"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             placeholder="https://netzero2050.vn/..."

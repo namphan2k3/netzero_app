@@ -129,7 +129,9 @@ export async function AuthSplitShell({
             </div>
           </div>
           <p className="mt-3 text-caption-min text-white/75">
-            Sản phẩm này của {branding.copyrightText}
+            {/^sản phẩm này của/i.test(branding.copyrightText.trim())
+              ? branding.copyrightText.trim()
+              : `Sản phẩm này của ${branding.copyrightText.trim()}`}
           </p>
         </div>
       </div>

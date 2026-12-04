@@ -2,7 +2,7 @@
 
 > Tài liệu tổng hợp toàn bộ kết quả kiểm thử tự động (`Vitest` / `ci:gate`), kiểm thử trực tiếp trên trình duyệt (Desktop `1440×900`, `1280×800` & Mobile `390×844`) và đối chiếu 1:1 giữa hệ thống cũ (`https://app.netzero2050.vn` – Laravel 9 + MySQL) với hệ thống mới (`Next.js 14 App Router + Supabase PostgreSQL schema cic_netzero`).
 >
-> **Cập nhật lần cuối:** `2026-12-03`
+> **Cập nhật lần cuối:** `2026-12-04`
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Hạng mục kiểm tra | Công cụ / Script | Kết quả | Chi tiết |
 |---|---|---|---|
-| Quét rò rỉ Secret / PII | `npm run security:secrets` | **PASS** | Quét `407` tệp, `0` rò rỉ secret/credential |
+| Quét rò rỉ Secret / PII | `npm run security:secrets` | **PASS** | Quét `408` tệp, `0` rò rỉ secret/credential |
 | Kiểm tra lỗ hổng thư viện | `npm run security:audit` | **PASS** | `0` lỗ hổng chưa xử lý |
 | Kiểm tra kiểu tĩnh TypeScript | `npm run typecheck` (`tsc --noEmit`) | **PASS** | `0` lỗi TypeScript (`strict: true`) |
 | Kiểm tra chuẩn mã nguồn ESLint | `npm run lint` (`--max-warnings=0`) | **PASS** | `0` lỗi, `0` cảnh báo |
-| Kiểm thử đơn vị & tích hợp | `npm test` (`vitest run`) | **PASS** | **`19/19` bộ test · `83/83` test cases PASS** |
+| Kiểm thử đơn vị & tích hợp | `npm test` (`vitest run`) | **PASS** | **`19/19` bộ test · `84/84` test cases PASS** |
 | Khóa kiến trúc `AQ-01..AQ-09` | `tests/unit/architecture-quality.test.ts` | **PASS** | Mọi tệp `src/**` đều `<= 500` dòng, `0` `any`, `0` hex cứng trong Tailwind, `0` font `<12px`, `0` `window.confirm/alert`, đủ chuẩn 5 file cho 7 domain modules |
 | Kiểm tra dữ liệu Seed | `npm run db:seed:check` | **PASS** | `3/3` test kiểm tra toàn vẹn dữ liệu seed |
 | Smoke Test tệp cốt lõi | `npm run test:smoke` | **PASS** | `161/161` tệp cốt lõi Phase 0–5C tồn tại |
@@ -81,7 +81,17 @@
 
 1. **Đợt Hậu kiểm 4 Subagents (Commit `e345192`) — 15 lỗi:** Excel Import dialog reset state, đổi mật khẩu Admin sai ID, Dark Mode tương phản, link Chính sách/Điều khoản, External Link & Slide Topbar, `export_enabled = false`, thập phân dấu phẩy Thép, lưu vùng chọn RichTextEditor, validation mật khẩu `/tai-khoan`, Sidebar active `/admin/scopes?id=`, đồng bộ `useSearchParams`, reset checkbox bảng phát thải, đủ nút Mobile Admin, bổ sung LinkedIn/Zalo/Địa chỉ/`required`.
 2. **Đợt Tinh gọn Giao diện Đăng nhập (Commit `ef54d9d`) — 2 hạng mục:** Gỡ badge `"Cổng Quản trị Hệ thống (Admin CMS)"` trên `/admin/login` và gỡ hộp gợi ý điền nhanh tài khoản mock trên `/customer/login`.
-3. **Đợt Vá Sâu 10 Khoảng Trống Nghiệp Vụ Admin (Commit tiếp theo) — 10 hạng mục:** Mật khẩu & đồng bộ Supabase Auth cho Admin/KH/User con, Quên mật khẩu Admin, RBAC Server Page cho 3 vai trò, cây 3 cấp XLNT + nút `+ Loại NT` Desktop/Mobile & sửa link hệ số tại `/admin/emissions`, bộ lọc + cột `B₀`/`MCF` tại `leakages` & cột `Quá trình SX` tại `factors`, nâng cấp `AdminRichTextEditor` + `MediaPickerModal` tại `scopes`, tự tạo công ty mặc định/gửi mail kích hoạt/xóa lan ở `customers`, nối tác dụng thật cho `redirects` (`301/308`), `pages` (RichText + `/[...slug]`), `banners`, `info`/`mail_setup`, và ưu tiên `seo_title`/`seo_description` ở `/bai-viet/[slug]`.
+3. **Đợt Vá Sâu 10 Khoảng Trống Nghiệp Vụ Admin (Commit `8e02672`) — 10 hạng mục:** Mật khẩu & đồng bộ Supabase Auth cho Admin/KH/User con, Quên mật khẩu Admin, RBAC Server Page cho 3 vai trò, cây 3 cấp XLNT + nút `+ Loại NT` Desktop/Mobile & sửa link hệ số tại `/admin/emissions`, bộ lọc + cột `B₀`/`MCF` tại `leakages` & cột `Quá trình SX` tại `factors`, nâng cấp `AdminRichTextEditor` + `MediaPickerModal` tại `scopes`, tự tạo công ty mặc định/gửi mail kích hoạt/xóa lan ở `customers`, nối tác dụng thật cho `redirects` (`301/308`), `pages` (RichText + `/[...slug]`), `banners`, `info`/`mail_setup`, và ưu tiên `seo_title`/`seo_description` ở `/bai-viet/[slug]`.
+4. **Đợt Kiểm Thử Tương Tác E2E Sâu Toàn Hệ Thống (`2026-12-04`) — 10 lỗi thực tế đã vá & xác minh trực tiếp:**
+   - **Bảo mật mật khẩu Admin (`admin-users/service.ts`):** Chặn mật khẩu sai (`401`) trong cả chế độ `DATA_SOURCE=mock` (trước đó chỉ kiểm tra ở `db`), kèm unit test xác nhận.
+   - **Lọc đệ quy `emissionId` cho XLNT cấp 3 → cấp 4 (`admin-catalogs/service.ts`):** Bấm `Hệ số RR` trên `Nước thải sản xuất` tại `/admin/emissions` giờ trả đủ **4 dòng** hệ số rò rỉ cấp 4 kèm cột `B₀`/`MCF`, đồng thời phân biệt nhãn dropdown trùng tên theo nhóm cha.
+   - **Toán học & Validation PCCC (`leak-pccc.ts`):** Chặn nhập `Tổng số lượng bình < Số bình đã dùng` (trả `400` + thông báo tiếng Việt, ngăn phát sinh số rò rỉ âm).
+   - **Loại bỏ trùng lặp Môi chất lạnh (`emissions/workspace.ts`):** `HFC-32 (R-32)` và `HFC-41 (R-41)` chỉ xuất hiện đúng 1 lần.
+   - **Vị trí ToastBanner (`toast-banner.tsx`):** Đưa lên góc trên phải (`top-20 right-6`) để không bao giờ che nút `Sửa`/`Xóa` dòng đầu của bảng.
+   - **Footer & Liên kết LinkedIn (`saas-footer.tsx`, `auth-split-shell.tsx`, `public-site-settings.ts`):** Hết trùng cụm `"Sản phẩm này của"` và chặn dùng nhầm link Twitter cho nút LinkedIn.
+   - **Dark Mode Topbar Dropdowns (`globals.css`):** Khắc phục triệt để tương phản nền tối/chữ sáng cho dropdown Thông báo, dropdown Hỗ trợ và nút hover trên Header.
+   - **`AdminRichTextEditor` & Mobile Admin (`admin-rich-text-editor.tsx`, `admin-articles-view.tsx`, `admin-customers-table.tsx`):** Gỡ chữ lặp `H2 H2`/`H3 H3`, đổi input Link sang `type="text"` tránh xung đột validation form, thêm nút bật/tắt `Slide` & `Trạng thái` trên Mobile `/admin/news`, cắt gọn email dài có `title` tooltip ở `/admin/customers`.
+   - **Tìm kiếm Tin tức (`/tin-tuc`) & Sitemap Host/Port (`/sitemap.xml`):** Thêm ô `"Tìm kiếm tin tức..."` lọc trực tiếp theo tiêu đề/tóm tắt; `/sitemap.xml` tự nhận đúng host/port đang chạy (`localhost:3010`) thay vì cứng `:3000`.
 
 ---
 

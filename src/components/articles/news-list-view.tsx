@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Clock, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, ExternalLink, Search } from "lucide-react";
 
 interface NewsItem {
   id: string;
@@ -33,7 +33,18 @@ export function NewsListView() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const visibleItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (it) =>
+        it.title.toLowerCase().includes(q) ||
+        (it.summary ?? "").toLowerCase().includes(q),
+    );
+  }, [items, search]);
 
   const loadNews = useCallback(async (targetPage: number) => {
     setLoading(true);
@@ -64,13 +75,26 @@ export function NewsListView() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-          Danh sách tin tức
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Cùng khám phá các tin tức mới cập nhật từ Net Zero
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+            Danh sách tin tức
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Cùng khám phá các tin tức mới cập nhật từ Net Zero
+          </p>
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            aria-label="Tìm kiếm tin tức"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm kiếm tin tức..."
+            className="h-9 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none focus:border-brand-primary"
+          />
+        </div>
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -83,13 +107,15 @@ export function NewsListView() {
               />
             ))}
           </div>
-        ) : items.length === 0 ? (
+        ) : visibleItems.length === 0 ? (
           <p className="py-10 text-center text-sm text-slate-500">
-            Chưa có tin tức nào được đăng tải.
+            {search.trim()
+              ? "Không tìm thấy bài viết phù hợp với từ khóa."
+              : "Chưa có tin tức nào được đăng tải."}
           </p>
         ) : (
           <div className="space-y-3">
-            {items.map((item) => {
+            {visibleItems.map((item) => {
               const useExternal = Boolean(
                 !item.hasContent &&
                   item.externalLink &&

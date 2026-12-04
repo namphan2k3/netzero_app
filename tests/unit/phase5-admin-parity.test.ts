@@ -8,9 +8,27 @@ import { adminUsersService } from "@/features/admin-users/service";
 import { cmsService } from "@/features/cms/service";
 import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
+import { calculateLeakPccc } from "@/features/ghg-engine";
 import { getPublicSiteBranding } from "@/lib/public-site-settings";
 
 describe("Admin Deep Parity Fixes (10 Legacy Parity Gaps)", () => {
+  it("rejects wrong admin password in mock mode and rejects PCCC total < discharged", async () => {
+    const wrong = await adminUsersService.authenticate({
+      identifier: "admin",
+      password: "wrong_password_123",
+    });
+    expect(wrong.ok).toBe(false);
+
+    expect(() =>
+      calculateLeakPccc({
+        amountPerCylinderKg: 25,
+        totalCylinders: 0,
+        dischargedCylinders: 1,
+        leakRatePercent: 5,
+      }),
+    ).toThrow(/Tổng số lượng bình/);
+  });
+
   it("supports password + intro on Admin Users and Admin Forgot Password reset", async () => {
     const actor = await adminUsersService.authenticate({
       identifier: "admin",

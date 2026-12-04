@@ -274,6 +274,7 @@ export function buildScopeWorkspaceData(params: {
     Array<{ id: string; name: string; gwp: number | null }>
   > = {};
   for (const gwp of gwpEditions) {
+    const seenGasNames = new Set<string>();
     refrigerantsByGwp[gwp.id] = bundle.gases
       .filter(
         (g) =>
@@ -282,6 +283,12 @@ export function buildScopeWorkspaceData(params: {
           !["CO2", "CH4", "N2O"].includes(g.name.trim().toUpperCase()),
       )
       .sort((a, b) => a.sort - b.sort)
+      .filter((g) => {
+        const key = g.name.trim().toLowerCase();
+        if (seenGasNames.has(key)) return false;
+        seenGasNames.add(key);
+        return true;
+      })
       .map((g) => ({ id: g.id, name: g.name, gwp: g.value }));
   }
 
