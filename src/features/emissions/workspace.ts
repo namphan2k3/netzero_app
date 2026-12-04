@@ -1,4 +1,5 @@
 import { round3 } from "@/features/ghg-engine";
+import { decodeHtmlToText } from "@/lib/format";
 import type { MasterDataBundle } from "@/features/master-data/schema";
 import type { SupportedScopeSlug } from "./builders";
 import type { EmissionRecordEntity } from "./schema";
@@ -129,7 +130,15 @@ export function buildScopeWorkspaceData(params: {
     pageSize,
   } = params;
 
-  const meta = SCOPE_META_COPY[scopeSlug];
+  const baseMeta = SCOPE_META_COPY[scopeSlug];
+  const dbScope = bundle.scopes.find((s) => s.slug === scopeSlug) ?? null;
+  const dbDesc = decodeHtmlToText(dbScope?.description);
+  const dbNote = decodeHtmlToText(dbScope?.note);
+  const meta = {
+    ...baseMeta,
+    description: dbDesc || baseMeta.description,
+    note: dbNote || baseMeta.note,
+  };
   const emissionById = new Map(bundle.emissions.map((e) => [e.id, e]));
   const fuelById = new Map(bundle.fuels.map((f) => [f.id, f]));
   const gasById = new Map(bundle.gases.map((g) => [g.id, g]));

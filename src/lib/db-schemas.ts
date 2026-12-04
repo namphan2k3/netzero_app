@@ -39,6 +39,7 @@ export const customerProfileRowSchema = z.object({
   company_name: nullableStr,
   company_field: nullableStr,
   company_quota: z.number().int().min(0),
+  can_create_accounts: z.boolean().optional(),
   role: z.number().int(),
   oauth_provider: nullableStr,
   oauth_provider_id: nullableStr,

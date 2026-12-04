@@ -135,7 +135,7 @@ export const ADMIN_WEBSITE_INFO_ITEMS: AdminNavItem[] = [
 ];
 
 export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
-  admin: "Quản trị viên",
-  staff: "Chuyên viên hệ số",
-  user: "Biên tập nội dung",
+  admin: "Quản trị",
+  staff: "Nhân viên",
+  user: "Cộng tác viên",
 };

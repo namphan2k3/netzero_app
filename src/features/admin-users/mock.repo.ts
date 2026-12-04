@@ -80,7 +80,9 @@ export const mockAdminUserRepo: AdminUserRepository = {
     const now = new Date().toISOString();
     const updated: AdminProfileEntity = {
       ...prev,
+      username: input.username?.trim() || prev.username,
       full_name: input.fullName.trim(),
+      email: input.email ? input.email.trim().toLowerCase() : prev.email,
       phone_number: input.phoneNumber?.trim() || null,
       intro: input.intro !== undefined ? input.intro : prev.intro,
       role: input.role,

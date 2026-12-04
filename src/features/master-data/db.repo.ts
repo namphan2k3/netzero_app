@@ -55,7 +55,7 @@ export const dbMasterDataRepo: MasterDataRepository = {
   getAllLeakages: () => fetchTable("leakages", leakageSchema),
   getAllSteels: () => fetchTable("steels", steelSchema),
   getAllGreenTrees: () => fetchTable("green_trees", greenTreeSchema),
-  getAllAnnuals: () => fetchTable("annuals", annualSchema, "year"),
+  getAllAnnuals: () => fetchTable("annuals", annualSchema, "sort"),
   async getBundle() {
     const [
       scopes,

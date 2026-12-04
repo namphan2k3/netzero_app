@@ -227,7 +227,7 @@ export function SaasTopbar({
             <div className="absolute right-0 mt-2 w-80 max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h3 className="text-caption-pill font-bold text-slate-900">
-                  Thông báo
+                  Tất cả
                 </h3>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -285,6 +285,14 @@ export function SaasTopbar({
                             <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
                               {item.title}
                             </p>
+                            {item.summary && (
+                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                                {item.summary}
+                              </p>
+                            )}
+                            <p className="mt-1 text-xs text-slate-400">
+                              {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+                            </p>
                           </a>
                         ) : (
                           <Link
@@ -297,6 +305,14 @@ export function SaasTopbar({
                           >
                             <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
                               {item.title}
+                            </p>
+                            {item.summary && (
+                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                                {item.summary}
+                              </p>
+                            )}
+                            <p className="mt-1 text-xs text-slate-400">
+                              {new Date(item.createdAt).toLocaleDateString("vi-VN")}
                             </p>
                           </Link>
                         )}
@@ -433,17 +449,19 @@ export function SaasTopbar({
                       />
                       <span>Quản lý cơ sở</span>
                     </Link>
-                    <Link
-                      href="/tai-khoan/danh-sach-user"
-                      onClick={() => setOpenMenu(null)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-caption-pill font-medium text-slate-800 hover:bg-slate-100"
-                    >
-                      <Users
-                        className="h-4 w-4 text-slate-600"
-                        aria-hidden="true"
-                      />
-                      <span>Quản lý account</span>
-                    </Link>
+                    {user.canCreateAccounts && (
+                      <Link
+                        href="/tai-khoan/danh-sach-user"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-caption-pill font-medium text-slate-800 hover:bg-slate-100"
+                      >
+                        <Users
+                          className="h-4 w-4 text-slate-600"
+                          aria-hidden="true"
+                        />
+                        <span>Quản lý account</span>
+                      </Link>
+                    )}
                   </>
                 )}
                 <button

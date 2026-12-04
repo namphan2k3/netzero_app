@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
@@ -18,10 +18,19 @@ export function OtpActivateForm({
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [devCode, setDevCode] = useState<string | undefined>(initialDevCode);
+  const [countdown, setCountdown] = useState(initialEmail ? 120 : 0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const t = window.setInterval(() => {
+      setCountdown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [countdown]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,6 +59,7 @@ export function OtpActivateForm({
   }
 
   async function handleResend() {
+    if (countdown > 0) return;
     if (!email.trim()) {
       setError("Vui lòng nhập email để gửi lại mã OTP.");
       return;
@@ -74,6 +84,7 @@ export function OtpActivateForm({
         return;
       }
       if (data.devCode) setDevCode(data.devCode);
+      setCountdown(120);
       setNotice(data.message ?? "Đã gửi lại mã OTP mới.");
     } catch {
       setError("Không thể kết nối tới máy chủ.");
@@ -107,23 +118,25 @@ export function OtpActivateForm({
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="otp-email"
-            className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
-          >
-            Địa chỉ Email <span className="text-rose-400">*</span>
-          </label>
-          <input
-            id="otp-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Nhập email đã đăng ký"
-            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-body-sub text-white placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
-          />
-        </div>
+        {!initialEmail ? (
+          <div>
+            <label
+              htmlFor="otp-email"
+              className="mb-1.5 block text-caption-pill font-semibold text-emerald-300"
+            >
+              Địa chỉ Email <span className="text-rose-400">*</span>
+            </label>
+            <input
+              id="otp-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Nhập email đã đăng ký"
+              className="w-full rounded-xl border border-white/25 bg-white/95 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-brand-primary"
+            />
+          </div>
+        ) : null}
 
         <div>
           <label
@@ -136,50 +149,42 @@ export function OtpActivateForm({
             id="otp-code"
             type="text"
             inputMode="numeric"
-            maxLength={6}
             required
+            maxLength={6}
             value={code}
-            onChange={(e) =>
-              setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-            }
-            placeholder="Nhập mã xác thực 6 chữ số"
-            className="w-full rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-center font-mono text-title-card font-bold tracking-[0.35em] text-white placeholder:font-sans placeholder:text-body-sub placeholder:tracking-normal placeholder:text-white/70 focus:border-emerald-300 focus:outline-none"
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            placeholder="Nhập mã xác thực"
+            className="w-full rounded-xl border border-white/25 bg-white/95 px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 outline-none focus:border-brand-primary"
           />
         </div>
-
-        <p className="text-caption-pill text-white/90">
-          Không nhận được mã?{" "}
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={resending}
-            className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>Gửi lại</span>
-          </button>
-        </p>
 
         <button
           type="submit"
           disabled={submitting}
-          className="nz-btn-green inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-body-sub shadow-md"
+          className="nz-btn-green flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold shadow-md disabled:opacity-60"
         >
-          {submitting && (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          )}
-          <span>{submitting ? "Đang xác thực..." : "Xác thực"}</span>
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {submitting ? "Đang xác thực..." : "Xác nhận kích hoạt"}
         </button>
 
-        <Link
-          href="/customer/login"
-          className="flex w-full items-center justify-center rounded-full bg-slate-950/75 py-2.5 text-body-sub font-semibold text-white transition hover:bg-slate-950"
-        >
-          Đăng nhập
-        </Link>
+        <div className="flex items-center justify-between pt-1 text-caption-pill">
+          <button
+            type="button"
+            disabled={resending || countdown > 0}
+            onClick={() => void handleResend()}
+            className="inline-flex items-center gap-1.5 font-semibold text-emerald-300 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} />
+            {countdown > 0 ? `Gửi lại (${countdown}s)` : "Gửi lại"}
+          </button>
+
+          <Link
+            href="/customer/login"
+            className="font-semibold text-white/90 hover:text-emerald-300 hover:underline"
+          >
+            Quay lại đăng nhập
+          </Link>
+        </div>
       </form>
     </div>
   );

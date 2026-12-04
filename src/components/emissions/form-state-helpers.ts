@@ -165,7 +165,7 @@ export function createInitialScopeStates(
         pressure: asStr(detail.pressure),
         amountUseTons: asStr(rec?.amount),
         enthalpy: asStr(detail.enthalpy),
-        efficiency: asStr(detail.efficiency, "85"),
+        efficiency: asStr(detail.efficiency),
       },
     ],
   };

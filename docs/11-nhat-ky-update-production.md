@@ -4,6 +4,28 @@
 
 ---
 
+## [2026-12-04] Đại Đối Chiếu & Đồng Bộ 1:1 Toàn Diện Form, Nút Xóa Có Điều Kiện, Trang `/create` & `/[id]/edit` Riêng, Xuất PDF & Sitemap Thủ Công
+
+- **Kiến trúc Điều hướng & Trang Form Riêng (100% 1:1 Laravel Blade):**
+  - Tách toàn bộ form Thêm/Sửa của **Admin CMS** sang trang riêng `/admin/<resource>/create` & `/admin/<resource>/[id]/edit` (10 danh mục GHG, `banners`, `news`, `guides`, `terms`, `pages`, `redirects`, `users`, `customers`, `companies`, `customer_childs`, `/admin/info/edit`).
+  - Tách form Sửa Cơ sở & Sửa Tài khoản con của **Khách hàng SaaS** sang trang riêng `/tai-khoan/cap-nhat-cong-ty` và `/tai-khoan/cap-nhat-user` (cho phép sửa Email, đổi Mật khẩu mới, đủ 5 quyền `Thêm/Xem/Sửa/Xóa/Export`).
+  - Bổ sung modal đổi mật khẩu inline `#modalChangePassword` (1 ô `Mật khẩu mới *`) ngay trên Topbar Admin khi bấm `Đổi mật khẩu`.
+- **Nút Xóa/Thêm Có Điều Kiện & Nghiệp vụ Danh mục Admin (1:1 bản gốc):**
+  - `scopes`: Ẩn hoàn toàn `Thêm` và `Xóa`, chỉ liệt kê con trực tiếp theo `?id=`, tiêu đề động `Quản lý <scope.name>`, `Tên nguồn` read-only khi sửa, giải mã HTML entities tiếng Việt.
+  - `steels`: Ẩn `Thêm giai đoạn` khi đã có 4 giai đoạn cha, ẩn `Xóa` trên toàn bộ dòng con, sửa đúng nhãn **`Bậc HSPT *`**.
+  - `gases` & `emissions`: Ẩn `Xóa` trên toàn bộ bản ghi `is_default === true`; ẩn toàn bộ cụm nút hành động trên `Bình chữa cháy CO₂`; bấm `Hệ số RR` ở `Môi chất lạnh` chuyển thẳng vào `/admin/leakages/[id]/edit` (không hiển thị danh sách/Thêm/Xóa).
+  - `fueles`: Đổi `Đơn vị tính` thành `<select>` cố định (`Nghìn tấn`, `Triệu lít`).
+  - `customers`: Đủ 10 cột kèm `Quyền tạo account` (`can_create_accounts`, thêm migration cộng thêm `supabase/migrations/0009_parity_columns.sql`), thao tác inline `Sửa/Xóa/+ Thêm cơ sở/+ Thêm account`, `Kích hoạt/Khóa tài khoản`.
+  - `pages`, `redirects`, `news/guides/terms`, `users`, `info`: Khớp 1:1 nhãn trường, thanh đếm SEO + `Demo` Google SERP (`pages`), `Tiêu đề ảnh` + `Lượt xem` + `Hiển thị trên slide` chỉ ở `news`, 30 trường cài đặt đầy đủ tại `/admin/info/edit` kèm 5 preview logo (gỡ hoàn toàn chữ kỹ thuật/biến nội bộ và chuẩn hóa `resolvePublicAssetUrl` hết ảnh 404).
+- **Xuất Báo Cáo Tổng PDF & Sitemap Thủ Công (Theo xác nhận người dùng):**
+  - Bổ sung `src/features/reports/results-pdf.ts` (`pdf-lib` + `@pdf-lib/fontkit` + bộ font `DejaVuSans` hỗ trợ đủ dấu tiếng Việt) — bấm `"Xuất báo cáo tổng"` trên `/ket-qua-phat-thai` trả file `.pdf` (`200 application/pdf`) khớp bố cục 2 trang `results_pdf.blade.php`.
+  - Chuyển `/admin/sitemaps` về đúng luồng tải lên/xóa file `.xml` thủ công (`src/features/cms/sitemap-store.ts`), đồng thời `/sitemap.xml` vẫn hoạt động `200 OK` (ưu tiên file upload nếu có, fallback tự sinh).
+- **Đồng Bộ 1:1 Form & Bảng Trang Khách Hàng SaaS:**
+  - Khôi phục dropdown bắt buộc **`Hệ số GWP`** trên `Sản xuất thép` & `Khai thác than` (ẩn ở `Xi măng`); sửa nhãn `coniferous` → **`Lá kim`**, đổi `Tuổi cây` sang `<input type="number">`, gỡ cột checkbox & `Xóa đã chọn` ở bảng Cây xanh; đưa `Loại nhiên liệu` Hơi ra ngoài dùng chung & gỡ mặc định cứng `"85"` ở `Hiệu suất nồi hơi`; chuẩn hóa `Cơ sở` khóa ở công ty đầu trên `/ket-qua-phat-thai`, nhãn dữ liệu trên Chart 2, sắp xếp cột bảng kiểm kê, bỏ chọn mặc định `Nhớ tài khoản` & `Điều khoản`, hiển thị banner slider + slogan + Zalo trên `/customer/login`, giải mã toàn bộ HTML entities mô tả Scope từ DB.
+- **Xác minh Cuối cùng:** `npm run ci:gate` **PASS 100%** (460 tệp sạch secret, 0 lỗi TS/ESLint, 19/19 bộ test / 84/84 tests PASS, 161/161 smoke test), `npm run build` **PASS**, kiểm thử live bằng 2 browser subagent trên `http://localhost:3010` đạt **25/25 hạng mục PASS (14/14 Admin + 11/11 Customer)**, **0 lỗi Console**, **0 ảnh 404**.
+
+---
+
 ## [2026-12-04] Căn Chỉnh Giao Diện 1:1 Sát Bản Gốc (Cả Trang Khách Hàng & Quản Trị Admin) + Xuất Bản `docs/05-design-system-va-style.md`
 
 - **Đồng bộ Tài nguyên & Typography:** Copy 3 ảnh gốc (`zalo-img.png`, `union.png`, `user.png`) sang `public/images/`; chuyển font hệ thống sang **`Inter`** (`--font-inter`); khai báo đầy đủ design tokens chuẩn gốc trong `tailwind.config.ts` và quy tắc bảng kẻ ô `.admin-workspace` / `.saas-table-bordered` trong `src/app/globals.css`.

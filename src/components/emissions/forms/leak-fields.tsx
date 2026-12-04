@@ -306,6 +306,7 @@ export function LeakFields({
       {branch === "pccc" ? (
         <div className="space-y-4">
           <div className="space-y-2">
+            <p className="text-sm font-semibold text-slate-700">Loại bình</p>
             <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
               <input
                 type="radio"
@@ -315,7 +316,7 @@ export function LeakFields({
                   onChange({ ...state, pcccRateOption: "default" })
                 }
               />
-              Hệ số rò rỉ mặc định (5%)
+              Tỷ lệ rò rỉ mặc định 5%
             </label>
             <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
               <label className="flex cursor-pointer items-center gap-2">
@@ -327,20 +328,23 @@ export function LeakFields({
                     onChange({ ...state, pcccRateOption: "custom" })
                   }
                 />
-                Tự nhập hệ số rò rỉ
+                Tự nhập tỷ lệ rò rỉ
               </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                disabled={state.pcccRateOption !== "custom"}
-                value={state.pcccCustomRate}
-                onChange={(e) =>
-                  onChange({ ...state, pcccCustomRate: e.target.value })
-                }
-                placeholder="5"
-                className="h-9 w-24 rounded-lg border border-slate-300 px-2.5 text-sm disabled:bg-slate-100"
-              />
-              <span>%</span>
+              {state.pcccRateOption === "custom" ? (
+                <>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={state.pcccCustomRate}
+                    onChange={(e) =>
+                      onChange({ ...state, pcccCustomRate: e.target.value })
+                    }
+                    placeholder="Nhập giá trị"
+                    className="h-9 w-24 rounded-lg border border-slate-300 px-2.5 text-sm"
+                  />
+                  <span>%</span>
+                </>
+              ) : null}
             </div>
           </div>
 

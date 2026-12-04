@@ -11,9 +11,10 @@ export function SaasFooter({
   organization = siteConfig.organization,
   logoUrl = "/images/logo-cic.png",
 }: SaasFooterProps) {
-  const footerText = /^sản phẩm này của/i.test(organization.trim())
-    ? organization.trim()
-    : `Sản phẩm này của ${organization.trim()}`;
+  const cleanedOrg = organization.trim().replace(/[·|\s]+$/, "").trim();
+  const footerText = /^sản phẩm này của/i.test(cleanedOrg)
+    ? cleanedOrg
+    : `Sản phẩm này của ${cleanedOrg}`;
 
   return (
     <footer className="mt-auto px-4 py-5 sm:px-6">

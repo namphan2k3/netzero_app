@@ -150,7 +150,9 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
       expect((await customersGet()).status).toBe(403);
       expect((await adminUsersGet()).status).toBe(403);
       expect((await settingsGet()).status).toBe(403);
-      expect((await adminSitemapsGet()).status).toBe(403);
+      expect(
+        (await adminSitemapsGet(new Request("http://localhost/api/admin/sitemaps"))).status,
+      ).toBe(403);
 
       // 2. Role `staff`: allowed on settings & customer status toggle, blocked (403) on admin users & customer create/delete
       await setAdminCookie(tempStaff.id, tempStaff.email, "staff");
@@ -377,8 +379,16 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
     expect(smXml).toContain("<urlset");
     expect(smXml).toContain(`/bai-viet/${artItem.slug}`);
 
-    expect((await adminSitemapsGet()).status).toBe(200);
-    expect((await adminSitemapsPost()).status).toBe(200);
+    expect(
+      (await adminSitemapsGet(new Request("http://localhost/api/admin/sitemaps"))).status,
+    ).toBe(200);
+    expect(
+      (
+        await adminSitemapsPost(
+          new Request("http://localhost/api/admin/sitemaps", { method: "POST" }),
+        )
+      ).status,
+    ).toBe(200);
 
     expect(
       (

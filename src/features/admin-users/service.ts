@@ -132,7 +132,7 @@ export const adminUsersService = {
 
   async changePassword(params: {
     adminId: string;
-    currentPassword: string;
+    currentPassword?: string;
     newPassword: string;
     requestId?: string;
   }) {
@@ -143,17 +143,19 @@ export const adminUsersService = {
     }
 
     if (env.DATA_SOURCE === "db") {
-      const check = await verifySupabasePasswordLogin(
-        admin.email,
-        parsed.currentPassword,
-      );
-      if (!check.ok) {
-        throw new Error("Mật khẩu hiện tại không chính xác.");
+      let targetAuthId = admin.id;
+      if (parsed.currentPassword) {
+        const check = await verifySupabasePasswordLogin(
+          admin.email,
+          parsed.currentPassword,
+        );
+        if (!check.ok) {
+          throw new Error("Mật khẩu hiện tại không chính xác.");
+        }
+        if (check.userId && check.userId !== "local-dev-selfhost") {
+          targetAuthId = check.userId;
+        }
       }
-      const targetAuthId =
-        check.userId && check.userId !== "local-dev-selfhost"
-          ? check.userId
-          : admin.id;
       const updRes = await updateSupabaseAuthPassword(
         targetAuthId,
         parsed.newPassword,

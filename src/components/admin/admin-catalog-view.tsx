@@ -1,48 +1,91 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
-import { CATALOG_CONFIGS, type AdminCatalogResource, type CatalogColumnDef } from "@/features/admin-catalogs/registry";
-import { AdminCatalogModal, type ClientOptionsMap } from "./admin-catalog-modal";
+import {
+  CATALOG_CONFIGS,
+  type AdminCatalogResource,
+  type CatalogColumnDef,
+} from "@/features/admin-catalogs/registry";
+import type { ActiveEmissionContext } from "@/features/admin-catalogs/service";
+import { decodeHtmlToText, resolvePublicAssetUrl } from "@/lib/format";
+import type { ClientOptionsMap } from "./admin-catalog-modal";
 
 const EMPTY_OPTIONS: ClientOptionsMap = {
-  emissions: [], parentEmissions: [], fuels: [], gases: [],
-  parentGases: [], processes: [], parentSteels: [], parentScopes: [],
+  emissions: [],
+  parentEmissions: [],
+  emissionsByLegacyId: [],
+  fuels: [],
+  activeFuels: [],
+  gases: [],
+  parentGases: [],
+  gasNames: [],
+  processes: [],
+  steelProcesses: [],
+  otherProcesses: [],
+  parentSteels: [],
+  parentScopes: [],
+  fuelUnits: [],
 };
 
-function formatCellText(
+const XLNT_LEAKAGE_COLUMNS: CatalogColumnDef[] = [
+  { key: "emission_id", label: "Loại nước thải", align: "left", kind: "relation", relationSource: "emissions" },
+  { key: "bo", label: "Giá trị BO", align: "center", kind: "number" },
+  { key: "mcf", label: "Giá trị MCF", align: "center", kind: "number" },
+  { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+  { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+  { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
+  { key: "status", label: "Trạng thái", align: "center", kind: "status" },
+];
+
+function formatAdminDateTime(raw: unknown): string {
+  if (typeof raw !== "string" || !raw) return "—";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  return `${hh}:${mm} ${dd}/${mo}/${d.getFullYear()}`;
+}
+
+function stripHtmlPreview(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return decodeHtmlToText(raw);
+}
+
+function formatCellValue(
   row: Record<string, unknown>,
   col: CatalogColumnDef,
-  optionLabelMaps: Record<string, Map<string, string>>,
+  options: ClientOptionsMap,
 ): string {
   const val = row[col.key];
-  if (val === null || val === undefined || val === "") return "—";
+  if (val === null || val === undefined || val === "") {
+    return col.emptyFallback ?? "—";
+  }
   if (col.kind === "relation" && col.relationSource) {
-    return optionLabelMaps[col.relationSource]?.get(String(val)) ?? "—";
+    const match = (options[col.relationSource] ?? []).find(
+      (o) => o.value === String(val),
+    );
+    return match ? match.label : String(val);
   }
-  if (col.kind === "boolean") return val ? "Có" : "Không";
+  if (col.kind === "number") {
+    const n = Number(val);
+    return Number.isFinite(n)
+      ? n.toLocaleString("vi-VN", { maximumFractionDigits: 6 })
+      : String(val);
+  }
   if (col.kind === "date") {
-    const d = new Date(String(val));
-    return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("vi-VN");
+    return formatAdminDateTime(val);
   }
-  if (col.kind === "number" && typeof val === "number") {
-    return Number.isInteger(val)
-      ? String(val)
-      : new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(val);
+  if (col.kind === "html") {
+    return stripHtmlPreview(val) || "—";
   }
-  const text = String(val);
-  if (col.key === "description" || col.key === "note") {
-    const raw =
-      typeof window !== "undefined"
-        ? new DOMParser().parseFromString(text, "text/html").body.textContent ?? ""
-        : text.replace(/<[^>]+>/g, " ");
-    const clean = raw.replace(/\s+/g, " ").trim();
-    return clean || "—";
-  }
-  return text;
+  return String(val);
 }
 
 export function AdminCatalogView({
@@ -52,27 +95,24 @@ export function AdminCatalogView({
 }) {
   const config = CATALOG_CONFIGS[resource];
   const searchParams = useSearchParams();
-  const legacyScopeId = searchParams.get("id") ?? "";
-  const initialFilterParam = config.filterKey
-    ? searchParams.get(config.filterKey.param) ?? ""
-    : "";
+  const legacyScopeId =
+    resource === "scopes" ? searchParams.get("id") : null;
+  const filterParam = config.filterKey
+    ? searchParams.get(config.filterKey.param)
+    : null;
 
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
   const [options, setOptions] = useState<ClientOptionsMap>(EMPTY_OPTIONS);
+  const [activeScopeName, setActiveScopeName] = useState<string | null>(null);
+  const [activeEmission, setActiveEmission] =
+    useState<ActiveEmissionContext | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterVal, setFilterVal] = useState(initialFilterParam);
   const [pageSize, setPageSize] = useState(15);
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    setFilterVal(initialFilterParam);
-  }, [initialFilterParam, resource]);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingRow, setDeletingRow] = useState<Record<string, unknown> | null>(null);
+  const [deletingRow, setDeletingRow] = useState<Record<string, unknown> | null>(
+    null,
+  );
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = useCallback(
@@ -85,399 +125,317 @@ export function AdminCatalogView({
     setLoading(true);
     try {
       const qs = new URLSearchParams();
-      if (resource === "scopes" && legacyScopeId) {
-        qs.set("id", legacyScopeId);
-      } else if (config.filterKey && filterVal) {
-        qs.set(config.filterKey.param, filterVal);
+      if (legacyScopeId) qs.set("id", legacyScopeId);
+      if (config.filterKey && filterParam) {
+        qs.set(config.filterKey.param, filterParam);
       }
-      const res = await fetch(
-        `/api/admin/catalogs/${resource}${qs.toString() ? `?${qs.toString()}` : ""}`,
-      );
+      const url = `/api/admin/catalogs/${resource}${qs.toString() ? `?${qs.toString()}` : ""}`;
+      const res = await fetch(url);
       const json = (await res.json()) as {
         ok: boolean;
         rows?: Array<Record<string, unknown>>;
         options?: ClientOptionsMap;
+        activeScopeName?: string | null;
+        activeEmission?: ActiveEmissionContext | null;
         error?: string;
       };
       if (!res.ok || !json.ok) {
-        notify("error", json.error ?? "Không thể tải danh sách danh mục.");
+        notify("error", json.error ?? "Không thể tải dữ liệu danh mục.");
         return;
       }
       setRows(json.rows ?? []);
       setOptions(json.options ?? EMPTY_OPTIONS);
-    } catch {
-      notify("error", "Lỗi kết nối máy chủ khi tải dữ liệu.");
+      setActiveScopeName(json.activeScopeName ?? null);
+      setActiveEmission(json.activeEmission ?? null);
     } finally {
       setLoading(false);
     }
-  }, [resource, legacyScopeId, config.filterKey, filterVal, notify]);
+  }, [resource, legacyScopeId, config.filterKey, filterParam, notify]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, filterVal, pageSize, resource, legacyScopeId]);
-
-  const optionLabelMaps = useMemo(() => {
-    const maps: Record<string, Map<string, string>> = {};
-    for (const [k, list] of Object.entries(options)) {
-      maps[k] = new Map(list.map((item) => [item.value, item.label]));
+  const activeColumns = useMemo<CatalogColumnDef[]>(() => {
+    if (resource === "leakages" && activeEmission?.isXlnt) {
+      return XLNT_LEAKAGE_COLUMNS;
     }
-    return maps;
-  }, [options]);
+    if (resource === "factors" && activeEmission?.isProcess) {
+      return config.columns.map((c) =>
+        c.key === "fuel_id"
+          ? {
+              key: "process_id",
+              label: "Quá trình sản xuất",
+              align: "left",
+              kind: "relation",
+              relationSource: "processes",
+            }
+          : c,
+      );
+    }
+    return config.columns;
+  }, [resource, activeEmission, config.columns]);
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((row) =>
-      config.columns.some((col) =>
-        formatCellText(row, col, optionLabelMaps).toLowerCase().includes(q),
+      activeColumns.some((col) =>
+        formatCellValue(row, col, options).toLowerCase().includes(q),
       ),
     );
-  }, [rows, search, config.columns, optionLabelMaps]);
+  }, [rows, search, activeColumns, options]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const visibleRows = filteredRows.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize,
-  );
-
-  async function handleSave(payload: Record<string, unknown>) {
-    setSaving(true);
-    try {
-      const isEdit = Boolean(editingRow?.id);
-      const url = isEdit
-        ? `/api/admin/catalogs/${resource}/${String(editingRow!.id)}`
-        : `/api/admin/catalogs/${resource}`;
-      const res = await fetch(url, {
-        method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = (await res.json()) as { ok: boolean; error?: string };
-      if (!res.ok || !json.ok) {
-        notify("error", json.error ?? "Lưu dữ liệu thất bại.");
-        return;
-      }
-      setModalOpen(false);
-      setEditingRow(null);
-      notify(
-        "success",
-        isEdit
-          ? `Đã cập nhật ${config.singular} thành công.`
-          : `Đã thêm mới ${config.singular} thành công.`,
-      );
-      await loadData();
-    } catch {
-      notify("error", "Lỗi kết nối máy chủ khi lưu dữ liệu.");
-    } finally {
-      setSaving(false);
-    }
-  }
+  const startIdx = (safePage - 1) * pageSize;
+  const pagedRows = filteredRows.slice(startIdx, startIdx + pageSize);
 
   async function handleConfirmDelete() {
     if (!deletingRow?.id) return;
-    try {
-      const res = await fetch(
-        `/api/admin/catalogs/${resource}/${String(deletingRow.id)}`,
-        { method: "DELETE" },
-      );
-      const json = (await res.json()) as { ok: boolean; error?: string };
-      if (!res.ok || !json.ok) {
-        notify("error", json.error ?? "Không thể xóa mục này.");
-        return;
-      }
-      notify("success", `Đã xóa ${config.singular}.`);
-      await loadData();
-    } catch {
-      notify("error", "Lỗi kết nối máy chủ khi xóa.");
-    } finally {
-      setDeletingRow(null);
+    const res = await fetch(
+      `/api/admin/catalogs/${resource}/${String(deletingRow.id)}`,
+      { method: "DELETE" },
+    );
+    const json = (await res.json()) as { ok: boolean; error?: string };
+    setDeletingRow(null);
+    if (!res.ok || !json.ok) {
+      notify("error", json.error ?? "Xóa bản ghi thất bại.");
+      return;
     }
+    notify("success", `Đã xóa ${config.singular}.`);
+    await loadData();
+  }
+
+  const pageTitle =
+    resource === "scopes" && activeScopeName
+      ? `Quản lý ${activeScopeName}`
+      : activeEmission
+        ? `${config.title} ${activeEmission.name}`
+        : config.title;
+
+  const createHref =
+    config.filterKey && filterParam
+      ? `/admin/${resource}/create?${config.filterKey.param}=${encodeURIComponent(filterParam)}`
+      : `/admin/${resource}/create`;
+
+  function buildEditHref(id: string): string {
+    if (config.filterKey && filterParam) {
+      return `/admin/${resource}/${id}/edit?${config.filterKey.param}=${encodeURIComponent(filterParam)}`;
+    }
+    if (resource === "scopes" && legacyScopeId) {
+      return `/admin/${resource}/${id}/edit?scopeId=${encodeURIComponent(legacyScopeId)}`;
+    }
+    return `/admin/${resource}/${id}/edit`;
   }
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-            {config.title}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">{config.description}</p>
+    <div className="space-y-4">
+      <h1 className="text-center text-2xl font-medium text-slate-700">
+        {pageTitle}
+      </h1>
+
+      <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+          <h2 className="text-base font-semibold text-slate-700">
+            {resource === "scopes" && activeScopeName
+              ? `Danh sách ${activeScopeName}`
+              : config.panelTitle}
+          </h2>
+          {config.allowCreate && (
+            <Link
+              href={createHref}
+              className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+            >
+              <Plus className="h-4 w-4" />
+              {config.createButtonLabel}
+            </Link>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingRow(null);
-            setModalOpen(true);
-          }}
-          className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm"
-        >
-          <Plus className="h-4 w-4" />
-          Thêm {config.singular}
-        </button>
-      </div>
-
-      {/* Main Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        {/* Vietnamese Filter Toolbar */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                aria-label="Tìm kiếm trong danh mục"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm kiếm nhanh..."
-                className="h-9 w-56 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-emerald-500 sm:w-64"
-              />
-            </div>
-
-            {config.filterKey && !(resource === "scopes" && legacyScopeId) && (
-              <select
-                aria-label={config.filterKey.label}
-                value={filterVal}
-                onChange={(e) => setFilterVal(e.target.value)}
-                className="h-9 max-w-[240px] rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-700 outline-none focus:border-emerald-500"
-              >
-                <option value="">Tất cả {config.filterKey.label.toLowerCase()}</option>
-                {(options[config.filterKey.optionSource] ?? []).map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <span>Hiển thị</span>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+          <div className="flex items-center gap-2">
+            <span>Show</span>
             <select
               aria-label="Số dòng mỗi trang"
-              value={String(pageSize)}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
             >
-              <option value="10">10</option>
-              <option value="15">15</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
+              <option value={15}>15</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
             </select>
-            <span>/ tổng {filteredRows.length} mục</span>
+            <span>entries</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="catalog-search">Search:</label>
+            <input
+              id="catalog-search"
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="h-8 w-56 rounded border border-slate-300 bg-white px-2.5 text-sm outline-none focus:border-admin-green"
+            />
           </div>
         </div>
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
-        ) : visibleRows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
-            Không tìm thấy dữ liệu phù hợp trong {config.title.toLowerCase()}.
+          <div className="h-48 animate-pulse rounded bg-slate-100" />
+        ) : pagedRows.length === 0 ? (
+          <div className="py-12 text-center text-sm text-slate-500">
+            Không có dữ liệu nào.
           </div>
         ) : (
-          <>
-            {/* Desktop Table — Clean layout, zero horizontal scroll */}
-            <div className="hidden md:block">
-              <table className="w-full table-auto border-collapse text-left text-xs">
-                <thead>
-                  <tr className="bg-emerald-600 text-white">
-                    <th className="w-12 rounded-tl-xl px-3 py-3 text-center font-bold">
-                      STT
-                    </th>
-                    {config.columns.map((col) => (
-                      <th
-                        key={col.key}
-                        className={`px-3 py-3 font-bold ${
-                          col.align === "right"
-                            ? "text-right"
-                            : col.align === "center"
-                              ? "text-center"
-                              : "text-left"
-                        }`}
-                      >
-                        {col.label}
-                      </th>
-                    ))}
-                    <th className="w-40 rounded-tr-xl px-3 py-3 text-center font-bold">
-                      Hành động
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {visibleRows.map((row, idx) => (
-                    <tr
-                      key={String(row.id)}
-                      className="hover:bg-emerald-50/40"
+          <div className="overflow-x-auto">
+            <table className="w-full table-auto border-collapse text-sm">
+              <thead>
+                <tr className="bg-emerald-600 text-white">
+                  <th className="w-14 px-3 py-3 text-center font-semibold">STT</th>
+                  {activeColumns.map((col) => (
+                    <th
+                      key={col.key}
+                      className="px-3 py-3 text-center font-semibold"
                     >
-                      <td className="px-3 py-2.5 text-center font-medium text-slate-500">
-                        {(safePage - 1) * pageSize + idx + 1}
+                      {col.label}
+                    </th>
+                  ))}
+                  <th className="w-36 px-3 py-3 text-center font-semibold">
+                    Hành động
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {pagedRows.map((row, idx) => {
+                  const rowId = String(row.id ?? idx);
+                  return (
+                    <tr key={rowId} className="hover:bg-admin-bg/80">
+                      <td className="px-3 py-2.5 text-center text-slate-600">
+                        {startIdx + idx + 1}
                       </td>
-                      {config.columns.map((col) => (
+                      {activeColumns.map((col) => (
                         <td
                           key={col.key}
-                          className={`break-words px-3 py-2.5 text-slate-800 ${
+                          className={`px-3 py-2.5 ${
                             col.align === "right"
-                              ? "text-right tabular-nums"
+                              ? "text-right"
                               : col.align === "center"
                                 ? "text-center"
                                 : "text-left"
-                          }`}
+                          } text-slate-700`}
                         >
                           {col.kind === "status" ? (
                             <span
                               className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                 row[col.key] === 1
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-slate-100 text-slate-500"
+                                  ? "bg-admin-green text-white"
+                                  : "bg-slate-200 text-slate-600"
                               }`}
                             >
-                              {row[col.key] === 1 ? "Hiển thị" : "Ẩn"}
+                              {row[col.key] === 1
+                                ? "Hiển thị"
+                                : "Không hiển thị"}
                             </span>
-                          ) : col.key === "description" || col.key === "note" ? (
-                            <p className="line-clamp-2 max-w-xs text-slate-600">
-                              {formatCellText(row, col, optionLabelMaps)}
-                            </p>
+                          ) : col.kind === "image" ? (
+                            typeof row[col.key] === "string" &&
+                            String(row[col.key]).trim() ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={resolvePublicAssetUrl(String(row[col.key]))}
+                                alt={String(row.name ?? "")}
+                                className="mx-auto max-h-14 max-w-[140px] rounded border border-slate-200 object-cover"
+                              />
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )
+                          ) : col.kind === "html" ? (
+                            <div className="max-w-xs line-clamp-3 text-sm text-slate-700">
+                              {formatCellValue(row, col, options)}
+                            </div>
                           ) : (
-                            formatCellText(row, col, optionLabelMaps)
+                            <span>{formatCellValue(row, col, options)}</span>
                           )}
                         </td>
                       ))}
                       <td className="px-3 py-2.5">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            aria-label="Cập nhật"
-                            onClick={() => {
-                              setEditingRow(row);
-                              setModalOpen(true);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                        <div className="flex flex-col items-center gap-1.5">
+                          <Link
+                            href={buildEditHref(rowId)}
+                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
                           >
-                            <Pencil className="h-3 w-3" />
-                            Sửa
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Xóa"
-                            onClick={() => setDeletingRow(row)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                            Xóa
-                          </button>
+                            <Pencil className="h-3.5 w-3.5" />
+                            Cập nhật
+                          </Link>
+                          {config.allowDelete && (
+                            <button
+                              type="button"
+                              onClick={() => setDeletingRow(row)}
+                              className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Xóa
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Stacked Cards */}
-            <div className="space-y-3 md:hidden">
-              {visibleRows.map((row, idx) => (
-                <div
-                  key={String(row.id)}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs"
-                >
-                  <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2">
-                    <span className="font-bold text-slate-900">
-                      #{(safePage - 1) * pageSize + idx + 1}{" "}
-                      {formatCellText(row, config.columns[0]!, optionLabelMaps)}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingRow(row);
-                          setModalOpen(true);
-                        }}
-                        className="rounded-lg bg-sky-50 px-2.5 py-1 font-semibold text-sky-700"
-                      >
-                        Sửa
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingRow(row)}
-                        className="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600"
-                      >
-                        Xóa
-                      </button>
-                    </div>
-                  </div>
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    {config.columns.slice(1).map((col) => (
-                      <div key={col.key}>
-                        <dt className="text-slate-500">{col.label}</dt>
-                        <dd className="font-medium text-slate-800">
-                          {col.kind === "status"
-                            ? row[col.key] === 1
-                              ? "Hiển thị"
-                              : "Ẩn"
-                            : formatCellText(row, col, optionLabelMaps)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ))}
-            </div>
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                <span className="text-slate-500">
-                  Trang {safePage} / {totalPages}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={safePage <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-                  >
-                    Trước
-                  </button>
-                  <button
-                    type="button"
-                    disabled={safePage >= totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-                  >
-                    Sau
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+          <span>
+            Showing {filteredRows.length === 0 ? 0 : startIdx + 1} to{" "}
+            {Math.min(startIdx + pagedRows.length, filteredRows.length)} of{" "}
+            {filteredRows.length} entries
+          </span>
+          <div className="inline-flex items-center overflow-hidden rounded border border-slate-300 text-xs">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="border-x border-slate-300 bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">
+              {safePage}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </section>
 
-      <AdminCatalogModal
-        open={modalOpen}
-        config={config}
-        options={options}
-        editingRow={editingRow}
-        saving={saving}
-        onClose={() => { setModalOpen(false); setEditingRow(null); }}
-        onSubmit={handleSave}
-      />
       <ConfirmDialog
         open={Boolean(deletingRow)}
         title={`Xác nhận xóa ${config.singular}`}
-        description="Hành động này sẽ xóa vĩnh viễn bản ghi nếu không có dữ liệu kiểm kê nào đang tham chiếu."
-        confirmLabel="Xóa bản ghi"
+        description={`Bạn có muốn xóa ${config.singular} "${String(
+          deletingRow?.name ?? deletingRow?.year ?? deletingRow?.age_label ?? "",
+        )}" này?`}
+        confirmLabel="Xóa"
         tone="danger"
         onCancel={() => setDeletingRow(null)}
         onConfirm={() => void handleConfirmDelete()}
       />
-      <ToastBanner toast={toast} onClose={() => setToast(null)} />
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

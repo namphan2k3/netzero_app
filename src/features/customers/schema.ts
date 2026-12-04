@@ -41,6 +41,7 @@ export type SubUserCreateInput = z.input<typeof subUserCreateInputSchema>;
 
 export const subUserUpdateInputSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ tên").max(255),
+  email: z.string().trim().email("Email không hợp lệ").optional(),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
   password: z
@@ -48,7 +49,7 @@ export const subUserUpdateInputSchema = z.object({
     .min(6, "Mật khẩu mới phải có tối thiểu 6 ký tự")
     .max(128)
     .optional(),
-  status: z.union([z.literal(0), z.literal(1)]),
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]),
 });
 
 export type SubUserUpdateInput = z.infer<typeof subUserUpdateInputSchema>;
@@ -87,13 +88,15 @@ export const adminCustomerCreateSchema = z.object({
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
   companyField: z.string().trim().max(255).nullable().optional(),
-  companyQuota: z.coerce.number().int().min(0).max(500).default(5),
+  companyQuota: z.coerce.number().int().min(0).max(500).default(1),
+  canCreateAccounts: z.boolean().optional().default(true),
   status: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
 });
 
 export const adminCustomerUpdateSchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập tên khách hàng.").max(255),
   username: z.string().trim().max(120).nullable().optional(),
+  email: z.string().trim().email("Email không hợp lệ.").optional(),
   password: z
     .string()
     .min(6, "Mật khẩu mới phải có tối thiểu 6 ký tự.")
@@ -103,7 +106,8 @@ export const adminCustomerUpdateSchema = z.object({
   address: z.string().trim().max(500).nullable().optional(),
   companyName: z.string().trim().max(255).nullable().optional(),
   companyField: z.string().trim().max(255).nullable().optional(),
-  companyQuota: z.coerce.number().int().min(0).max(500).default(5),
+  companyQuota: z.coerce.number().int().min(0).max(500).default(1),
+  canCreateAccounts: z.boolean().optional(),
   status: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
 });
 
@@ -111,5 +115,5 @@ export const adminCustomerStatusSchema = z.object({
   status: z.union([z.literal(0), z.literal(1), z.literal(2)]),
 });
 
-export type AdminCustomerCreateInput = z.infer<typeof adminCustomerCreateSchema>;
-export type AdminCustomerUpdateInput = z.infer<typeof adminCustomerUpdateSchema>;
+export type AdminCustomerCreateInput = z.input<typeof adminCustomerCreateSchema>;
+export type AdminCustomerUpdateInput = z.input<typeof adminCustomerUpdateSchema>;

@@ -77,6 +77,27 @@ export function ProcessFields({
         </select>
       </div>
 
+      {/* 1:1 production_process.blade.php: Hệ số GWP ẩn ở Xi măng, HIỆN & BẮT BUỘC ở Thép & Khai thác than */}
+      {branch === "steel" || branch === "coal" ? (
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+            Hệ số GWP <span className="text-rose-600">*</span>
+          </label>
+          <select
+            value={state.gwpId}
+            onChange={(e) => onChange({ ...state, gwpId: e.target.value })}
+            required
+            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-brand-primary"
+          >
+            {options.gwpEditions.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
       {/* BRANCH 1: SẢN XUẤT XI MĂNG */}
       {branch === "cement" ? (
         <div className="space-y-4">
@@ -192,41 +213,56 @@ export function ProcessFields({
             <p className="text-sm font-bold text-slate-800">
               Giai đoạn 1: Luyện cốc
             </p>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={state.cokeAmount}
-              onChange={(e) =>
-                onChange({ ...state, cokeAmount: e.target.value })
-              }
-              placeholder="Sản lượng cốc (tấn)"
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-            />
-            <div className="flex flex-wrap gap-4 text-sm text-slate-700">
-              <label className="flex cursor-pointer items-center gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs italic font-medium text-slate-600">
+                  Sản lượng (tấn)
+                </label>
                 <input
-                  type="radio"
-                  name="cokeOption"
-                  checked={state.cokeOption === "yes"}
-                  onChange={() => onChange({ ...state, cokeOption: "yes" })}
+                  type="text"
+                  inputMode="decimal"
+                  value={state.cokeAmount}
+                  onChange={(e) =>
+                    onChange({ ...state, cokeAmount: e.target.value })
+                  }
+                  placeholder="Nhập giá trị"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
                 />
-                Thu hồi sản phẩm phụ
-              </label>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="cokeOption"
-                  checked={state.cokeOption === "no"}
-                  onChange={() => onChange({ ...state, cokeOption: "no" })}
-                />
-                Không thu hồi sản phẩm phụ
-              </label>
+              </div>
+              <div>
+                <span className="mb-1 block text-xs italic font-medium text-slate-600">
+                  Loại hình sản xuất
+                </span>
+                <div className="flex flex-wrap gap-4 pt-2 text-sm text-slate-700">
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      name="cokeOption"
+                      checked={state.cokeOption === "yes"}
+                      onChange={() => onChange({ ...state, cokeOption: "yes" })}
+                    />
+                    Thu hồi sản phẩm phụ
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      name="cokeOption"
+                      checked={state.cokeOption === "no"}
+                      onChange={() => onChange({ ...state, cokeOption: "no" })}
+                    />
+                    Không thu hồi sản phẩm phụ
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <label className="mb-1.5 block text-sm font-bold text-slate-800">
-              Giai đoạn 2: Thiêu kết — Sản lượng (tấn)
+            <p className="mb-1 text-sm font-bold text-slate-800">
+              Giai đoạn 2: Thiêu kết
+            </p>
+            <label className="mb-1 block text-xs italic font-medium text-slate-600">
+              Sản lượng (tấn)
             </label>
             <input
               type="text"
@@ -235,7 +271,7 @@ export function ProcessFields({
               onChange={(e) =>
                 onChange({ ...state, sinterAmount: e.target.value })
               }
-              placeholder="0"
+              placeholder="Nhập giá trị"
               className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
             />
           </div>

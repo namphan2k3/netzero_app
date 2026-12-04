@@ -83,7 +83,9 @@ export const dbAdminUserRepo: AdminUserRepository = {
     const { data, error } = await supabase
       .from("admin_profiles")
       .update({
+        ...(input.username ? { username: input.username.trim() } : {}),
         full_name: input.fullName.trim(),
+        ...(input.email ? { email: input.email.trim().toLowerCase() } : {}),
         phone_number: input.phoneNumber?.trim() || null,
         ...(input.intro !== undefined ? { intro: input.intro } : {}),
         role: input.role,

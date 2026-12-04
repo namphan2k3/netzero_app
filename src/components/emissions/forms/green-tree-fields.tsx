@@ -67,7 +67,7 @@ export function GreenTreeFields({
                 type="text"
                 value={row.treeName}
                 onChange={(e) => updateRow(idx, { treeName: e.target.value })}
-                placeholder="VD: Cây xà cừ, keo lai..."
+                placeholder="Nhập tên"
                 required
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
@@ -75,23 +75,17 @@ export function GreenTreeFields({
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Tuổi cây (năm) <span className="text-rose-600">*</span>
+                Tuổi cây <span className="text-rose-600">*</span>
               </label>
-              <select
+              <input
+                type="number"
+                min={0}
                 value={row.treeAge}
                 onChange={(e) => updateRow(idx, { treeAge: e.target.value })}
+                placeholder="Nhập tuổi"
                 required
                 className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-              >
-                {(options.treeAges.length > 0
-                  ? options.treeAges
-                  : ["1", "2", "3", "5", "10", "15", "20"]
-                ).map((age) => (
-                  <option key={age} value={age}>
-                    {age} năm
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div>
@@ -99,11 +93,11 @@ export function GreenTreeFields({
                 Số lượng <span className="text-rose-600">*</span>
               </label>
               <input
-                type="text"
-                inputMode="decimal"
+                type="number"
+                min={0}
                 value={row.treeCount}
                 onChange={(e) => updateRow(idx, { treeCount: e.target.value })}
-                placeholder="Nhập số lượng cây"
+                placeholder="Số lượng"
                 required
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
@@ -125,7 +119,7 @@ export function GreenTreeFields({
                 className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
               >
                 <option value="hard_wood">Gỗ cứng</option>
-                <option value="coniferous">Gỗ mềm</option>
+                <option value="coniferous">Lá kim</option>
               </select>
             </div>
 

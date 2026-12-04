@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FileSpreadsheet, FileText, Leaf, X } from "lucide-react";
+import { FileSpreadsheet, FileText, X } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import { formatVnNumber } from "@/components/emissions/types";
+
+const DEFAULT_RESULT_DESCRIPTION =
+  "Đây là bảng tương tác cho phép theo dõi và phân tích dữ liệu kiểm kê khí nhà kính (GHG) của doanh nghiệp bạn. Người dùng có thể lọc kết quả theo năm báo cáo và cơ sở phát thải để thực hiện phân tích chi tiết. Dữ liệu được trình bày tuân thủ các tiêu chuẩn quốc tế như ISO 14064 và Giao thức GHG, nhằm đảm bảo tính chính xác và đáp ứng yêu cầu trong công tác lập báo cáo phát thải.";
 
 interface ResultActivityRow {
   emissionId: string;
@@ -38,7 +41,7 @@ interface CompanyOption {
   canExport: boolean;
 }
 
-export function ResultsView() {
+export function ResultsView({ description }: { description?: string }) {
   const [results, setResults] = useState<ResultsBundle | null>(null);
   const [companies, setCompanies] = useState<CompanyOption[]>([]);
   const [canExport, setCanExport] = useState(false);
@@ -47,7 +50,7 @@ export function ResultsView() {
   const [year, setYear] = useState("");
   const [companyId, setCompanyId] = useState("");
   const [scopeId, setScopeId] = useState("");
-  const [exporting, setExporting] = useState<"docx" | "xlsx" | null>(null);
+  const [exporting, setExporting] = useState<"pdf" | "xlsx" | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = useCallback(
@@ -77,8 +80,14 @@ export function ResultsView() {
         notify("error", json.error ?? "Không thể tải bảng kết quả phát thải.");
         return;
       }
+      const nextCompanies = json.companies ?? [];
+      setCompanies(nextCompanies);
+      // 1:1 ResultController::index — lock to first company by default (no "All companies")
+      if (!companyId && nextCompanies.length > 0) {
+        setCompanyId(nextCompanies[0]!.id);
+        return;
+      }
       setResults(json.results);
-      setCompanies(json.companies ?? []);
       setCanExport(Boolean(json.canExport));
     } catch {
       notify("error", "Lỗi kết nối khi tải kết quả phát thải.");
@@ -91,7 +100,7 @@ export function ResultsView() {
     void loadData();
   }, [loadData]);
 
-  async function handleExportClick(format: "docx" | "xlsx") {
+  async function handleExportClick(format: "pdf" | "xlsx") {
     if (!canExport) {
       notify("error", "Bạn chưa được cấp quyền xuất báo cáo cho cơ sở này.");
       return;
@@ -121,8 +130,8 @@ export function ResultsView() {
       const cd = res.headers.get("content-disposition") ?? "";
       const match = cd.match(/filename="([^"]+)"/i);
       const fallbackName =
-        format === "docx"
-          ? "bao-cao-tong-netzero.docx"
+        format === "pdf"
+          ? "bao-cao-tong-netzero.pdf"
           : "bao-cao-chi-tiet-netzero.xlsx";
       const downloadName = match?.[1] ?? fallbackName;
 
@@ -137,8 +146,8 @@ export function ResultsView() {
 
       notify(
         "success",
-        format === "docx"
-          ? `Đã xuất báo cáo tổng Word (${downloadName}).`
+        format === "pdf"
+          ? `Đã xuất báo cáo tổng PDF (${downloadName}).`
           : `Đã xuất báo cáo chi tiết Excel (${downloadName}).`,
       );
     } catch {
@@ -148,7 +157,10 @@ export function ResultsView() {
     }
   }
 
-  const hasFilters = Boolean(year || companyId || scopeId);
+  const defaultCompanyId = companies[0]?.id ?? "";
+  const hasFilters = Boolean(
+    year || scopeId || (companyId && companyId !== defaultCompanyId),
+  );
 
   return (
     <div className="space-y-6">
@@ -159,10 +171,7 @@ export function ResultsView() {
             KẾT QUẢ PHÁT THẢI
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            Bảng tổng hợp kết quả kiểm kê khí nhà kính (chỉ bao gồm các bản ghi
-            ở trạng thái <strong>Hoàn thiện</strong>) phân theo Phạm vi 1, Phạm
-            vi 2, Phạm vi 3 và lượng CO₂ hấp thụ từ cây xanh theo tiêu chuẩn ISO
-            14064-1 / GHG Protocol.
+            {description || DEFAULT_RESULT_DESCRIPTION}
           </p>
         </div>
 
@@ -202,7 +211,7 @@ export function ResultsView() {
                 <option value="">Các năm</option>
                 {(results?.availableYears ?? []).map((y) => (
                   <option key={y} value={String(y)}>
-                    Năm {y}
+                    {y}
                   </option>
                 ))}
               </select>
@@ -213,7 +222,6 @@ export function ResultsView() {
                 onChange={(e) => setCompanyId(e.target.value)}
                 className="h-9 max-w-[190px] truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
               >
-                <option value="">Cơ sở</option>
                 {companies.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -246,11 +254,11 @@ export function ResultsView() {
           <button
             type="button"
             disabled={exporting !== null}
-            onClick={() => void handleExportClick("docx")}
+            onClick={() => void handleExportClick("pdf")}
             className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm shadow-sm disabled:cursor-wait disabled:opacity-65"
           >
             <FileText className="h-4 w-4" />
-            {exporting === "docx" ? "Đang xuất Word..." : "Xuất báo cáo tổng"}
+            {exporting === "pdf" ? "Đang xuất PDF..." : "Xuất báo cáo tổng"}
           </button>
           <button
             type="button"
@@ -268,7 +276,7 @@ export function ResultsView() {
             disabled={!hasFilters}
             onClick={() => {
               setYear("");
-              setCompanyId("");
+              setCompanyId(defaultCompanyId);
               setScopeId("");
             }}
             className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-45"
@@ -289,8 +297,8 @@ export function ResultsView() {
                   <tr className="bg-slate-100 text-sm font-bold text-slate-800">
                     <th className="w-48 px-4 py-3.5">Phạm vi</th>
                     <th className="px-4 py-3.5">Nguồn phát thải</th>
-                    <th className="w-52 px-4 py-3.5 text-right">
-                      Lượng phát thải (tấn CO₂e)
+                    <th className="w-52 px-4 py-3.5 text-center">
+                      Lượng phát thải
                     </th>
                     <th className="w-28 px-4 py-3.5 text-right">%</th>
                   </tr>
@@ -343,22 +351,17 @@ export function ResultsView() {
                       {formatVnNumber(results?.totalEmissions ?? 0, 2)}
                     </td>
                     <td className="px-4 py-3.5 text-right tabular-nums text-brand-primary">
-                      {results && results.totalEmissions > 0 ? "100%" : "0%"}
+                      100%
                     </td>
                   </tr>
                   <tr className="bg-scope-absorption font-bold text-white">
-                    <td colSpan={2} className="px-4 py-3.5">
-                      <span className="inline-flex items-center gap-2 uppercase">
-                        <Leaf className="h-4 w-4 text-white" />
-                        HẤP THỤ TỪ CÂY XANH
-                      </span>
+                    <td colSpan={2} className="px-4 py-3.5 uppercase">
+                      HẤP THỤ TỪ CÂY XANH
                     </td>
                     <td className="px-4 py-3.5 text-right text-base tabular-nums text-white">
                       {formatVnNumber(results?.greenAbsorption ?? 0, 2)}
                     </td>
-                    <td className="px-4 py-3.5 text-right text-sm font-medium text-white/95">
-                      tấn CO₂e
-                    </td>
+                    <td className="px-4 py-3.5" />
                   </tr>
                 </tfoot>
               </table>

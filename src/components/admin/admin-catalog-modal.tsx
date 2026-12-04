@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { ImageIcon, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import type {
+  CatalogFieldDef,
   CatalogOptionSource,
   CatalogResourceConfig,
 } from "@/features/admin-catalogs/registry";
-import { AdminRichTextEditor } from "./admin-rich-text-editor";
-import { MediaPickerModal } from "./media-picker-modal";
 
 export type ClientOptionsMap = Record<
   CatalogOptionSource,
@@ -17,6 +16,10 @@ export type ClientOptionsMap = Record<
 interface AdminCatalogModalProps {
   open: boolean;
   config: CatalogResourceConfig;
+  fields?: CatalogFieldDef[];
+  modalTitle?: string;
+  readOnlyFields?: string[];
+  hiddenFields?: Record<string, unknown>;
   options: ClientOptionsMap;
   editingRow: Record<string, unknown> | null;
   saving: boolean;
@@ -25,11 +28,11 @@ interface AdminCatalogModalProps {
 }
 
 function buildInitialValues(
-  config: CatalogResourceConfig,
+  fields: CatalogFieldDef[],
   editingRow: Record<string, unknown> | null,
 ): Record<string, string | boolean> {
   const init: Record<string, string | boolean> = {};
-  for (const field of config.fields) {
+  for (const field of fields) {
     const raw = editingRow ? editingRow[field.name] : undefined;
     if (field.type === "boolean") {
       init[field.name] = Boolean(raw);
@@ -47,28 +50,42 @@ function buildInitialValues(
 export function AdminCatalogModal({
   open,
   config,
+  fields,
+  modalTitle,
+  readOnlyFields = [],
+  hiddenFields,
   options,
   editingRow,
   saving,
   onClose,
   onSubmit,
 }: AdminCatalogModalProps) {
+  const activeFields = fields ?? config.fields;
   const [values, setValues] = useState<Record<string, string | boolean>>({});
-  const [mediaField, setMediaField] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setValues(buildInitialValues(config, editingRow));
+      setValues(buildInitialValues(activeFields, editingRow));
     }
-  }, [open, config, editingRow]);
+  }, [open, activeFields, editingRow]);
 
   if (!open) return null;
   const isEdit = Boolean(editingRow?.id);
+  const titleText =
+    modalTitle ??
+    (isEdit ? `Cập nhật ${config.singular}` : `Thêm mới ${config.singular}`);
 
   async function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
-    const payload: Record<string, unknown> = {};
-    for (const field of config.fields) {
+    const payload: Record<string, unknown> = { ...(hiddenFields ?? {}) };
+    if (isEdit && editingRow) {
+      if (editingRow.parent_id !== undefined && payload.parent_id === undefined) {
+        payload.parent_id = editingRow.parent_id;
+      }
+      if (editingRow.slug !== undefined) payload.slug = editingRow.slug;
+      if (editingRow.is_default !== undefined) payload.is_default = editingRow.is_default;
+    }
+    for (const field of activeFields) {
       const val = values[field.name];
       if (field.type === "boolean") {
         payload[field.name] = Boolean(val);
@@ -92,21 +109,16 @@ export function AdminCatalogModal({
       aria-labelledby="catalog-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2
-            id="catalog-modal-title"
-            className="text-base font-bold text-slate-900"
-          >
-            {isEdit
-              ? `Cập nhật ${config.singular}`
-              : `Thêm mới ${config.singular}`}
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <h2 id="catalog-modal-title" className="text-base font-bold text-slate-800">
+            {titleText}
           </h2>
           <button
             type="button"
             aria-label="Đóng hộp thoại"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -116,91 +128,59 @@ export function AdminCatalogModal({
           onSubmit={(e) => void handleFormSubmit(e)}
           className="flex flex-1 flex-col overflow-hidden"
         >
-          <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
-            {config.fields.map((field) => {
+          <div className="flex-1 space-y-3.5 overflow-y-auto p-5">
+            {activeFields.map((field) => {
               const id = `cat-field-${field.name}`;
-              const fullWidth =
-                field.type === "textarea" ||
-                field.type === "richtext" ||
-                field.type === "image" ||
-                field.name === "name";
-
-              if (field.type === "boolean") {
-                return (
-                  <label
-                    key={field.name}
-                    className="flex items-center gap-2.5 self-end rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-700"
-                  >
-                    <input
-                      id={id}
-                      type="checkbox"
-                      checked={Boolean(values[field.name])}
-                      onChange={(e) =>
-                        setValues((prev) => ({
-                          ...prev,
-                          [field.name]: e.target.checked,
-                        }))
-                      }
-                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    {field.label}
-                  </label>
-                );
-              }
+              const isReadOnly =
+                readOnlyFields.includes(field.name) ||
+                (isEdit && Boolean(field.readOnlyOnEdit));
 
               if (field.type === "status") {
                 return (
                   <div key={field.name}>
-                    <label
-                      htmlFor={id}
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
+                    <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
                       {field.label}
+                      {field.required && <span className="text-rose-600"> *</span>}
                     </label>
                     <select
                       id={id}
+                      required={field.required}
                       value={String(values[field.name] ?? "1")}
                       onChange={(e) =>
-                        setValues((prev) => ({
-                          ...prev,
-                          [field.name]: e.target.value,
-                        }))
+                        setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
                       }
-                      className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-admin-green"
                     >
-                      <option value="1">Hiển thị (Hoạt động)</option>
-                      <option value="0">Ẩn (Tạm ngưng)</option>
+                      <option value="1">Hiển thị</option>
+                      <option value="0">Không hiển thị</option>
                     </select>
                   </div>
                 );
               }
 
-              if (field.type === "select" && field.optionSource) {
-                const opts = options[field.optionSource] ?? [];
+              if (field.type === "select") {
+                const opts = field.optionSource ? options[field.optionSource] ?? [] : [];
                 return (
-                  <div key={field.name} className={fullWidth ? "sm:col-span-2" : ""}>
-                    <label
-                      htmlFor={id}
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
+                  <div key={field.name}>
+                    <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
                       {field.label}
+                      {field.required && <span className="text-rose-600"> *</span>}
                     </label>
                     <select
                       id={id}
                       required={field.required}
                       value={String(values[field.name] ?? "")}
                       onChange={(e) =>
-                        setValues((prev) => ({
-                          ...prev,
-                          [field.name]: e.target.value,
-                        }))
+                        setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
                       }
-                      className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-admin-green"
                     >
-                      <option value="">— Không chọn / Danh mục gốc —</option>
-                      {opts.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
+                      {!field.required && (
+                        <option value="">— Không chọn —</option>
+                      )}
+                      {opts.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
                         </option>
                       ))}
                     </select>
@@ -208,138 +188,74 @@ export function AdminCatalogModal({
                 );
               }
 
-              if (field.type === "richtext") {
-                return (
-                  <div key={field.name} className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">
-                      {field.label}
-                    </label>
-                    <AdminRichTextEditor
-                      value={String(values[field.name] ?? "")}
-                      onChange={(html) =>
-                        setValues((prev) => ({ ...prev, [field.name]: html }))
-                      }
-                    />
-                  </div>
-                );
-              }
-
-              if (field.type === "image") {
-                const imgVal = String(values[field.name] ?? "");
-                return (
-                  <div key={field.name} className="sm:col-span-2">
-                    <label htmlFor={id} className="mb-1 block text-xs font-semibold text-slate-700">
-                      {field.label}
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        id={id}
-                        type="text"
-                        value={imgVal}
-                        onChange={(e) =>
-                          setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
-                        }
-                        placeholder="https://... hoặc chọn từ thư viện ảnh"
-                        className="h-10 flex-1 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setMediaField(field.name)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                      >
-                        <ImageIcon className="h-3.5 w-3.5" />
-                        Chọn ảnh
-                      </button>
-                    </div>
-                  </div>
-                );
-              }
-
               if (field.type === "textarea") {
                 return (
-                  <div key={field.name} className="sm:col-span-2">
-                    <label
-                      htmlFor={id}
-                      className="mb-1 block text-xs font-semibold text-slate-700"
-                    >
+                  <div key={field.name}>
+                    <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
                       {field.label}
+                      {field.required && <span className="text-rose-600"> *</span>}
                     </label>
                     <textarea
                       id={id}
                       rows={3}
                       required={field.required}
+                      placeholder={field.placeholder}
                       value={String(values[field.name] ?? "")}
                       onChange={(e) =>
-                        setValues((prev) => ({
-                          ...prev,
-                          [field.name]: e.target.value,
-                        }))
+                        setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
                       }
-                      placeholder={field.placeholder}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-admin-green"
                     />
                   </div>
                 );
               }
 
               return (
-                <div key={field.name} className={fullWidth ? "sm:col-span-2" : ""}>
-                  <label
-                    htmlFor={id}
-                    className="mb-1 block text-xs font-semibold text-slate-700"
-                  >
+                <div key={field.name}>
+                  <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
                     {field.label}
-                    {field.required && <span className="text-rose-500"> *</span>}
+                    {field.required && <span className="text-rose-600"> *</span>}
                   </label>
                   <input
                     id={id}
                     type={field.type === "number" ? "number" : "text"}
-                    step={field.step}
+                    step={field.step ?? (field.type === "number" ? "any" : undefined)}
+                    min={field.name === "sort" ? 0 : undefined}
                     required={field.required}
+                    readOnly={isReadOnly}
+                    placeholder={field.placeholder}
                     value={String(values[field.name] ?? "")}
                     onChange={(e) =>
-                      setValues((prev) => ({
-                        ...prev,
-                        [field.name]: e.target.value,
-                      }))
+                      setValues((prev) => ({ ...prev, [field.name]: e.target.value }))
                     }
-                    placeholder={field.placeholder}
-                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+                    className={`w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-admin-green ${
+                      isReadOnly ? "cursor-not-allowed bg-slate-100 text-slate-500" : "bg-white"
+                    }`}
                   />
                 </div>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
-              Hủy bỏ
+              Đóng
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold shadow-sm disabled:opacity-60"
+              className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold disabled:opacity-60"
             >
-              <Save className="h-3.5 w-3.5" />
-              {saving ? "Đang lưu..." : isEdit ? "Lưu cập nhật" : "Thêm mới"}
+              <Save className="h-4 w-4" />
+              {saving ? "Đang lưu..." : isEdit ? "Cập nhật" : "Thêm mới"}
             </button>
           </div>
         </form>
       </div>
-      <MediaPickerModal
-        open={Boolean(mediaField)}
-        onClose={() => setMediaField(null)}
-        onSelect={(url) => {
-          if (mediaField) {
-            setValues((prev) => ({ ...prev, [mediaField]: url }));
-          }
-          setMediaField(null);
-        }}
-      />
     </div>
   );
 }

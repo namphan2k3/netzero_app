@@ -28,18 +28,16 @@ interface CombustionFieldsProps {
 const UNITS = [
   { value: "Nghìn tấn", label: "1000 tấn" },
   { value: "Triệu lít", label: "1 triệu lít" },
-  { value: "Nghìn m3", label: "1000 m³" },
-  { value: "TJ", label: "TJ" },
 ];
 
-const HEAT_UNITS = ["TJ / 1000 tấn", "TJ / 1 triệu lít", "Kcal / kg"];
+const HEAT_UNITS = ["Kcal / kg", "TJ / 1000 tấn", "TJ / 1 triệu lít"];
 
 export function createEmptyCombustionRow(defaultFuelId = ""): CombustionRowState {
   return {
     fuelId: defaultFuelId,
     unit: "Nghìn tấn",
     amountUse: "",
-    useDefault: true,
+    useDefault: false,
     customHeatingValue: "",
     unitValue: "TJ / 1000 tấn",
   };
@@ -206,23 +204,26 @@ export function CombustionFields({
               Nhiệt trị mặc định
             </label>
 
-            {!row.useDefault ? (
-              <div>
-                <label className="mb-1 block text-sm font-semibold text-slate-700">
-                  Nhiệt trị tự nhập
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={row.customHeatingValue}
-                    onChange={(e) =>
-                      updateRow(idx, { customHeatingValue: e.target.value })
-                    }
-                    placeholder="Nhập giá trị nhiệt trị"
-                    required
-                    className="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-brand-primary"
-                  />
+            <div>
+              <label className="mb-1 block text-sm font-semibold text-slate-700">
+                Nhiệt trị
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  readOnly={row.useDefault}
+                  value={row.useDefault ? "" : row.customHeatingValue}
+                  onChange={(e) =>
+                    updateRow(idx, { customHeatingValue: e.target.value })
+                  }
+                  placeholder={row.useDefault ? "Sử dụng nhiệt trị mặc định theo IPCC" : "Nhập giá trị"}
+                  required={!row.useDefault}
+                  className={`h-10 flex-1 rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-brand-primary ${
+                    row.useDefault ? "cursor-not-allowed bg-slate-100 text-slate-500" : "bg-white"
+                  }`}
+                />
+                {!row.useDefault ? (
                   <select
                     value={row.unitValue}
                     onChange={(e) =>
@@ -232,13 +233,13 @@ export function CombustionFields({
                   >
                     {HEAT_UNITS.map((u) => (
                       <option key={u} value={u}>
-                        {u}
+                        Đơn vị tính: {u}
                       </option>
                     ))}
                   </select>
-                </div>
+                ) : null}
               </div>
-            ) : null}
+            </div>
           </div>
         ))}
       </div>

@@ -72,7 +72,7 @@ export function SaasShell({
             />
           </a>
           <a
-            href="https://zalo.me/"
+            href={context.branding?.zaloUrl || "https://zalo.me/"}
             target="_blank"
             rel="noreferrer"
             aria-label="Zalo CIC NetZero"

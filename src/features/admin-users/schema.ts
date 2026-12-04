@@ -23,7 +23,7 @@ export const adminProfileUpdateSchema = z.object({
 });
 
 export const adminPasswordChangeSchema = z.object({
-  currentPassword: z.string().min(6, "Vui lòng nhập mật khẩu hiện tại."),
+  currentPassword: z.string().min(6, "Vui lòng nhập mật khẩu hiện tại.").optional(),
   newPassword: z.string().min(6, "Mật khẩu mới tối thiểu 6 ký tự.").max(128),
 });
 
@@ -43,7 +43,9 @@ export const adminCreateInputSchema = z.object({
 });
 
 export const adminUpdateInputSchema = z.object({
+  username: z.string().trim().min(3, "Tên đăng nhập tối thiểu 3 ký tự.").max(60).optional(),
   fullName: z.string().trim().min(2).max(120),
+  email: z.string().trim().email("Email không hợp lệ.").optional(),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   password: z
     .string()
@@ -52,7 +54,7 @@ export const adminUpdateInputSchema = z.object({
     .optional(),
   intro: z.string().max(4000).nullable().optional(),
   role: adminRoleSchema,
-  status: z.union([z.literal(0), z.literal(1)]),
+  status: z.union([z.literal(0), z.literal(1)]).optional().default(1),
 });
 
 export const adminForgotPasswordSchema = z.object({

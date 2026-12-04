@@ -70,25 +70,30 @@ export function LeakXlntFields({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-5">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
-          <input
-            type="radio"
-            name="xlntOption"
-            checked={state.xlntOption === "option1"}
-            onChange={() => onChange({ ...state, xlntOption: "option1" })}
-          />
-          Có quan trắc BOD | N
-        </label>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
-          <input
-            type="radio"
-            name="xlntOption"
-            checked={state.xlntOption === "option2"}
-            onChange={() => onChange({ ...state, xlntOption: "option2" })}
-          />
-          Không quan trắc BOD | N
-        </label>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-700">
+          Số lượng sử dụng (Chọn 1 trong 2 phép tính)
+        </p>
+        <div className="flex flex-wrap gap-5">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
+            <input
+              type="radio"
+              name="xlntOption"
+              checked={state.xlntOption === "option1"}
+              onChange={() => onChange({ ...state, xlntOption: "option1" })}
+            />
+            Có quan trắc BOD | N
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
+            <input
+              type="radio"
+              name="xlntOption"
+              checked={state.xlntOption === "option2"}
+              onChange={() => onChange({ ...state, xlntOption: "option2" })}
+            />
+            Không quan trắc BOD | N
+          </label>
+        </div>
       </div>
 
       {state.xlntOption === "option1" ? (
@@ -129,7 +134,7 @@ export function LeakXlntFields({
               ["totalStaff", "Tổng số nhân viên nhà máy"],
               ["workDay", "Ngày công làm việc trong năm"],
               ["workHour", "Số giờ làm việc trong ngày"],
-              ["emissionBod", "Hệ số BOD bình quân đầu người (g/người/ngày)"],
+              ["emissionBod", "Hệ số (BOD bình quân đầu người)"],
             ] as const
           ).map(([field, label]) => (
             <div key={field}>

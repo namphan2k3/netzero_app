@@ -154,6 +154,7 @@ export const mockCustomerRepo: CustomerRepository = {
     const updated: CustomerProfileEntity = {
       ...prev,
       full_name: input.fullName,
+      email: input.email ? input.email.trim().toLowerCase() : prev.email,
       phone_number: input.phoneNumber ?? prev.phone_number,
       address: input.address ?? prev.address,
       status: input.status,
@@ -229,7 +230,8 @@ export const mockCustomerRepo: CustomerRepository = {
       avatar_url: null,
       company_name: input.companyName ?? null,
       company_field: input.companyField ?? null,
-      company_quota: input.companyQuota ?? 5,
+      company_quota: input.companyQuota ?? 1,
+      can_create_accounts: input.canCreateAccounts ?? true,
       role: 0,
       oauth_provider: null,
       oauth_provider_id: null,
@@ -257,6 +259,7 @@ export const mockCustomerRepo: CustomerRepository = {
       ...prev,
       full_name: input.fullName,
       username: input.username !== undefined ? input.username : prev.username,
+      email: input.email ? input.email.trim().toLowerCase() : prev.email,
       phone_number:
         input.phoneNumber !== undefined ? input.phoneNumber : prev.phone_number,
       address: input.address !== undefined ? input.address : prev.address,
@@ -266,8 +269,12 @@ export const mockCustomerRepo: CustomerRepository = {
         input.companyField !== undefined
           ? input.companyField
           : prev.company_field,
-      company_quota: input.companyQuota,
-      status: input.status,
+      company_quota: input.companyQuota ?? prev.company_quota,
+      can_create_accounts:
+        input.canCreateAccounts !== undefined
+          ? input.canCreateAccounts
+          : prev.can_create_accounts,
+      status: input.status ?? prev.status,
       email_verified: input.status === 1 ? true : prev.email_verified,
       updated_at: new Date().toISOString(),
     };

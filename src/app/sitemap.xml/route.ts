@@ -1,5 +1,6 @@
 import { articlesService } from "@/features/articles/service";
 import { cmsService } from "@/features/cms/service";
+import { getUploadedSitemap } from "@/features/cms/sitemap-store";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +15,26 @@ function escapeXml(value: string): string {
 }
 
 export async function GET(request: Request) {
+  const uploaded = await getUploadedSitemap();
+  if (uploaded.exists && uploaded.xml) {
+    return new Response(uploaded.xml, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      },
+    });
+  }
+
   const configuredBase = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
   let baseUrl = configuredBase;
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   const proto = request.headers.get("x-forwarded-proto") ?? "http";
   if (host && configuredBase.includes("localhost:3000")) {
     baseUrl = `${proto}://${host}`;
   }
+
   const [articles, pages] = await Promise.all([
     articlesService.listPublished(),
     cmsService.listPages(),

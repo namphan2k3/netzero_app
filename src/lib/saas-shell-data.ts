@@ -22,6 +22,7 @@ export interface SaasShellUser {
   avatarUrl: string | null;
   companyQuota: number;
   isParent: boolean;
+  canCreateAccounts: boolean;
 }
 
 export interface SaasShellNewsItem {
@@ -77,6 +78,7 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
         avatarUrl: customer.avatar_url,
         companyQuota: customer.company_quota,
         isParent: customer.parent_customer_id === null,
+        canCreateAccounts: customer.can_create_accounts !== false,
       },
       companies: memberships.map((m) => ({
         id: m.company.id,

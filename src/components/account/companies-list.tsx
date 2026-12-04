@@ -1,15 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import type { CompanyWithMembership } from "@/features/companies/schema";
 
 interface CompaniesListProps {
   items: CompanyWithMembership[];
-  onEdit: (entry: CompanyWithMembership) => void;
+  onEdit?: (entry: CompanyWithMembership) => void;
   onDelete: (entry: CompanyWithMembership) => void;
 }
 
-export function CompaniesList({ items, onEdit, onDelete }: CompaniesListProps) {
+export function CompaniesList({ items, onDelete }: CompaniesListProps) {
   if (items.length === 0) {
     return (
       <div className="py-10 text-center text-body-sub text-slate-500">
@@ -30,7 +31,7 @@ export function CompaniesList({ items, onEdit, onDelete }: CompaniesListProps) {
               <th className="w-[22%] px-4 py-3.5 text-center">Địa chỉ</th>
               <th className="w-[13%] px-4 py-3.5 text-center">Số điện thoại</th>
               <th className="w-[22%] px-4 py-3.5 text-center">Email</th>
-              <th className="w-[10%] px-5 py-3.5 text-right">Thao tác</th>
+              <th className="w-[10%] px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-caption-pill text-slate-800">
@@ -57,14 +58,13 @@ export function CompaniesList({ items, onEdit, onDelete }: CompaniesListProps) {
                 <td className="px-5 py-4 text-right">
                   <div className="inline-flex items-center justify-end gap-2">
                     {entry.membership.can_edit && (
-                      <button
-                        type="button"
-                        onClick={() => onEdit(entry)}
+                      <Link
+                        href={`/tai-khoan/cap-nhat-cong-ty?id=${entry.company.id}`}
                         aria-label={`Sửa ${entry.company.name}`}
                         className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-primary"
                       >
                         <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      </Link>
                     )}
                     {entry.membership.can_delete && (
                       <button
@@ -97,13 +97,12 @@ export function CompaniesList({ items, onEdit, onDelete }: CompaniesListProps) {
               </h3>
               <div className="flex shrink-0 items-center gap-1">
                 {entry.membership.can_edit && (
-                  <button
-                    type="button"
-                    onClick={() => onEdit(entry)}
+                  <Link
+                    href={`/tai-khoan/cap-nhat-cong-ty?id=${entry.company.id}`}
                     className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-caption-min font-semibold text-slate-700"
                   >
                     Sửa
-                  </button>
+                  </Link>
                 )}
                 {entry.membership.can_delete && (
                   <button

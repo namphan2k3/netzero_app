@@ -11,10 +11,15 @@ const ROLE_LABELS: Record<AdminRole, string> = {
 export function AdminForbiddenView({
   currentRole,
   requiredRoles,
+  requiredRoleLabel,
 }: {
   currentRole: AdminRole;
-  requiredRoles: readonly AdminRole[];
+  requiredRoles?: readonly AdminRole[];
+  requiredRoleLabel?: string;
 }) {
+  const requiredText =
+    requiredRoleLabel ??
+    (requiredRoles ?? ["admin"]).map((r) => ROLE_LABELS[r]).join(" hoặc ");
   return (
     <div className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900 shadow-sm">
       <div className="flex items-start gap-3">
@@ -26,15 +31,11 @@ export function AdminForbiddenView({
           <p>
             Vai trò hiện tại của bạn là{" "}
             <strong>{ROLE_LABELS[currentRole]}</strong>. Chức năng này yêu cầu
-            quyền{" "}
-            <strong>
-              {requiredRoles.map((r) => ROLE_LABELS[r]).join(" hoặc ")}
-            </strong>
-            .
+            quyền <strong>{requiredText}</strong>.
           </p>
           <div className="pt-2">
             <Link
-              href={currentRole === "user" ? "/admin/news" : "/admin/dashboards"}
+              href={currentRole === "user" ? "/admin/news" : "/admin/banners"}
               className="inline-flex items-center rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
             >
               Quay lại trang được phép

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Save, ShieldAlert, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import type { AdminRole } from "@/features/admin-users/schema";
@@ -12,10 +13,8 @@ interface AdminUserRow {
   full_name: string;
   email: string;
   phone_number: string | null;
-  intro?: string | null;
   role: AdminRole;
   status: 0 | 1;
-  updated_at: string;
 }
 
 const ROLE_BADGE: Record<AdminRole, { label: string; cls: string }> = {
@@ -31,21 +30,8 @@ export function AdminUsersView() {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(15);
   const [page, setPage] = useState(1);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<AdminUserRow | null>(null);
-  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<AdminUserRow | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
-
-  const [username, setUsername] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [password, setPassword] = useState("");
-  const [intro, setIntro] = useState("");
-  const [role, setRole] = useState<AdminRole>("staff");
-  const [statusVal, setStatusVal] = useState<"0" | "1">("1");
 
   const notify = useCallback(
     (tone: "success" | "error", message: string) =>
@@ -94,79 +80,6 @@ export function AdminUsersView() {
   const startIdx = (safePage - 1) * pageSize;
   const pagedItems = filtered.slice(startIdx, startIdx + pageSize);
 
-  function openCreate() {
-    setEditing(null);
-    setUsername("");
-    setFullName("");
-    setEmail("");
-    setPhoneNumber("");
-    setPassword("");
-    setIntro("");
-    setRole("staff");
-    setStatusVal("1");
-    setModalOpen(true);
-  }
-
-  function openEdit(u: AdminUserRow) {
-    setEditing(u);
-    setUsername(u.username);
-    setFullName(u.full_name);
-    setEmail(u.email);
-    setPhoneNumber(u.phone_number ?? "");
-    setPassword("");
-    setIntro(u.intro ?? "");
-    setRole(u.role);
-    setStatusVal(String(u.status) as "0" | "1");
-    setModalOpen(true);
-  }
-
-  async function handleSave(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const payload = editing
-        ? {
-            fullName,
-            phoneNumber: phoneNumber || null,
-            intro: intro || null,
-            ...(password.trim() ? { password: password.trim() } : {}),
-            role,
-            status: Number(statusVal) as 0 | 1,
-          }
-        : {
-            username,
-            fullName,
-            email,
-            phoneNumber: phoneNumber || null,
-            intro: intro || null,
-            ...(password.trim() ? { password: password.trim() } : {}),
-            role,
-            status: Number(statusVal) as 0 | 1,
-          };
-      const url = editing ? `/api/admin/users/${editing.id}` : "/api/admin/users";
-      const res = await fetch(url, {
-        method: editing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = (await res.json()) as { ok: boolean; error?: string };
-      if (!res.ok || !json.ok) {
-        notify("error", json.error ?? "Lưu tài khoản quản trị thất bại.");
-        return;
-      }
-      setModalOpen(false);
-      notify(
-        "success",
-        editing
-          ? "Đã cập nhật phân quyền quản trị viên."
-          : "Đã tạo tài khoản quản trị viên mới.",
-      );
-      await loadData();
-    } finally {
-      setSaving(false);
-    }
-  }
-
   async function handleConfirmDelete() {
     if (!deleting) return;
     try {
@@ -191,16 +104,15 @@ export function AdminUsersView() {
         Quản lý người dùng
       </h1>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
         <div className="mb-4">
-          <button
-            type="button"
-            onClick={openCreate}
+          <Link
+            href="/admin/users/create"
             className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
             Thêm người dùng
-          </button>
+          </Link>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -218,6 +130,7 @@ export function AdminUsersView() {
               <option value={15}>15</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
+              <option value={100}>100</option>
             </select>
             <span>entries</span>
           </div>
@@ -269,20 +182,19 @@ export function AdminUsersView() {
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex flex-col items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openEdit(u)}
-                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white"
+                          <Link
+                            href={`/admin/users/${u.id}/edit`}
+                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Cập nhật
-                          </button>
+                          </Link>
                           <button
                             type="button"
                             disabled={isSelf}
                             title={isSelf ? "Không thể tự xóa tài khoản đang đăng nhập" : "Xóa tài khoản"}
                             onClick={() => setDeleting(u)}
-                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
+                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Xóa
@@ -326,113 +238,17 @@ export function AdminUsersView() {
         )}
       </section>
 
-      {modalOpen && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <h2 className="text-base font-bold text-slate-900">
-                {editing ? "Cập nhật tài khoản quản trị" : "Thêm tài khoản quản trị"}
-              </h2>
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={(e) => void handleSave(e)} className="space-y-3 p-5 text-xs">
-              {editing?.id === currentAdminId && (
-                <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
-                  <ShieldAlert className="h-4 w-4 shrink-0" />
-                  Không thể tự hạ quyền hoặc tự khóa tài khoản đang đăng nhập.
-                </div>
-              )}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Họ tên *</label>
-                  <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Tên đăng nhập *</label>
-                  <input required disabled={Boolean(editing)} value={username} onChange={(e) => setUsername(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm disabled:bg-slate-100" />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Email *</label>
-                  <input required type="email" disabled={Boolean(editing)} value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm disabled:bg-slate-100" />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Số điện thoại</label>
-                  <input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Phân quyền</label>
-                  <select
-                    disabled={editing?.id === currentAdminId}
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as AdminRole)}
-                    className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-100"
-                  >
-                    <option value="admin">Quản trị (Toàn quyền)</option>
-                    <option value="staff">Nhân viên (Hệ số + Cài đặt + Duyệt KH)</option>
-                    <option value="user">Cộng tác viên (Nội dung CMS & SEO)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-slate-700">Trạng thái</label>
-                  <select
-                    disabled={editing?.id === currentAdminId}
-                    value={statusVal}
-                    onChange={(e) => setStatusVal(e.target.value as "0" | "1")}
-                    className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-100"
-                  >
-                    <option value="1">Hoạt động</option>
-                    <option value="0">Tạm khóa</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block font-semibold text-slate-700">
-                    {editing ? "Đổi mật khẩu (để trống nếu giữ nguyên)" : "Mật khẩu đăng nhập *"}
-                  </label>
-                  <input
-                    type="password"
-                    required={!editing}
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={editing ? "Nhập mật khẩu mới tối thiểu 6 ký tự..." : "Tối thiểu 6 ký tự"}
-                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block font-semibold text-slate-700">Giới thiệu / Ghi chú</label>
-                  <textarea
-                    rows={2}
-                    value={intro}
-                    onChange={(e) => setIntro(e.target.value)}
-                    placeholder="Thông tin giới thiệu ngắn về quản trị viên..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
-                <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700">Hủy bỏ</button>
-                <button type="submit" disabled={saving} className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold">
-                  <Save className="h-3.5 w-3.5" />
-                  {saving ? "Đang lưu..." : "Lưu tài khoản"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Xác nhận xóa tài khoản quản trị"
-        description="Tài khoản quản trị sẽ bị khóa, thu hồi mọi phiên đăng nhập và xóa mềm."
-        confirmLabel="Xóa tài khoản"
+        title="Xác nhận xóa người dùng"
+        description={`Bạn có muốn xóa người dùng "${deleting?.full_name ?? ""}"?`}
+        confirmLabel="Xóa"
         tone="danger"
         onCancel={() => setDeleting(null)}
         onConfirm={() => void handleConfirmDelete()}
       />
-      <ToastBanner toast={toast} onClose={() => setToast(null)} />
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

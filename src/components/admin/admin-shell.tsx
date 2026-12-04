@@ -25,6 +25,7 @@ import {
   ADMIN_WEBSITE_INFO_ITEMS,
   type AdminNavItem,
 } from "./admin-nav";
+import { AdminChangePasswordModal } from "./admin-change-password-modal";
 
 export interface AdminShellUser {
   id: string;
@@ -73,6 +74,7 @@ export function AdminWorkspaceShell({
   const userMenuRef = useRef<HTMLDivElement | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [pwModalOpen, setPwModalOpen] = useState(false);
   const [currentSearch, setCurrentSearch] = useState("");
   const isWebsiteRoute = WEBSITE_PATHS.some((p) => pathname.startsWith(p));
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
@@ -372,13 +374,16 @@ export function AdminWorkspaceShell({
                 >
                   Truy cập trang web
                 </a>
-                <Link
-                  href="/admin/profile"
-                  onClick={() => setUserMenuOpen(false)}
-                  className="block px-4 py-2 text-sm text-slate-700 hover:bg-admin-bg"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    setPwModalOpen(true);
+                  }}
+                  className="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-admin-bg"
                 >
                   Đổi mật khẩu
-                </Link>
+                </button>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
@@ -398,6 +403,11 @@ export function AdminWorkspaceShell({
           Net Zero - Admin Dashboard
         </footer>
       </div>
+
+      <AdminChangePasswordModal
+        open={pwModalOpen}
+        onClose={() => setPwModalOpen(false)}
+      />
     </div>
   );
 }

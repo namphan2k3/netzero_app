@@ -35,6 +35,16 @@ export function SteamFields({
     Object.values(options.fuelsByEmission)[0] ??
     [];
 
+  // 1:1 steam.blade.php: 1 shared Loại nhiên liệu (fuel_id) OUTSIDE repeatable rows
+  const sharedFuelId = state.rows[0]?.fuelId ?? fuels[0]?.id ?? "";
+
+  function handleSharedFuelChange(fuelId: string) {
+    onChange({
+      ...state,
+      rows: state.rows.map((r) => ({ ...r, fuelId })),
+    });
+  }
+
   function updateRow(idx: number, patch: Partial<SteamRowState>) {
     onChange({
       ...state,
@@ -44,26 +54,25 @@ export function SteamFields({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-sm font-semibold text-slate-700">
-            Hệ số GWP <span className="text-rose-600">*</span>
-          </label>
-          <select
-            value={state.gwpId}
-            onChange={(e) => onChange({ ...state, gwpId: e.target.value })}
-            required
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-          >
-            <option value="">Chọn nguồn hệ số GWP</option>
-            {options.gwpEditions.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+          Hệ số GWP
+        </label>
+        <select
+          value={state.gwpId}
+          onChange={(e) => onChange({ ...state, gwpId: e.target.value })}
+          required
+          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+        >
+          {options.gwpEditions.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-slate-700">
             Nguồn phát thải
@@ -77,6 +86,25 @@ export function SteamFields({
             {options.emissions.map((em) => (
               <option key={em.id} value={em.id}>
                 {em.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+            Loại nhiên liệu
+          </label>
+          <select
+            value={sharedFuelId}
+            onChange={(e) => handleSharedFuelChange(e.target.value)}
+            required
+            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+          >
+            <option value="">Chọn nhiên liệu</option>
+            {fuels.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
               </option>
             ))}
           </select>
@@ -109,41 +137,20 @@ export function SteamFields({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Loại nhiên liệu <span className="text-rose-600">*</span>
-              </label>
-              <select
-                value={row.fuelId}
-                onChange={(e) => updateRow(idx, { fuelId: e.target.value })}
-                required
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-              >
-                <option value="">Chọn nhiên liệu</option>
-                {fuels.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Áp suất p (bar)
+                Áp suất p
               </label>
               <input
                 type="text"
                 inputMode="decimal"
                 value={row.pressure}
                 onChange={(e) => updateRow(idx, { pressure: e.target.value })}
-                placeholder="VD: 10"
+                placeholder="Nhập áp suất"
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Lượng sử dụng (tấn) <span className="text-rose-600">*</span>
+              <label className="mb-1 block text-sm font-semibold text-slate-700">
+                Lượng sử dụng (áp suất p) (tấn)
               </label>
               <input
                 type="text"
@@ -153,13 +160,16 @@ export function SteamFields({
                   updateRow(idx, { amountUseTons: e.target.value })
                 }
                 required
-                placeholder="0"
+                placeholder="Nhập giá trị"
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Enthalpy hơi (kJ/kg) <span className="text-rose-600">*</span>
+              <label className="mb-1 block text-sm font-semibold text-slate-700">
+                Enthalpy hơi (kJ/kg)
               </label>
               <input
                 type="text"
@@ -167,14 +177,13 @@ export function SteamFields({
                 value={row.enthalpy}
                 onChange={(e) => updateRow(idx, { enthalpy: e.target.value })}
                 required
-                placeholder="2778"
+                placeholder="Nhập giá trị"
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Hiệu suất nồi hơi (%) η/lò{" "}
-                <span className="text-rose-600">*</span>
+              <label className="mb-1 block text-sm font-semibold text-slate-700">
+                Hiệu suất nồi hơi (%) η/lò
               </label>
               <input
                 type="text"
@@ -182,7 +191,7 @@ export function SteamFields({
                 value={row.efficiency}
                 onChange={(e) => updateRow(idx, { efficiency: e.target.value })}
                 required
-                placeholder="85"
+                placeholder="Nhập giá trị"
                 className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
@@ -200,11 +209,11 @@ export function SteamFields({
               rows: [
                 ...state.rows,
                 {
-                  fuelId: fuels[0]?.id ?? "",
+                  fuelId: sharedFuelId,
                   pressure: "",
                   amountUseTons: "",
                   enthalpy: "",
-                  efficiency: "85",
+                  efficiency: "",
                 },
               ],
             })

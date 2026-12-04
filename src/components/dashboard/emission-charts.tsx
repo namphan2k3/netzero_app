@@ -200,7 +200,14 @@ export function EmissionCharts({
                     radius={[4, 4, 0, 0]}
                     maxBarSize={56}
                     isAnimationActive={false}
-                  />
+                  >
+                    <LabelList
+                      dataKey={c.id}
+                      position="top"
+                      formatter={formatBarTopLabel}
+                      style={{ fontSize: 11, fill: "#334155", fontWeight: 500 }}
+                    />
+                  </Bar>
                 ))}
               </BarChart>
             </ResponsiveContainer>

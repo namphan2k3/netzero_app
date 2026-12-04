@@ -14,12 +14,13 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
 
     const rawFormat = (searchParams.get("format") ?? "xlsx").toLowerCase();
-    if (rawFormat !== "docx" && rawFormat !== "xlsx") {
+    if (rawFormat !== "pdf" && rawFormat !== "docx" && rawFormat !== "xlsx") {
       return NextResponse.json(
         {
           ok: false,
           code: "INVALID_FORMAT",
-          error: 'Định dạng xuất không hợp lệ (chỉ hỗ trợ "docx" hoặc "xlsx").',
+          error:
+            'Định dạng xuất không hợp lệ (chỉ hỗ trợ "pdf", "docx" hoặc "xlsx").',
         },
         { status: 400, headers: { "X-Request-Id": requestId } },
       );

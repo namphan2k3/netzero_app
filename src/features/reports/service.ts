@@ -7,6 +7,7 @@ import { AuthGuardError } from "@/lib/auth/tenant-guard";
 import { logger } from "@/lib/logger";
 import { buildAdminCustomersExcelBuffer } from "./customers-excel";
 import { buildResultsExcelBuffer } from "./results-excel";
+import { buildResultsPdfBuffer } from "./results-pdf";
 import { buildResultsWordBuffer } from "./results-word";
 import {
   DEFAULT_EXPORT_FOOTER_NOTE,
@@ -21,6 +22,7 @@ const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const PDF_MIME = "application/pdf";
 
 function stripHtmlTags(raw: string): string {
   return raw
@@ -166,6 +168,27 @@ export const reportsService = {
     const slug = slugifyAsciiFilename(c.name);
     const yearSuffix = params.year ? `-${params.year}` : "";
 
+    if (params.format === "pdf") {
+      const buffer = await buildResultsPdfBuffer(reportInput);
+      logger.info("Exported GHG results PDF report", {
+        module: "reports",
+        action: "exportResultsPdf",
+        requestId: params.requestId,
+        actorId: params.customerId,
+        companyId: c.id,
+        meta: {
+          year: params.year ?? null,
+          recordCount: reportData.records.length,
+          bytes: buffer.byteLength,
+        },
+      });
+      return {
+        buffer,
+        filename: `${slug}${yearSuffix}.pdf`,
+        contentType: PDF_MIME,
+      };
+    }
+
     if (params.format === "docx") {
       const buffer = await buildResultsWordBuffer(reportInput);
       logger.info("Exported GHG results Word report", {
@@ -244,7 +267,10 @@ export const reportsService = {
           companyQuota: cust.company_quota,
           companiesList: companiesList || "Không có cơ sở nào",
           accountsList: accountsList || "Không có account nào",
-          canCreateAccount: cust.company_quota > 0 ? "Cho phép" : "Không cho phép",
+          canCreateAccount:
+            (cust.can_create_accounts ?? cust.company_quota > 0)
+              ? "Cho phép"
+              : "Không cho phép",
           statusLabel,
         };
       }),

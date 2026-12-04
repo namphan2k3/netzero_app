@@ -82,7 +82,7 @@ export const mockArticleRepo: ArticleRepository = {
       video_url: input.video_url ?? null,
       seo_title: input.seo_title ?? null,
       seo_description: input.seo_description ?? null,
-      view_count: 0,
+      view_count: input.view_count ?? 0,
       is_featured: input.is_featured ?? false,
       sort: input.sort ?? 0,
       status: input.status ?? 1,

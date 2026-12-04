@@ -2,7 +2,6 @@
 
 import { AlertCircle } from "lucide-react";
 import type { CompanyWithPerms } from "./types";
-import { formatVnNumber } from "./types";
 
 interface ScopeSummaryBannerProps {
   titleUpper: string;
@@ -57,7 +56,10 @@ export function ScopeSummaryBanner({
               <p className="text-base font-semibold text-white/95">{metricLabel}</p>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                 <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
-                  {formatVnNumber(totalTco2e, 2)}
+                  {new Intl.NumberFormat("vi-VN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(totalTco2e)}
                 </span>
                 <span className="text-base font-semibold text-white/95">
                   tấn CO₂e
@@ -76,7 +78,7 @@ export function ScopeSummaryBanner({
                   <option value="">Các năm</option>
                   {availableYears.map((y) => (
                     <option key={y} value={String(y)}>
-                      Năm {y}
+                      {y}
                     </option>
                   ))}
                 </select>

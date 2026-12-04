@@ -19,6 +19,7 @@ interface AdminRichTextEditorProps {
   value: string;
   onChange: (nextHtml: string) => void;
   placeholder?: string;
+  minHeight?: number;
 }
 
 function sanitizeClientHtml(raw: string): string {

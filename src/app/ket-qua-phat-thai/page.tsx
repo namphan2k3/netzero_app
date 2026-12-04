@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { ResultsView } from "@/components/results/results-view";
+import { masterDataService } from "@/features/master-data/service";
+import { decodeHtmlToText } from "@/lib/format";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +14,16 @@ export const metadata: Metadata = {
 };
 
 export default async function ResultsPage() {
-  const shell = await getSaasShellContext();
+  const [shell, bundle] = await Promise.all([
+    getSaasShellContext(),
+    masterDataService.getMasterBundle(),
+  ]);
+  const resultScope = bundle.scopes.find((s) => s.slug === "ket-qua-phat-thai");
+  const description = decodeHtmlToText(resultScope?.description);
+
   return (
     <SaasShell context={shell}>
-      <ResultsView />
+      <ResultsView description={description || undefined} />
     </SaasShell>
   );
 }

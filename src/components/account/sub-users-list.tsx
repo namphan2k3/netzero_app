@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 
 export interface SubUserMembershipView {
@@ -25,11 +26,11 @@ export interface SubUserItemView {
 
 interface SubUsersListProps {
   items: SubUserItemView[];
-  onEdit: (item: SubUserItemView) => void;
+  onEdit?: (item: SubUserItemView) => void;
   onDelete: (item: SubUserItemView) => void;
 }
 
-export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
+export function SubUsersList({ items, onDelete }: SubUsersListProps) {
   if (items.length === 0) {
     return (
       <div className="py-10 text-center text-body-sub text-slate-500">
@@ -49,7 +50,7 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
               <th className="w-[26%] px-4 py-3.5 text-center">Địa chỉ</th>
               <th className="w-[16%] px-4 py-3.5 text-center">Số điện thoại</th>
               <th className="w-[24%] px-4 py-3.5 text-center">Email</th>
-              <th className="w-[12%] px-5 py-3.5 text-right">Thao tác</th>
+              <th className="w-[12%] px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-caption-pill text-slate-800">
@@ -99,14 +100,13 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
                 </td>
                 <td className="px-5 py-4 text-right">
                   <div className="inline-flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onEdit(item)}
+                    <Link
+                      href={`/tai-khoan/cap-nhat-user?id=${item.id}`}
                       aria-label={`Sửa ${item.fullName}`}
                       className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-primary"
                     >
                       <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    </Link>
                     <button
                       type="button"
                       onClick={() => onDelete(item)}
@@ -153,13 +153,12 @@ export function SubUsersList({ items, onEdit, onDelete }: SubUsersListProps) {
               Địa chỉ: {item.address ?? "—"} · SĐT: {item.phoneNumber ?? "—"}
             </p>
             <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onEdit(item)}
+              <Link
+                href={`/tai-khoan/cap-nhat-user?id=${item.id}`}
                 className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-caption-min font-semibold text-slate-700"
               >
                 Sửa
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => onDelete(item)}

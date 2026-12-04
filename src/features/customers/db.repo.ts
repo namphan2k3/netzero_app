@@ -119,14 +119,18 @@ export const dbCustomerRepo: CustomerRepository = {
 
   async updateSubUser(subUserId, parentCustomerId, input, actorId) {
     const supabase = createSupabaseActorClient(actorId ?? parentCustomerId);
+    const payload: Record<string, unknown> = {
+      full_name: input.fullName,
+      phone_number: input.phoneNumber ?? null,
+      address: input.address ?? null,
+      status: input.status,
+    };
+    if (input.email) {
+      payload.email = input.email.trim().toLowerCase();
+    }
     const { data, error } = await supabase
       .from("customer_profiles")
-      .update({
-        full_name: input.fullName,
-        phone_number: input.phoneNumber ?? null,
-        address: input.address ?? null,
-        status: input.status,
-      })
+      .update(payload)
       .eq("id", subUserId)
       .eq("parent_customer_id", parentCustomerId)
       .is("deleted_at", null)
@@ -211,6 +215,12 @@ export const dbCustomerRepo: CustomerRepository = {
       status: input.status,
       updated_at: new Date().toISOString(),
     };
+    if (input.email) {
+      payload.email = input.email.trim().toLowerCase();
+    }
+    if (input.canCreateAccounts !== undefined) {
+      payload.can_create_accounts = input.canCreateAccounts;
+    }
     if (input.status === 1) {
       payload.email_verified = true;
     }

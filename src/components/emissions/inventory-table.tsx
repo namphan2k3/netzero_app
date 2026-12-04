@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -34,7 +35,7 @@ interface InventoryTableProps {
 
 const TREE_TYPE_LABEL: Record<string, string> = {
   hard_wood: "Gỗ cứng",
-  coniferous: "Gỗ mềm",
+  coniferous: "Lá kim",
 };
 
 const TREE_GROWTH_LABEL: Record<string, string> = {
@@ -42,6 +43,17 @@ const TREE_GROWTH_LABEL: Record<string, string> = {
   M: "Trung bình",
   F: "Cao",
 };
+
+function formatDotDate(iso: string | null | undefined): string {
+  return formatVnDate(iso).replace(/\//g, ".");
+}
+
+function formatFixed2(val: number): string {
+  return new Intl.NumberFormat("vi-VN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(val) ? val : 0);
+}
 
 export function InventoryTable({
   isGreenTree,
@@ -55,15 +67,39 @@ export function InventoryTable({
   onNotify,
 }: InventoryTableProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [confirmTarget, setConfirmTarget] = useState<{
     mode: "single" | "bulk";
     ids: string[];
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  function toggleSort(key: string) {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  }
+
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return rows;
+    const mult = sortDir === "asc" ? 1 : -1;
+    return rows.slice().sort((a, b) => {
+      const av = (a as unknown as Record<string, unknown>)[sortKey];
+      const bv = (b as unknown as Record<string, unknown>)[sortKey];
+      if (typeof av === "number" && typeof bv === "number") {
+        return (av - bv) * mult;
+      }
+      return String(av ?? "").localeCompare(String(bv ?? ""), "vi") * mult;
+    });
+  }, [rows, sortKey, sortDir]);
+
   const permByCompany = new Map(companies.map((c) => [c.id, c.permissions]));
-  const canBulkDelete = companies.some((c) => c.permissions.canDelete);
-  const deletableIds = rows
+  const canBulkDelete = !isGreenTree && companies.some((c) => c.permissions.canDelete);
+  const deletableIds = sortedRows
     .filter((r) => permByCompany.get(r.companyId)?.canDelete)
     .map((r) => r.id);
 
@@ -190,71 +226,73 @@ export function InventoryTable({
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100 text-sm font-semibold text-brand-lime">
-              <th className="w-10 px-3 py-3 text-center">
-                <input
-                  type="checkbox"
-                  aria-label="Chọn tất cả"
-                  checked={allChecked}
-                  disabled={!canBulkDelete || rows.length === 0}
-                  onChange={toggleAll}
-                  className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-                />
-              </th>
+              {!isGreenTree && (
+                <th className="w-10 px-3 py-3 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Chọn tất cả"
+                    checked={allChecked}
+                    disabled={!canBulkDelete || rows.length === 0}
+                    onChange={toggleAll}
+                    className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
+                  />
+                </th>
+              )}
               {isGreenTree ? (
                 <>
-                  <th className="px-3 py-3">Tên cây</th>
-                  <th className="px-3 py-3 text-right">Tuổi</th>
-                  <th className="px-3 py-3 text-right">Số lượng</th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("treeName")} className="inline-flex items-center gap-1 hover:underline">Tên cây <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("treeAge")} className="inline-flex items-center gap-1 hover:underline">Tuổi <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("amount")} className="inline-flex items-center gap-1 hover:underline">Số lượng <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                   <th className="px-3 py-3">Loại cây</th>
-                  <th className="px-3 py-3">Tốc độ tăng trưởng</th>
+                  <th className="px-3 py-3">Tốc độ TT</th>
                 </>
               ) : (
                 <>
-                  <th className="px-3 py-3">Nguồn phát thải</th>
-                  <th className="px-3 py-3 text-right">Số lượng</th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("emissionName")} className="inline-flex items-center gap-1 hover:underline">Nguồn phát thải <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("amount")} className="inline-flex items-center gap-1 hover:underline">Số lượng <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                   <th className="px-3 py-3">Đơn vị</th>
-                  <th className="px-3 py-3">Nhiên liệu / EF</th>
+                  <th className="px-3 py-3">EF</th>
                   <th className="px-3 py-3">Nguồn EF</th>
                 </>
               )}
-              <th className="px-3 py-3">Từ ngày</th>
-              <th className="px-3 py-3">Đến ngày</th>
-              <th className="px-3 py-3">Cơ sở</th>
-              <th className="px-3 py-3 text-right">
-                {isGreenTree ? "Hấp thụ (t CO₂e)" : "Phát thải (t CO₂e)"}
-              </th>
+              <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("startDate")} className="inline-flex items-center gap-1 hover:underline">Từ ngày <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+              <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("endDate")} className="inline-flex items-center gap-1 hover:underline">Đến ngày <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+              <th className="px-3 py-3">Facility</th>
+              <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("result")} className="inline-flex items-center gap-1 hover:underline">Phát thải <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
               <th className="px-3 py-3 text-center">Trạng thái</th>
-              <th className="px-3 py-3 text-center">Thao tác</th>
+              <th className="px-3 py-3 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.length === 0 ? (
+            {sortedRows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={12}
+                  colSpan={isGreenTree ? 11 : 12}
                   className="px-4 py-8 text-center text-sm text-slate-500"
                 >
-                  Chưa có dữ liệu kiểm kê phù hợp với bộ lọc hiện tại.
+                  Chưa có bản ghi nào!
                 </td>
               </tr>
             ) : (
-              rows.map((row) => {
+              sortedRows.map((row) => {
                 const perms = permByCompany.get(row.companyId);
                 return (
                   <tr
                     key={row.id}
                     className="transition-colors hover:bg-slate-50/80"
                   >
-                    <td className="px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        aria-label={`Chọn bản ghi ${row.emissionName}`}
-                        checked={selectedIds.includes(row.id)}
-                        disabled={!perms?.canDelete}
-                        onChange={() => toggleOne(row.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-                      />
-                    </td>
+                    {!isGreenTree && (
+                      <td className="px-3 py-3 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label={`Chọn bản ghi ${row.emissionName}`}
+                          checked={selectedIds.includes(row.id)}
+                          disabled={!perms?.canDelete}
+                          onChange={() => toggleOne(row.id)}
+                          className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
+                        />
+                      </td>
+                    )}
                     {isGreenTree ? (
                       <>
                         <td className="px-3 py-3 font-medium text-slate-900">
@@ -300,22 +338,22 @@ export function InventoryTable({
                       </>
                     )}
                     <td className="whitespace-nowrap px-3 py-3 text-slate-600">
-                      {formatVnDate(row.startDate)}
+                      {formatDotDate(row.startDate)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-slate-600">
-                      {formatVnDate(row.endDate)}
+                      {formatDotDate(row.endDate)}
                     </td>
                     <td className="max-w-[160px] px-3 py-3 text-slate-700">
                       <span className="line-clamp-2">{row.companyName}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-brand-primary">
-                      {formatVnNumber(row.result, 3)}
+                      {formatFixed2(row.result)}
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span
                         title={row.status === 1 ? "Hoàn thiện" : "Bản nháp"}
                         className={`inline-block h-3 w-3 rounded-full ${
-                          row.status === 1 ? "bg-emerald-500" : "bg-rose-500"
+                          row.status === 1 ? "bg-blue-600" : "bg-rose-500"
                         }`}
                       />
                     </td>

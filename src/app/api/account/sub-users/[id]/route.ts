@@ -13,9 +13,15 @@ import { createRequestId } from "@/lib/logger";
 
 const patchSubUserBodySchema = z.object({
   fullName: z.string().trim().min(1, "Vui lòng nhập họ và tên").max(255),
+  email: z.string().trim().email("Email không hợp lệ").optional(),
   phoneNumber: z.string().trim().max(30).nullable().optional(),
   address: z.string().trim().max(500).nullable().optional(),
-  status: z.union([z.literal(0), z.literal(1)]),
+  password: z
+    .string()
+    .min(6, "Mật khẩu mới phải có tối thiểu 6 ký tự")
+    .max(128)
+    .optional(),
+  status: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   companyId: z.string().uuid().optional(),
   permissions: membershipPermissionsInputSchema.optional(),
 });
@@ -38,8 +44,10 @@ export async function PATCH(
       parentCustomerId: customer.id,
       input: {
         fullName: parsed.fullName,
+        ...(parsed.email ? { email: parsed.email } : {}),
         phoneNumber: parsed.phoneNumber ?? null,
         address: parsed.address?.trim() || null,
+        ...(parsed.password ? { password: parsed.password } : {}),
         status: parsed.status,
       },
       requestId,
@@ -57,7 +65,7 @@ export async function PATCH(
       await companiesService.setMemberPermissions({
         targetCustomerId: updated.id,
         companyId: parsed.companyId,
-        permissions: { ...parsed.permissions, canView: true },
+        permissions: parsed.permissions,
         actorId: customer.id,
         requestId,
       });

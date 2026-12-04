@@ -13,7 +13,8 @@ export interface ToastMessage {
 
 export interface ToastBannerProps {
   toast: ToastMessage | null;
-  onClose: () => void;
+  onClose?: () => void;
+  onDismiss?: () => void;
 }
 
 const TONE_STYLES: Record<ToastTone, string> = {
@@ -30,11 +31,12 @@ const ICON_STYLES: Record<ToastTone, string> = {
   info: "text-sky-600",
 };
 
-export function ToastBanner({ toast, onClose }: ToastBannerProps) {
+export function ToastBanner({ toast, onClose, onDismiss }: ToastBannerProps) {
+  const closeHandler = onClose ?? onDismiss ?? (() => {});
   const [fading, setFading] = useState(false);
   const [paused, setPaused] = useState(false);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = useRef(closeHandler);
+  onCloseRef.current = closeHandler;
 
   useEffect(() => {
     if (!toast || paused) return;
@@ -81,7 +83,7 @@ export function ToastBanner({ toast, onClose }: ToastBannerProps) {
       </p>
       <button
         type="button"
-        onClick={onClose}
+        onClick={closeHandler}
         aria-label="Đóng thông báo"
         className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
       >

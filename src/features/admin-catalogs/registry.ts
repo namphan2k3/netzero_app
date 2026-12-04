@@ -32,19 +32,34 @@ export type CatalogFieldType =
 export type CatalogOptionSource =
   | "emissions"
   | "parentEmissions"
+  | "emissionsByLegacyId"
   | "fuels"
+  | "activeFuels"
   | "gases"
   | "parentGases"
+  | "gasNames"
   | "processes"
+  | "steelProcesses"
+  | "otherProcesses"
   | "parentSteels"
-  | "parentScopes";
+  | "parentScopes"
+  | "fuelUnits";
 
 export interface CatalogColumnDef {
   key: string;
   label: string;
   align?: "left" | "center" | "right";
-  kind?: "text" | "number" | "status" | "boolean" | "date" | "relation";
+  kind?:
+    | "text"
+    | "number"
+    | "status"
+    | "boolean"
+    | "date"
+    | "relation"
+    | "image"
+    | "html";
   relationSource?: CatalogOptionSource;
+  emptyFallback?: string;
 }
 
 export interface CatalogFieldDef {
@@ -52,6 +67,7 @@ export interface CatalogFieldDef {
   label: string;
   type: CatalogFieldType;
   required?: boolean;
+  readOnlyOnEdit?: boolean;
   placeholder?: string;
   optionSource?: CatalogOptionSource;
   nullable?: boolean;
@@ -72,8 +88,12 @@ export interface CatalogResourceConfig {
     | "green_trees"
     | "scopes";
   title: string;
+  panelTitle: string;
   singular: string;
+  createButtonLabel: string;
   description: string;
+  allowCreate: boolean;
+  allowDelete: boolean;
   filterKey?: {
     param: string;
     field: string;
@@ -82,6 +102,7 @@ export interface CatalogResourceConfig {
   };
   columns: CatalogColumnDef[];
   fields: CatalogFieldDef[];
+  parentFields?: CatalogFieldDef[];
 }
 
 export const CATALOG_CONFIGS: Record<
@@ -91,114 +112,127 @@ export const CATALOG_CONFIGS: Record<
   fueles: {
     resource: "fueles",
     table: "fuels",
-    title: "Quản lý nhiên liệu",
-    singular: "nhiên liệu",
-    description:
-      "Danh mục loại nhiên liệu, đơn vị chuẩn và nhiệt trị mặc định (TJ/1000 tấn & TJ/triệu lít) dùng cho Phạm vi 1 & Hơi.",
+    title: "Quản lý loại nhiên liệu",
+    panelTitle: "Danh sách loại nhiên liệu",
+    singular: "loại nhiên liệu",
+    createButtonLabel: "Thêm loại nhiên liệu",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     columns: [
-      { key: "name", label: "Tên nhiên liệu" },
+      { key: "name", label: "Tên nhiên liệu", align: "left" },
       { key: "unit", label: "Đơn vị tính", align: "center" },
-      { key: "value", label: "Nhiệt trị (TJ/1000 tấn)", align: "right", kind: "number" },
-      { key: "value_million", label: "Nhiệt trị (TJ/triệu lít)", align: "right", kind: "number" },
+      { key: "value", label: "Nhiệt trị (Tj/1000 tấn)", align: "center", kind: "number" },
+      { key: "value_million", label: "Nhiệt trị (Tj/triệu lít)", align: "center", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
-      { name: "name", label: "Tên nhiên liệu", type: "text", required: true },
-      { name: "unit", label: "Đơn vị tính", type: "text", placeholder: "Nghìn tấn / Triệu lít" },
-      { name: "value", label: "Nhiệt trị (TJ/1000 tấn)", type: "number", step: "any" },
-      { name: "value_million", label: "Nhiệt trị (TJ/triệu lít)", type: "number", step: "any" },
-      { name: "sort", label: "Thứ tự hiển thị", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "name", label: "Tên nhiên liệu", type: "text", required: true, placeholder: "Nhập tên nhiên liệu" },
+      { name: "unit", label: "Đơn vị tính", type: "select", required: true, optionSource: "fuelUnits" },
+      { name: "value", label: "Nhiệt trị theo IPCC (Tj/1000 tấn)", type: "number", required: true, step: "any", placeholder: "Nhập nhiệt trị" },
+      { name: "value_million", label: "Nhiệt trị theo IPCC (Tj/triệu lít)", type: "number", required: true, step: "any", placeholder: "Nhập nhiệt trị" },
+      { name: "sort", label: "Thứ tự", type: "number", placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
     ],
   },
   gases: {
     resource: "gases",
     table: "gases",
     title: "Quản lý hệ số GWP",
-    singular: "hệ số GWP / khí",
-    description:
-      "Ấn bản GWP (AR5, AR6) và hệ số tiềm năng nóng lên toàn cầu của từng khí (CO₂, CH₄, N₂O, Môi chất lạnh).",
-    filterKey: {
-      param: "parentId",
-      field: "parent_id",
-      label: "Ấn bản GWP cha",
-      optionSource: "parentGases",
-    },
+    panelTitle: "Danh sách hệ số GWP",
+    singular: "hệ số GWP",
+    createButtonLabel: "Thêm hệ số GWP",
+    description: "",
+    allowCreate: true,
+    allowDelete: false,
     columns: [
-      { key: "name", label: "Tên ấn bản / Loại khí" },
-      { key: "parent_id", label: "Thuộc ấn bản", kind: "relation", relationSource: "parentGases" },
-      { key: "value", label: "Hệ số GWP", align: "right", kind: "number" },
-      { key: "is_default", label: "Mặc định", align: "center", kind: "boolean" },
+      { key: "name", label: "Hệ số GWP", align: "left" },
+      { key: "parent_id", label: "Ấn bản cha", align: "left", kind: "relation", relationSource: "parentGases" },
+      { key: "value", label: "Giá trị GWP", align: "right", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
+    parentFields: [
+      { name: "name", label: "Tên hệ số GWP", type: "text", required: true, placeholder: "VD: AR5, AR6" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
+    ],
     fields: [
-      { name: "name", label: "Tên ấn bản hoặc loại khí", type: "text", required: true },
-      { name: "parent_id", label: "Ấn bản GWP cha (để trống nếu là ấn bản gốc)", type: "select", optionSource: "parentGases", nullable: true },
-      { name: "value", label: "Giá trị GWP", type: "number", step: "any" },
-      { name: "is_default", label: "Đặt làm mặc định", type: "boolean" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "parent_id", label: "Loại hệ số GWP", type: "select", required: true, optionSource: "parentGases" },
+      { name: "name", label: "Tên khí", type: "text", required: true, placeholder: "Nhập tên khí" },
+      { name: "value", label: "Giá trị", type: "number", required: true, step: "any", placeholder: "Nhập giá trị" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "Nhập thứ tự" },
+      { name: "status", label: "Trạng thái hiển thị", type: "status", required: true },
     ],
   },
   annuals: {
     resource: "annuals",
     table: "annuals",
-    title: "Quản lý hệ số phát thải năm",
-    singular: "hệ số phát thải lưới điện",
-    description:
-      "Hệ số phát thải lưới điện quốc gia Việt Nam (tCO₂/MWh) công bố theo từng năm áp dụng cho Phạm vi 2 – Điện.",
+    title: "Quản lý hệ số phát thải của năm",
+    panelTitle: "Danh sách hệ số phát thải của năm",
+    singular: "hệ số phát thải của năm",
+    createButtonLabel: "Thêm hệ số phát thải của năm",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     columns: [
-      { key: "year", label: "Năm", align: "center", kind: "number" },
-      { key: "value", label: "Hệ số (tCO₂/MWh)", align: "right", kind: "number" },
+      { key: "year", label: "Năm", align: "center" },
+      { key: "value", label: "Giá trị", align: "center", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
       { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
     ],
     fields: [
-      { name: "year", label: "Năm áp dụng", type: "number", required: true, placeholder: "2025" },
-      { name: "value", label: "Giá trị hệ số (tCO₂/MWh)", type: "number", required: true, step: "any" },
-      { name: "sort", label: "Thứ tự", type: "number" },
+      { name: "year", label: "Năm", type: "number", required: true, placeholder: "2025" },
+      { name: "value", label: "Giá trị", type: "number", required: true, step: "any", placeholder: "0.6592" },
+      { name: "sort", label: "Thứ tự", type: "number", placeholder: "0" },
     ],
   },
   emissions: {
     resource: "emissions",
     table: "emissions",
     title: "Quản lý loại hình phát thải",
-    singular: "loại hình phát thải",
-    description:
-      "Cây danh mục nguồn phát thải cha/con dùng cho Cố định, Di động, Rò rỉ (MCL/PCCC/XLNT) và Quá trình sản xuất.",
-    filterKey: {
-      param: "parentId",
-      field: "parent_id",
-      label: "Nhóm cha",
-      optionSource: "parentEmissions",
-    },
+    panelTitle: "Danh sách loại hình phát thải",
+    singular: "nguồn phát thải",
+    createButtonLabel: "Thêm nguồn phát thải",
+    description: "",
+    allowCreate: true,
+    allowDelete: false,
     columns: [
-      { key: "name", label: "Tên loại hình phát thải" },
-      { key: "parent_id", label: "Nhóm cha", kind: "relation", relationSource: "parentEmissions" },
-      { key: "slug", label: "Slug" },
-      { key: "value", label: "Hệ số mặc định", align: "right", kind: "number" },
+      { key: "name", label: "Loại hình phát thải", align: "left" },
+      { key: "parent_id", label: "Nhóm cha", align: "left", kind: "relation", relationSource: "parentEmissions" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
+    parentFields: [
+      { name: "name", label: "Tên nguồn phát thải", type: "text", required: true, readOnlyOnEdit: true, placeholder: "Nhập tên nguồn phát thải" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
+    ],
     fields: [
-      { name: "name", label: "Tên loại hình phát thải", type: "text", required: true },
-      { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
-      { name: "parent_id", label: "Nhóm phát thải cha", type: "select", optionSource: "emissions", nullable: true },
-      { name: "value", label: "Giá trị hệ số (nếu có)", type: "number", step: "any" },
-      { name: "is_default", label: "Mặc định", type: "boolean" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "parent_id", label: "Nguồn phát thải", type: "select", required: true, optionSource: "parentEmissions" },
+      { name: "name", label: "Tên loại hình phát thải", type: "text", required: true, placeholder: "Nhập tên loại" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "Nhập thứ tự" },
+      { name: "status", label: "Trạng thái hiển thị", type: "status", required: true },
     ],
   },
   factors: {
     resource: "factors",
     table: "factors",
-    title: "Quản lý hệ số phát thải (EF)",
+    title: "Quản lý hệ số phát thải",
+    panelTitle: "Danh sách hệ số phát thải",
     singular: "hệ số phát thải",
-    description:
-      "Bảng hệ số phát thải CO₂ / CH₄ / N₂O gắn theo Loại hình phát thải và Nhiên liệu (đã khắc phục lỗi 500 bản cũ).",
+    createButtonLabel: "Thêm hệ số phát thải",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     filterKey: {
       param: "emissionId",
       field: "emission_id",
@@ -206,175 +240,176 @@ export const CATALOG_CONFIGS: Record<
       optionSource: "emissions",
     },
     columns: [
-      { key: "name", label: "Tên khí / Hệ số" },
-      { key: "emission_id", label: "Loại hình phát thải", kind: "relation", relationSource: "emissions" },
-      { key: "fuel_id", label: "Nhiên liệu", kind: "relation", relationSource: "fuels" },
-      { key: "process_id", label: "Quá trình SX", kind: "relation", relationSource: "processes" },
-      { key: "value", label: "Giá trị EF", align: "right", kind: "number" },
+      { key: "fuel_id", label: "Loại nhiên liệu", align: "left", kind: "relation", relationSource: "fuels" },
+      { key: "name", label: "Hệ số phát thải", align: "center" },
+      { key: "value", label: "Giá trị", align: "center", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
-      { name: "name", label: "Tên khí / Hệ số (VD: CO2, CH4, N2O)", type: "text", required: true },
       { name: "emission_id", label: "Loại hình phát thải", type: "select", optionSource: "emissions", nullable: true },
-      { name: "fuel_id", label: "Nhiên liệu", type: "select", optionSource: "fuels", nullable: true },
-      { name: "process_id", label: "Quá trình (nếu có)", type: "select", optionSource: "processes", nullable: true },
-      { name: "value", label: "Giá trị hệ số EF", type: "number", step: "any" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "fuel_id", label: "Loại nhiên liệu", type: "select", required: true, optionSource: "activeFuels", nullable: true },
+      { name: "name", label: "Tên hệ số", type: "select", required: true, optionSource: "gasNames" },
+      { name: "value", label: "Giá trị", type: "number", required: true, step: "any", placeholder: "Nhập giá trị" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
     ],
   },
   leakages: {
     resource: "leakages",
     table: "leakages",
     title: "Quản lý hệ số rò rỉ",
+    panelTitle: "Danh sách hệ số rò rỉ",
     singular: "hệ số rò rỉ",
-    description:
-      "Hệ số rò rỉ lắp đặt mới, vận hành, thải bỏ cho Môi chất lạnh và hệ số B₀ / MCF cho Xử lý nước thải.",
+    createButtonLabel: "Thêm hệ số rò rỉ",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     filterKey: {
       param: "emissionId",
       field: "emission_id",
-      label: "Nguồn phát thải rò rỉ",
+      label: "Nguồn rò rỉ",
       optionSource: "emissions",
     },
     columns: [
-      { key: "gas_id", label: "Loại khí / MCL", kind: "relation", relationSource: "gases" },
-      { key: "emission_id", label: "Nguồn rò rỉ", kind: "relation", relationSource: "emissions" },
-      { key: "new_rate", label: "Lắp đặt mới", align: "right", kind: "number" },
-      { key: "available_rate", label: "Vận hành", align: "right", kind: "number" },
-      { key: "disposal_rate", label: "Thải bỏ", align: "right", kind: "number" },
-      { key: "bo", label: "B₀ (XLNT)", align: "right", kind: "number" },
-      { key: "mcf", label: "MCF (XLNT)", align: "right", kind: "number" },
+      { key: "gas_id", label: "Loại khí", align: "left", kind: "relation", relationSource: "gases", emptyFallback: "Dùng chung" },
+      { key: "new_rate", label: "Lượng lắp đặt mới", align: "center", kind: "number" },
+      { key: "available_rate", label: "Lượng có trong hệ thống", align: "center", kind: "number" },
+      { key: "disposal_rate", label: "Lượng có thải bỏ", align: "center", kind: "number" },
+      { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
-      { name: "emission_id", label: "Nguồn phát thải rò rỉ", type: "select", optionSource: "emissions", nullable: true },
-      { name: "gas_id", label: "Loại khí / Môi chất lạnh", type: "select", optionSource: "gases", nullable: true },
-      { name: "new_rate", label: "Tỷ lệ lắp đặt mới (%)", type: "number", step: "any" },
-      { name: "available_rate", label: "Tỷ lệ vận hành (%)", type: "number", step: "any" },
-      { name: "disposal_rate", label: "Tỷ lệ thải bỏ (%)", type: "number", step: "any" },
-      { name: "bo", label: "Hệ số B₀ (XLNT)", type: "number", step: "any" },
-      { name: "mcf", label: "Hệ số MCF (XLNT)", type: "number", step: "any" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "new_rate", label: "Lượng lắp đặt mới", type: "number", required: true, step: "any", placeholder: "Nhập %" },
+      { name: "available_rate", label: "Lượng có trong hệ thống", type: "number", required: true, step: "any", placeholder: "Nhập %" },
+      { name: "disposal_rate", label: "Lượng thải bỏ", type: "number", required: true, step: "any", placeholder: "Nhập %" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
     ],
   },
   processes: {
     resource: "processes",
     table: "processes",
     title: "Quản lý quá trình sản xuất",
-    singular: "hệ số quá trình sản xuất",
-    description:
-      "Hệ số công nghệ cho quá trình sản xuất công nghiệp (Xi măng, Khai thác than hầm lò / lộ thiên).",
+    panelTitle: "Danh sách quá trình sản xuất",
+    singular: "quá trình sản xuất",
+    createButtonLabel: "Thêm quá trình sản xuất",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     columns: [
-      { key: "name", label: "Tên công đoạn / Hệ số" },
-      { key: "slug", label: "Slug" },
-      { key: "value", label: "Giá trị hệ số", align: "right", kind: "number" },
+      { key: "name", label: "Tên quá trình", align: "left" },
+      { key: "value", label: "Giá trị", align: "center", kind: "number" },
       { key: "process_type", label: "Phân loại", align: "center", kind: "number" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
     ],
     fields: [
-      { name: "name", label: "Tên quá trình / hệ số", type: "text", required: true },
-      { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
+      { name: "name", label: "Tên quá trình", type: "text", required: true },
       { name: "value", label: "Giá trị hệ số", type: "number", step: "any" },
-      { name: "process_type", label: "Mã phân loại (process_type)", type: "number" },
-      { name: "is_default", label: "Mặc định", type: "boolean" },
+      { name: "process_type", label: "Phân loại (0: Thép, 1: Khác)", type: "number" },
       { name: "sort", label: "Thứ tự", type: "number" },
     ],
   },
   steels: {
     resource: "steels",
     table: "steels",
-    title: "Quản lý hệ số QTSX thép",
-    singular: "hệ số sản xuất thép",
-    description:
-      "4 giai đoạn luyện cốc, thiêu kết, luyện gang, luyện thép (EAF/BOF/OHF) cùng hệ số CO₂ và CH₄.",
-    filterKey: {
-      param: "parentId",
-      field: "parent_id",
-      label: "Giai đoạn cha",
-      optionSource: "parentSteels",
-    },
+    title: "Quản lý hệ số phát thải sản xuất thép",
+    panelTitle: "Danh sách hệ số phát thải sản xuất thép",
+    singular: "giai đoạn sản xuất thép",
+    createButtonLabel: "Thêm giai đoạn",
+    description: "",
+    allowCreate: true,
+    allowDelete: false,
     columns: [
-      { key: "name", label: "Tên giai đoạn / Công nghệ" },
-      { key: "parent_id", label: "Thuộc giai đoạn", kind: "relation", relationSource: "parentSteels" },
-      { key: "co2_factor", label: "Hệ số CO₂", align: "right", kind: "number" },
-      { key: "ch4_factor", label: "Hệ số CH₄", align: "right", kind: "number" },
+      { key: "name", label: "Tên giai đoạn", align: "left" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
+    parentFields: [
+      { name: "name", label: "Giai đoạn", type: "text", required: true, placeholder: "Nhập tên giai đoạn" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
+    ],
     fields: [
-      { name: "name", label: "Tên giai đoạn / Công nghệ lò", type: "text", required: true },
-      { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
-      { name: "parent_id", label: "Giai đoạn cha", type: "select", optionSource: "parentSteels", nullable: true },
-      { name: "unit", label: "Đơn vị", type: "text", placeholder: "Tấn" },
-      { name: "step", label: "Mã bước (GD1..GD4)", type: "text" },
-      { name: "co2_factor", label: "Hệ số CO₂", type: "number", step: "any" },
-      { name: "ch4_factor", label: "Hệ số CH₄", type: "number", step: "any" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "name", label: "Tên hệ số", type: "textarea", required: true, placeholder: "Nhập tên hệ số" },
+      { name: "unit", label: "Đơn vị tính", type: "text", required: true, placeholder: "Nhập giá trị" },
+      { name: "step", label: "Bậc HSPT", type: "text", required: true, placeholder: "Nhập giá trị" },
+      { name: "co2_factor", label: "HSPT CO2", type: "number", required: true, step: "any", placeholder: "Nhập giá trị" },
+      { name: "ch4_factor", label: "HSPT CH4", type: "number", required: true, step: "any", placeholder: "Nhập giá trị" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "Nhập thứ tự" },
+      { name: "status", label: "Trạng thái hiển thị", type: "status", required: true },
     ],
   },
   green_trees: {
     resource: "green_trees",
     table: "green_trees",
-    title: "Quản lý hệ số hấp thụ cây xanh",
-    singular: "mốc tuổi cây xanh",
-    description:
-      "Bảng 60 mốc tuổi hấp thụ CO₂ theo nhóm Gỗ cứng (HW Slow/Moderate/Fast) và Gỗ mềm/Lá kim (Conifer Slow/Moderate/Fast).",
+    title: "Quản lý hệ số hấp thụ của cây xanh",
+    panelTitle: "Danh sách hệ số hấp thụ của cây xanh",
+    singular: "hệ số hấp thụ cây xanh",
+    createButtonLabel: "Thêm hệ số hấp thụ của cây xanh",
+    description: "",
+    allowCreate: true,
+    allowDelete: true,
     columns: [
       { key: "age_label", label: "Tuổi cây", align: "center" },
-      { key: "hw_s", label: "HW Slow", align: "right", kind: "number" },
-      { key: "hw_m", label: "HW Mod", align: "right", kind: "number" },
-      { key: "hw_f", label: "HW Fast", align: "right", kind: "number" },
-      { key: "c_s", label: "Con Slow", align: "right", kind: "number" },
-      { key: "c_m", label: "Con Mod", align: "right", kind: "number" },
-      { key: "c_f", label: "Con Fast", align: "right", kind: "number" },
+      { key: "hw_s", label: "HW Slow", align: "center", kind: "number" },
+      { key: "hw_m", label: "HW Moderate", align: "center", kind: "number" },
+      { key: "hw_f", label: "HW Fast", align: "center", kind: "number" },
+      { key: "c_s", label: "Conifer Slow", align: "center", kind: "number" },
+      { key: "c_m", label: "Conifer Moderate", align: "center", kind: "number" },
+      { key: "c_f", label: "Conifer Fast", align: "center", kind: "number" },
+      { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
+      { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
+      { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
-      { name: "age_label", label: "Nhãn tuổi cây (VD: 1, 2, ... 60)", type: "text", required: true },
-      { name: "hw_s", label: "Gỗ cứng – Tăng trưởng Thấp (HW Slow)", type: "number", step: "any" },
-      { name: "hw_m", label: "Gỗ cứng – Trung bình (HW Moderate)", type: "number", step: "any" },
-      { name: "hw_f", label: "Gỗ cứng – Cao (HW Fast)", type: "number", step: "any" },
-      { name: "c_s", label: "Gỗ mềm – Thấp (Conifer Slow)", type: "number", step: "any" },
-      { name: "c_m", label: "Gỗ mềm – Trung bình (Conifer Moderate)", type: "number", step: "any" },
-      { name: "c_f", label: "Gỗ mềm – Cao (Conifer Fast)", type: "number", step: "any" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "age_label", label: "Tuổi cây", type: "number", required: true, step: "any", placeholder: "Nhập tuổi cây" },
+      { name: "hw_s", label: "HW Slow", type: "number", required: true, step: "any" },
+      { name: "hw_m", label: "HW Moderate", type: "number", required: true, step: "any" },
+      { name: "hw_f", label: "HW Fast", type: "number", required: true, step: "any" },
+      { name: "c_s", label: "Conifer Slow", type: "number", required: true, step: "any" },
+      { name: "c_m", label: "Conifer Moderate", type: "number", required: true, step: "any" },
+      { name: "c_f", label: "Conifer Fast", type: "number", required: true, step: "any" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "Thứ tự" },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
     ],
   },
   scopes: {
     resource: "scopes",
     table: "scopes",
-    title: "Quản lý phạm vi phát thải",
+    title: "Quản lý phạm vi",
+    panelTitle: "Danh sách phạm vi",
     singular: "phạm vi",
-    description:
-      "Cấu hình tên, mô tả giới thiệu, lưu ý hướng dẫn và thứ tự cho Phạm vi 1, Phạm vi 2, Phạm vi 3, Cây xanh và Kết quả.",
-    filterKey: {
-      param: "parentId",
-      field: "parent_id",
-      label: "Phạm vi cha",
-      optionSource: "parentScopes",
-    },
+    createButtonLabel: "Thêm phạm vi",
+    description: "",
+    allowCreate: false,
+    allowDelete: false,
     columns: [
-      { key: "name", label: "Tên phạm vi / Nguồn" },
-      { key: "description", label: "Giới thiệu" },
-      { key: "note", label: "Lưu ý" },
+      { key: "name", label: "Tên nguồn", align: "left" },
+      { key: "image_url", label: "Hình ảnh background", align: "center", kind: "image" },
+      { key: "description", label: "Giới thiệu", align: "left", kind: "html" },
+      { key: "note", label: "Lưu ý", align: "left", kind: "html" },
+      { key: "emission_legacy_id", label: "Loại hình phát thải", align: "center", kind: "relation", relationSource: "emissionsByLegacyId" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     fields: [
-      { name: "name", label: "Tên phạm vi / nguồn", type: "text", required: true },
-      { name: "slug", label: "Slug (tự tạo nếu để trống)", type: "text" },
-      { name: "parent_id", label: "Phạm vi cha", type: "select", optionSource: "parentScopes", nullable: true },
-      { name: "scope_type", label: "Mã loại phạm vi (scope_type)", type: "number" },
-      { name: "emission_legacy_id", label: "Mã nguồn phát thải liên kết (emission_id)", type: "number" },
-      { name: "description", label: "Giới thiệu (hiển thị đầu trang tính toán)", type: "richtext" },
-      { name: "note", label: "Lưu ý quan trọng", type: "richtext" },
-      { name: "image_url", label: "Ảnh nền / Ảnh minh họa", type: "image" },
-      { name: "sort", label: "Thứ tự", type: "number" },
-      { name: "status", label: "Trạng thái", type: "status" },
+      { name: "name", label: "Tên nguồn", type: "text", required: true, readOnlyOnEdit: true },
+      { name: "image_url", label: "Hình ảnh background", type: "image", placeholder: "/images/background-dashboard.png" },
+      { name: "description", label: "Giới thiệu", type: "richtext" },
+      { name: "note", label: "Lưu ý", type: "richtext" },
+      { name: "emission_legacy_id", label: "Loại hình phát thải", type: "select", optionSource: "emissionsByLegacyId", nullable: true },
+      { name: "sort", label: "Thứ tự", type: "number", required: true },
+      { name: "status", label: "Trạng thái", type: "status", required: true },
     ],
   },
 };

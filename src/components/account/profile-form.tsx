@@ -178,7 +178,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 focus:border-brand-primary focus:outline-none"
             />
           </div>
 
@@ -195,7 +195,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Nhập tên công ty"
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
 
@@ -212,7 +212,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               value={companyField}
               onChange={(e) => setCompanyField(e.target.value)}
               placeholder="Nhập lĩnh vực"
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
 
@@ -229,7 +229,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Nhập địa chỉ"
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
 
@@ -262,7 +262,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="Nhập số điện thoại"
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
 
@@ -280,7 +280,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Nhập mật khẩu mới"
-              className="w-full max-w-xs border-0 bg-transparent text-right text-body-sub text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+              className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-body-sub text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"
             />
           </div>
         </div>

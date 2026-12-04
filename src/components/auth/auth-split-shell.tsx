@@ -1,8 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { getPublicSiteBranding } from "@/lib/public-site-settings";
+import {
+  AuthBannerCarousel,
+  AuthFloatingSocial,
+} from "./auth-banner-carousel";
 
 interface AuthSplitShellProps {
   title: string;
@@ -18,21 +21,11 @@ export async function AuthSplitShell({
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-slate-900">
-      {/* Full-bleed banner background (reads active CMS banner with fallback) */}
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url('${branding.loginBannerUrl}')` }}
-        aria-hidden="true"
-      />
-      <div
-        className="fixed inset-0 bg-gradient-to-r from-slate-950/65 via-slate-900/35 to-transparent"
-        aria-hidden="true"
-      />
+      <AuthBannerCarousel slides={branding.loginBanners} />
 
       {/* Left Frosted-Glass Form Panel matching app.netzero2050.vn */}
-      <div className="relative z-10 flex min-h-screen w-full flex-col justify-between bg-slate-900/55 px-6 py-7 text-white backdrop-blur-md sm:px-10 lg:w-[46%] xl:w-[42%] xl:px-14">
+      <div className="relative z-20 flex min-h-screen w-full flex-col justify-between bg-slate-900/55 px-6 py-7 text-white backdrop-blur-md sm:px-10 lg:w-[46%] xl:w-[42%] xl:px-14">
         <div className="mx-auto w-full max-w-md">
-          {/* Dual original CIC + NetZero 2050 logos */}
           <div className="mb-6 flex items-center justify-center gap-6">
             <a
               href={branding.website}
@@ -50,7 +43,12 @@ export async function AuthSplitShell({
                 className="h-12 w-auto object-contain"
               />
             </a>
-            <Link href="/customer/login" className="transition hover:opacity-90">
+            <a
+              href={branding.landingUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:opacity-90"
+            >
               <Image
                 src={branding.logoAppUrl}
                 alt={`Logo ${branding.siteName}`}
@@ -60,10 +58,9 @@ export async function AuthSplitShell({
                 unoptimized
                 className="h-14 w-auto object-contain"
               />
-            </Link>
+            </a>
           </div>
 
-          {/* Centered Title with signature green underline */}
           <div className="mb-6 text-center">
             <h1 className="text-heading-section font-bold tracking-tight text-white">
               {title}
@@ -74,7 +71,7 @@ export async function AuthSplitShell({
           {children}
         </div>
 
-        {/* Bottom CIC Company Information matching company_information.blade.php */}
+        {/* Bottom CIC Company Information (no duplicate copyright text) */}
         <div className="mx-auto mt-8 w-full max-w-md border-t border-white/15 pt-4 text-caption-min text-white/90">
           <h2 className="text-caption-pill font-bold text-white">
             {branding.organization}
@@ -136,57 +133,12 @@ export async function AuthSplitShell({
         </div>
       </div>
 
-      {/* Floating Right Social Icons matching app.netzero2050.vn */}
-      <div className="fixed bottom-6 right-4 z-20 hidden flex-col gap-2.5 sm:flex">
-        <a
-          href={branding.facebookUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Facebook CIC NetZero"
-          className="transition hover:scale-105"
-        >
-          <Image
-            src="/images/facebook-img.png"
-            alt="Facebook"
-            width={36}
-            height={36}
-            unoptimized
-            className="h-9 w-9 rounded-full shadow-lg"
-          />
-        </a>
-        <a
-          href={branding.youtubeUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="YouTube CIC"
-          className="transition hover:scale-105"
-        >
-          <Image
-            src="/images/youtube-img.png"
-            alt="YouTube"
-            width={36}
-            height={36}
-            unoptimized
-            className="h-9 w-9 rounded-full shadow-lg"
-          />
-        </a>
-        <a
-          href={branding.linkedinUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="LinkedIn CIC"
-          className="transition hover:scale-105"
-        >
-          <Image
-            src="/images/linkedin-img.png"
-            alt="LinkedIn"
-            width={36}
-            height={36}
-            unoptimized
-            className="h-9 w-9 rounded-full shadow-lg"
-          />
-        </a>
-      </div>
+      <AuthFloatingSocial
+        facebookUrl={branding.facebookUrl}
+        zaloUrl={branding.zaloUrl}
+        youtubeUrl={branding.youtubeUrl}
+        linkedinUrl={branding.linkedinUrl}
+      />
     </div>
   );
 }

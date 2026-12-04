@@ -9,70 +9,17 @@ import { getSupabaseClient } from "@/lib/supabase";
 import {
   CATALOG_CONFIGS,
   type AdminCatalogResource,
-  type CatalogOptionSource,
 } from "./registry";
+import {
+  buildCatalogOptionsMap,
+  resolveEmissionContext,
+  type ActiveEmissionContext,
+  type CatalogOptionsMap,
+  type CatalogSelectOption,
+} from "./options";
 import { parseCatalogPayload } from "./validation";
 
-export interface CatalogSelectOption {
-  value: string;
-  label: string;
-}
-
-export type CatalogOptionsMap = Record<
-  CatalogOptionSource,
-  CatalogSelectOption[]
->;
-
-function buildOptionsMap(
-  bundle: Awaited<ReturnType<typeof masterDataService.getMasterBundle>>,
-): CatalogOptionsMap {
-  const emissionNameById = new Map(bundle.emissions.map((e) => [e.id, e.name]));
-  const emissionNameCounts = new Map<string, number>();
-  for (const e of bundle.emissions) {
-    emissionNameCounts.set(e.name, (emissionNameCounts.get(e.name) ?? 0) + 1);
-  }
-  return {
-    emissions: bundle.emissions
-      .slice()
-      .sort((a, b) => a.sort - b.sort)
-      .map((e) => {
-        const parentName = e.parent_id ? emissionNameById.get(e.parent_id) : null;
-        const label =
-          (emissionNameCounts.get(e.name) ?? 0) > 1 && parentName
-            ? `${e.name} (${parentName})`
-            : e.name;
-        return { value: e.id, label };
-      }),
-    parentEmissions: bundle.emissions
-      .filter((e) => e.parent_id === null)
-      .sort((a, b) => a.sort - b.sort)
-      .map((e) => ({ value: e.id, label: e.name })),
-    fuels: bundle.fuels
-      .slice()
-      .sort((a, b) => a.sort - b.sort)
-      .map((f) => ({ value: f.id, label: f.name })),
-    gases: bundle.gases
-      .slice()
-      .sort((a, b) => a.sort - b.sort)
-      .map((g) => ({ value: g.id, label: g.name })),
-    parentGases: bundle.gases
-      .filter((g) => g.parent_id === null)
-      .sort((a, b) => a.sort - b.sort)
-      .map((g) => ({ value: g.id, label: g.name })),
-    processes: bundle.processes
-      .slice()
-      .sort((a, b) => a.sort - b.sort)
-      .map((p) => ({ value: p.id, label: p.name })),
-    parentSteels: bundle.steels
-      .filter((s) => s.parent_id === null)
-      .sort((a, b) => a.sort - b.sort)
-      .map((s) => ({ value: s.id, label: s.name })),
-    parentScopes: bundle.scopes
-      .filter((s) => s.parent_id === null)
-      .sort((a, b) => a.sort - b.sort)
-      .map((s) => ({ value: s.id, label: s.name })),
-  };
-}
+export type { ActiveEmissionContext, CatalogOptionsMap, CatalogSelectOption };
 
 function selectBundleRows(
   resource: AdminCatalogResource,
@@ -102,6 +49,19 @@ function selectBundleRows(
   }
 }
 
+function sortRowsLikeLegacy(
+  rows: Array<Record<string, unknown>>,
+): Array<Record<string, unknown>> {
+  return rows.slice().sort((a, b) => {
+    const sa = Number(a.sort ?? 0);
+    const sb = Number(b.sort ?? 0);
+    if (sa !== sb) return sa - sb;
+    const ca = String(a.created_at ?? "");
+    const cb = String(b.created_at ?? "");
+    return cb.localeCompare(ca);
+  });
+}
+
 export const adminCatalogsService = {
   async listResource(params: {
     resource: AdminCatalogResource;
@@ -110,18 +70,22 @@ export const adminCatalogsService = {
   }) {
     const cfg = CATALOG_CONFIGS[params.resource];
     const bundle = await masterDataService.getMasterBundle();
-    const options = buildOptionsMap(bundle);
+    const options = buildCatalogOptionsMap(bundle);
     let rows = selectBundleRows(params.resource, bundle);
+    let activeScopeName: string | null = null;
+    const activeEmission =
+      cfg.filterKey?.field === "emission_id"
+        ? resolveEmissionContext(bundle, params.filterValue)
+        : null;
 
-    // Support legacy `/admin/scopes?id=1|2|3|12` shortcut smoothly
+    // 1:1 ScopesController@index: ONLY child scopes of the selected parent scope
     if (params.resource === "scopes" && params.legacyScopeId) {
       const parent = bundle.scopes.find(
         (s) => s.legacy_id === params.legacyScopeId,
       );
       if (parent) {
-        rows = rows.filter(
-          (r) => r.parent_id === parent.id || r.id === parent.id,
-        );
+        activeScopeName = parent.name;
+        rows = rows.filter((r) => r.parent_id === parent.id);
       }
     } else if (cfg.filterKey && params.filterValue) {
       if (cfg.filterKey.field === "emission_id") {
@@ -130,7 +94,11 @@ export const adminCatalogsService = {
         while (added) {
           added = false;
           for (const e of bundle.emissions) {
-            if (e.parent_id && matchingIds.has(e.parent_id) && !matchingIds.has(e.id)) {
+            if (
+              e.parent_id &&
+              matchingIds.has(e.parent_id) &&
+              !matchingIds.has(e.id)
+            ) {
               matchingIds.add(e.id);
               added = true;
             }
@@ -145,10 +113,42 @@ export const adminCatalogsService = {
       }
     }
 
+    rows = sortRowsLikeLegacy(rows);
+
     return {
       resource: params.resource,
       rows,
       options,
+      activeScopeName,
+      activeEmission,
+    };
+  },
+
+  async getResourceItem(params: {
+    resource: AdminCatalogResource;
+    id: string;
+    emissionId?: string | null;
+  }) {
+    const bundle = await masterDataService.getMasterBundle();
+    const options = buildCatalogOptionsMap(bundle);
+    const rows = selectBundleRows(params.resource, bundle);
+    const item = rows.find((r) => r.id === params.id) ?? null;
+    const emissionIdToCheck =
+      params.emissionId ??
+      (typeof item?.emission_id === "string" ? item.emission_id : null);
+    const activeEmission = resolveEmissionContext(bundle, emissionIdToCheck);
+
+    let emissionName: string | null = null;
+    if (params.resource === "leakages" && typeof item?.emission_id === "string") {
+      emissionName =
+        bundle.emissions.find((e) => e.id === item.emission_id)?.name ?? null;
+    }
+
+    return {
+      item,
+      options,
+      activeEmission,
+      emissionName,
     };
   },
 
@@ -160,6 +160,31 @@ export const adminCatalogsService = {
   }) {
     const cfg = CATALOG_CONFIGS[params.resource];
     const payload = parseCatalogPayload(params.resource, params.input);
+
+    // 1:1 LeakagesController@store for XLNT: auto-create level-4 emission from emission_name
+    if (params.resource === "leakages") {
+      const emissionName =
+        typeof payload.emission_name === "string"
+          ? payload.emission_name.trim()
+          : "";
+      delete payload.emission_name;
+      if (emissionName && typeof payload.emission_id === "string") {
+        const level4Payload = parseCatalogPayload("emissions", {
+          name: emissionName,
+          parent_id: payload.emission_id,
+          is_default: true,
+          sort: payload.sort ?? 0,
+          status: 1,
+        });
+        const createdEm = await masterDataService.createCatalogItem(
+          "emissions",
+          level4Payload,
+          params.actorId,
+        );
+        payload.emission_id = createdEm.id;
+      }
+    }
+
     const created = await masterDataService.createCatalogItem(
       cfg.table,
       payload,
@@ -184,6 +209,27 @@ export const adminCatalogsService = {
   }) {
     const cfg = CATALOG_CONFIGS[params.resource];
     const payload = parseCatalogPayload(params.resource, params.input);
+
+    if (params.resource === "leakages") {
+      const emissionName =
+        typeof payload.emission_name === "string"
+          ? payload.emission_name.trim()
+          : "";
+      delete payload.emission_name;
+      if (emissionName && typeof payload.emission_id === "string") {
+        const bundle = await masterDataService.getMasterBundle();
+        const linked = bundle.emissions.find((e) => e.id === payload.emission_id);
+        if (linked && linked.name !== emissionName) {
+          await masterDataService.updateCatalogItem(
+            "emissions",
+            linked.id,
+            { name: emissionName },
+            params.actorId,
+          );
+        }
+      }
+    }
+
     const updated = await masterDataService.updateCatalogItem(
       cfg.table,
       params.id,
@@ -207,6 +253,30 @@ export const adminCatalogsService = {
     requestId?: string;
   }) {
     const cfg = CATALOG_CONFIGS[params.resource];
+    const bundle = await masterDataService.getMasterBundle();
+
+    // Cascade delete dependent children like legacy Controllers
+    if (params.resource === "gases") {
+      for (const child of bundle.gases.filter((g) => g.parent_id === params.id)) {
+        await masterDataService.deleteCatalogItem("gases", child.id, params.actorId);
+      }
+    } else if (params.resource === "steels") {
+      for (const child of bundle.steels.filter((s) => s.parent_id === params.id)) {
+        await masterDataService.deleteCatalogItem("steels", child.id, params.actorId);
+      }
+    } else if (params.resource === "fueles") {
+      for (const f of bundle.factors.filter((row) => row.fuel_id === params.id)) {
+        await masterDataService.deleteCatalogItem("factors", f.id, params.actorId);
+      }
+    } else if (params.resource === "emissions") {
+      for (const child of bundle.emissions.filter((e) => e.parent_id === params.id)) {
+        await masterDataService.deleteCatalogItem("emissions", child.id, params.actorId);
+      }
+      for (const f of bundle.factors.filter((row) => row.emission_id === params.id)) {
+        await masterDataService.deleteCatalogItem("factors", f.id, params.actorId);
+      }
+    }
+
     const deleted = await masterDataService.deleteCatalogItem(
       cfg.table,
       params.id,
@@ -259,27 +329,43 @@ export const adminCatalogsService = {
           .limit(8),
       ]);
       totalCompanies = compRes.count ?? 0;
-      const rows = (recRes.data ?? []) as Array<{ result: number | string }>;
-      totalConfirmedRecords = rows.length;
-      totalEmissionsTco2e = rows.reduce(
-        (acc, r) => acc + (Number(r.result) || 0),
+      totalConfirmedRecords = (recRes.data ?? []).length;
+      totalEmissionsTco2e = (recRes.data ?? []).reduce(
+        (acc, r) => acc + Number((r as { result?: number }).result ?? 0),
         0,
       );
-      recentAudits = ((auditRes.data ?? []) as Array<{
-        id: string;
-        table_name: string;
-        action: string;
-        created_at: string;
-      }>).map((a) => ({
-        id: a.id,
-        tableName: a.table_name,
-        action: a.action,
-        createdAt: a.created_at,
+      recentAudits = (auditRes.data ?? []).map((a) => ({
+        id: String((a as { id: string }).id),
+        tableName: String((a as { table_name: string }).table_name),
+        action: String((a as { action: string }).action),
+        createdAt: String((a as { created_at: string }).created_at),
       }));
     } else {
-      totalCompanies = parentCustomers.length;
-      totalConfirmedRecords = 160;
-      totalEmissionsTco2e = 1539807.534;
+      const companiesMod = await import("@/mocks/data/companies.json");
+      const recordsMod = await import("@/mocks/data/emission_records.json");
+      totalCompanies = companiesMod.default.length;
+      const confirmed = recordsMod.default.filter(
+        (r) => r.status === 1 && r.deleted_at === null,
+      );
+      totalConfirmedRecords = confirmed.length;
+      totalEmissionsTco2e = confirmed.reduce(
+        (acc, r) => acc + Number(r.result ?? 0),
+        0,
+      );
+      recentAudits = [
+        {
+          id: "mock-audit-1",
+          tableName: "fuels",
+          action: "UPDATE",
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: "mock-audit-2",
+          tableName: "annuals",
+          action: "UPDATE",
+          createdAt: new Date(Date.now() - 3600_000).toISOString(),
+        },
+      ];
     }
 
     return {
@@ -289,20 +375,12 @@ export const adminCatalogsService = {
         totalCompanies,
         totalConfirmedRecords,
         totalEmissionsTco2e: Math.round(totalEmissionsTco2e * 100) / 100,
-        totalArticles: articles.length,
         totalAdmins: admins.length,
-      },
-      catalogCounts: {
-        fueles: bundle.fuels.length,
-        gases: bundle.gases.length,
-        annuals: bundle.annuals.length,
-        emissions: bundle.emissions.length,
-        factors: bundle.factors.length,
-        leakages: bundle.leakages.length,
-        processes: bundle.processes.length,
-        steels: bundle.steels.length,
-        green_trees: bundle.greenTrees.length,
-        scopes: bundle.scopes.length,
+        totalArticles: articles.length,
+        totalFuels: bundle.fuels.length,
+        totalGases: bundle.gases.length,
+        totalAnnuals: bundle.annuals.length,
+        totalGreenTrees: bundle.greenTrees.length,
       },
       recentAudits,
     };

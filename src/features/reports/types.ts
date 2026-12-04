@@ -2,7 +2,7 @@ import type { ResultsSummaryBundle } from "@/features/emissions/results";
 import type { EmissionRecordEntity } from "@/features/emissions/schema";
 import type { MasterDataBundle } from "@/features/master-data/schema";
 
-export type ReportExportFormat = "docx" | "xlsx";
+export type ReportExportFormat = "pdf" | "docx" | "xlsx";
 
 export interface ReportCompanyInfo {
   id: string;

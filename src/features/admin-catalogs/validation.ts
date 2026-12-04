@@ -99,6 +99,7 @@ const factorPayloadSchema = z.object({
 
 const leakagePayloadSchema = z.object({
   emission_id: optNullableUuid,
+  emission_name: optNullableText.optional(),
   gas_id: optNullableUuid,
   new_rate: optNullableNum,
   available_rate: optNullableNum,

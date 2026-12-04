@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập Quản trị | CIC NetZero 2050",
+  title: "Đăng nhập Quản trị",
   description: "Cổng đăng nhập quản trị hệ thống kiểm kê khí nhà kính CIC NetZero 2050.",
 };
 

@@ -72,6 +72,10 @@ export const articlesService = {
     return getArticleRepo().listAll(filter);
   },
 
+  async getById(id: string) {
+    return getArticleRepo().findById(id);
+  },
+
   async getByIdForAdmin(id: string) {
     return getArticleRepo().findById(id);
   },

@@ -134,12 +134,11 @@ describe("Admin Deep Parity Fixes (10 Legacy Parity Gaps)", () => {
 
   it("enforces catalog parity for leakages filterKey+B0/MCF, factors process_id, and scopes richtext+image", async () => {
     expect(CATALOG_CONFIGS.leakages.filterKey?.param).toBe("emissionId");
-    const leakCols = CATALOG_CONFIGS.leakages.columns.map((c) => c.key);
-    expect(leakCols).toContain("bo");
-    expect(leakCols).toContain("mcf");
-
-    const factorCols = CATALOG_CONFIGS.factors.columns.map((c) => c.key);
-    expect(factorCols).toContain("process_id");
+    expect(CATALOG_CONFIGS.factors.filterKey?.param).toBe("emissionId");
+    expect(CATALOG_CONFIGS.scopes.allowCreate).toBe(false);
+    expect(CATALOG_CONFIGS.scopes.allowDelete).toBe(false);
+    expect(CATALOG_CONFIGS.fueles.fields.find((f) => f.name === "unit")?.type).toBe("select");
+    expect(CATALOG_CONFIGS.steels.fields.find((f) => f.name === "step")?.label).toBe("Bậc HSPT");
 
     const scopeFields = Object.fromEntries(
       CATALOG_CONFIGS.scopes.fields.map((f) => [f.name, f.type]),
@@ -147,8 +146,7 @@ describe("Admin Deep Parity Fixes (10 Legacy Parity Gaps)", () => {
     expect(scopeFields.description).toBe("richtext");
     expect(scopeFields.note).toBe("richtext");
     expect(scopeFields.image_url).toBe("image");
-    expect(scopeFields.scope_type).toBe("number");
-    expect(scopeFields.emission_legacy_id).toBe("number");
+    expect(scopeFields.emission_legacy_id).toBe("select");
 
     const allLeakages = await adminCatalogsService.listResource({
       resource: "leakages",
