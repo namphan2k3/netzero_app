@@ -12,11 +12,6 @@ import {
   type TemplateBuildContext,
 } from "../types";
 
-function refRange(col: string, count: number): string {
-  const endRow = Math.max(2, count + 1);
-  return `'${REF_SHEET_NAME}'!$${col}$2:$${col}$${endRow}`;
-}
-
 function getTemplateDates() {
   const today = new Date();
   const plus1 = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
@@ -34,7 +29,22 @@ export function buildElectricityTemplateWorkbook(
   const wb = new ExcelJS.Workbook();
   wb.creator = "CIC NetZero 2050";
 
-  const elecEm = ctx.bundle.emissions.find((e) => e.slug === "tieu-thu-dien");
+  // Exact parity with ScopeTwoController: all active child emissions of parent `phat-thai-gian-tiep-dien`
+  const parentEm = ctx.bundle.emissions.find(
+    (e) => e.slug === "phat-thai-gian-tiep-dien" && e.parent_id === null,
+  );
+  const childEmissions = parentEm
+    ? ctx.bundle.emissions
+        .filter((e) => e.parent_id === parentEm.id && e.status === 1)
+        .sort((a, b) => a.sort - b.sort)
+    : [];
+  const fallbackEm = ctx.bundle.emissions.find((e) => e.slug === "tieu-thu-dien");
+
+  const emissionNames =
+    childEmissions.length > 0
+      ? childEmissions.map((e) => e.name)
+      : [fallbackEm?.name ?? "Tiêu thụ điện"];
+
   const gwps = ctx.bundle.gases
     .filter((g) => g.parent_id === null && g.status === 1)
     .sort((a, b) => a.sort - b.sort);
@@ -42,7 +52,6 @@ export function buildElectricityTemplateWorkbook(
     .sort((a, b) => a.sort - b.sort)
     .map((a) => String(a.year));
 
-  const emissionNames = [elecEm?.name ?? "Tiêu thụ điện"];
   const gwpNames = gwps.map((g) => g.name);
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
@@ -63,8 +72,8 @@ export function buildElectricityTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR5",
-        annualYears[0] ?? "2023",
+        gwpNames[0] ?? "",
+        annualYears[0] ?? "",
         companyNames[0] ?? "",
         1,
         d1,
@@ -73,9 +82,9 @@ export function buildElectricityTemplateWorkbook(
         STATUS_OPTIONS[0],
       ],
       [
-        emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR6",
-        annualYears[1] ?? annualYears[0] ?? "2023",
+        emissionNames[1] ?? emissionNames[0]!,
+        gwpNames[1] ?? gwpNames[0] ?? "",
+        annualYears[1] ?? annualYears[0] ?? "",
         companyNames[0] ?? "",
         1,
         d1,
@@ -86,13 +95,12 @@ export function buildElectricityTemplateWorkbook(
     ],
     numericCols: [5],
     dateCols: [6, 7],
-    leftAlignCols: [1, 4, 8],
     validations: [
-      { colIndex: 1, formula: refRange("A", emissionNames.length) },
-      { colIndex: 2, formula: refRange("B", gwpNames.length) },
-      { colIndex: 3, formula: refRange("C", annualYears.length) },
-      { colIndex: 4, formula: refRange("D", companyNames.length) },
-      { colIndex: 9, formula: refRange("E", statusNames.length) },
+      { colIndex: 1, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 2, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 3, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
+      { colIndex: 4, formula: `${REF_SHEET_NAME}!$D$2:$D$100` },
+      { colIndex: 9, formula: `${REF_SHEET_NAME}!$E$2:$E$10` },
     ],
   });
 
@@ -113,7 +121,22 @@ export function buildSteamTemplateWorkbook(
   const wb = new ExcelJS.Workbook();
   wb.creator = "CIC NetZero 2050";
 
-  const steamEm = ctx.bundle.emissions.find((e) => e.slug === "nang-luong-hoi");
+  // Exact parity with ScopeTwoController: all active child emissions of parent `phat-thai-gian-tiep-hoi`
+  const parentEm = ctx.bundle.emissions.find(
+    (e) => e.slug === "phat-thai-gian-tiep-hoi" && e.parent_id === null,
+  );
+  const childEmissions = parentEm
+    ? ctx.bundle.emissions
+        .filter((e) => e.parent_id === parentEm.id && e.status === 1)
+        .sort((a, b) => a.sort - b.sort)
+    : [];
+  const fallbackEm = ctx.bundle.emissions.find((e) => e.slug === "nang-luong-hoi");
+
+  const emissionNames =
+    childEmissions.length > 0
+      ? childEmissions.map((e) => e.name)
+      : [fallbackEm?.name ?? "Năng lượng hơi"];
+
   const gwps = ctx.bundle.gases
     .filter((g) => g.parent_id === null && g.status === 1)
     .sort((a, b) => a.sort - b.sort);
@@ -121,7 +144,6 @@ export function buildSteamTemplateWorkbook(
     .filter((f) => f.status === 1)
     .sort((a, b) => a.sort - b.sort);
 
-  const emissionNames = [steamEm?.name ?? "Năng lượng hơi"];
   const gwpNames = gwps.map((g) => g.name);
   const fuelNames = fuels.map((f) => f.name);
   const companyNames = ctx.companies.map((c) => c.name);
@@ -146,7 +168,7 @@ export function buildSteamTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR5",
+        gwpNames[0] ?? "",
         fuelNames[0] ?? "",
         companyNames[0] ?? "",
         1,
@@ -159,8 +181,8 @@ export function buildSteamTemplateWorkbook(
         STATUS_OPTIONS[0],
       ],
       [
-        emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        emissionNames[1] ?? emissionNames[0]!,
+        gwpNames[1] ?? gwpNames[0] ?? "",
         fuelNames[1] ?? fuelNames[0] ?? "",
         companyNames[0] ?? "",
         2,
@@ -175,13 +197,12 @@ export function buildSteamTemplateWorkbook(
     ],
     numericCols: [5, 6, 7, 8],
     dateCols: [9, 10],
-    leftAlignCols: [1, 3, 4, 11],
     validations: [
-      { colIndex: 1, formula: refRange("A", emissionNames.length) },
-      { colIndex: 2, formula: refRange("B", gwpNames.length) },
-      { colIndex: 3, formula: refRange("C", fuelNames.length) },
-      { colIndex: 4, formula: refRange("D", companyNames.length) },
-      { colIndex: 12, formula: refRange("E", statusNames.length) },
+      { colIndex: 1, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 2, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 3, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
+      { colIndex: 4, formula: `${REF_SHEET_NAME}!$D$2:$D$100` },
+      { colIndex: 12, formula: `${REF_SHEET_NAME}!$E$2:$E$10` },
     ],
   });
 
@@ -249,12 +270,11 @@ export function buildGreenTreeTemplateWorkbook(
     ],
     numericCols: [2, 3],
     dateCols: [6, 7],
-    leftAlignCols: [1, 8, 9],
     validations: [
-      { colIndex: 4, formula: refRange("A", treeTypes.length) },
-      { colIndex: 5, formula: refRange("B", treeGrowths.length) },
-      { colIndex: 8, formula: refRange("C", companyNames.length) },
-      { colIndex: 10, formula: refRange("D", statusNames.length) },
+      { colIndex: 4, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 5, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 8, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
+      { colIndex: 10, formula: `${REF_SHEET_NAME}!$D$2:$D$10` },
     ],
   });
 

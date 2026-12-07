@@ -4,6 +4,7 @@ import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
 import { emissionsService } from "@/features/emissions/service";
 import { AuthGuardError } from "@/lib/auth/tenant-guard";
+import { decodeHtmlToText } from "@/lib/format";
 import { logger } from "@/lib/logger";
 import { buildAdminCustomersExcelBuffer } from "./customers-excel";
 import { buildResultsExcelBuffer } from "./results-excel";
@@ -25,15 +26,12 @@ const DOCX_MIME =
 const PDF_MIME = "application/pdf";
 
 function stripHtmlTags(raw: string): string {
-  return raw
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return decodeHtmlToText(raw, { preserveLineBreaks: true });
+}
+
+function ucfirst(value: string): string {
+  if (!value) return value;
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 async function resolveExportSiteSettings(): Promise<{
@@ -117,7 +115,7 @@ export const reportsService = {
       companyNamesById[entry.company.id] = entry.company.name;
     }
 
-    const [reportData, siteCopy, currentCustomer] = await Promise.all([
+    const [reportData, siteCopy, allCustomers] = await Promise.all([
       emissionsService.getResultsReportData({
         companyIds,
         year: params.year ?? null,
@@ -125,13 +123,13 @@ export const reportsService = {
         scopeId: params.scopeId ?? null,
       }),
       resolveExportSiteSettings(),
-      customersService.getById(params.customerId),
+      customersService.listAll(),
     ]);
 
     const customerNamesById: Record<string, string> = {};
-    if (currentCustomer) {
-      customerNamesById[currentCustomer.id] =
-        currentCustomer.full_name || currentCustomer.username || currentCustomer.email;
+    for (const cust of allCustomers) {
+      customerNamesById[cust.id] =
+        cust.username || cust.full_name || cust.email;
     }
 
     if (!siteCopy.exportEnabled) {
@@ -243,14 +241,14 @@ export const reportsService = {
     requestId?: string;
   }): Promise<{ buffer: Uint8Array; filename: string; contentType: string }> {
     const allCustomers = await customersService.listAll();
-    const parentCustomers = allCustomers.filter(
-      (c) => c.parent_customer_id === null,
-    );
+    const parentCustomers = allCustomers
+      .filter((c) => c.parent_customer_id === null)
+      .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
     const childrenByParent = new Map<string, string[]>();
     for (const c of allCustomers) {
       if (!c.parent_customer_id) continue;
       const list = childrenByParent.get(c.parent_customer_id) ?? [];
-      list.push(c.full_name || c.username || c.email);
+      list.push(ucfirst(c.username || c.full_name || c.email));
       childrenByParent.set(c.parent_customer_id, list);
     }
 
@@ -258,7 +256,7 @@ export const reportsService = {
       parentCustomers.map(async (cust, idx) => {
         const myCompanies = await companiesService.listForCustomer(cust.id);
         const companiesList = myCompanies
-          .map((item) => item.company.name)
+          .map((item) => ucfirst(item.company.name))
           .filter(Boolean)
           .join(", ");
         const accountsList = (childrenByParent.get(cust.id) ?? []).join(", ");
@@ -269,7 +267,7 @@ export const reportsService = {
 
         return {
           stt: idx + 1,
-          customerName: cust.full_name || cust.username || cust.email,
+          customerName: cust.username || cust.full_name || cust.email,
           phoneNumber: cust.phone_number ?? "",
           email: cust.email,
           companyQuota: cust.company_quota,

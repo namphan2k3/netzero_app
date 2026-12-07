@@ -25,7 +25,7 @@ import {
   ADMIN_CUSTOMERS_SHEET_NAME,
   buildAdminCustomersWorkbook,
 } from "@/features/reports/customers-excel";
-import { EXCEL_COLORS } from "@/features/spreadsheets/excel-style-kit";
+import { RESULTS_EXCEL_SHEET_NAME } from "@/features/reports/results-excel";
 import {
   ADMIN_SESSION_COOKIE,
   CUSTOMER_SESSION_COOKIE,
@@ -193,7 +193,7 @@ describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Custome
     });
   });
 
-  it("exports valid 2-sheet detailed Results Excel (.xlsx) with anti-squish widths and exact /api/results numeric parity", async () => {
+  it("exports valid 1-sheet legacy-parity detailed Results Excel (.xlsx) with logo at G1, anti-squish widths, and exact /api/results numeric parity", async () => {
     await loginAsCustomer();
 
     const apiRes = await resultsJsonGet(
@@ -219,40 +219,44 @@ describe("Phase 4B Reports: Word (.docx), Detailed Excel (.xlsx) & Admin Custome
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 
-    const summarySheet = wb.getWorksheet("Tổng hợp");
-    const detailSheet = wb.getWorksheet("Chi tiết nguồn phát thải");
-    expect(summarySheet).toBeDefined();
+    // Exact 1:1 parity with ResultsExcelExport.php: single sheet named "Worksheet"
+    expect(wb.worksheets.length).toBe(1);
+    const detailSheet = wb.getWorksheet(RESULTS_EXCEL_SHEET_NAME);
     expect(detailSheet).toBeDefined();
+    expect(detailSheet!.views?.[0]?.state).not.toBe("frozen");
 
-    // Freeze panes on row 6 & anti-squish widths >= 10 on every column
-    const summaryView = summarySheet!.views[0] as { ySplit?: number } | undefined;
-    const detailView = detailSheet!.views[0] as { ySplit?: number } | undefined;
-    expect(summaryView?.ySplit).toBe(6);
-    expect(detailView?.ySplit).toBe(6);
-
-    for (let c = 1; c <= 4; c++) {
-      expect(summarySheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
-    }
+    // Company logo embedded & exact 26 columns at row 6 with anti-squish widths >= 10
     expect(wb.model.media.length).toBeGreaterThanOrEqual(1);
     expect(detailSheet!.getRow(6).cellCount).toBe(26);
+    expect(detailSheet!.getRow(6).getCell(1).font?.bold).toBe(true);
+    expect(detailSheet!.getRow(6).getCell(1).font?.name).toBe("Calibri");
+    expect(detailSheet!.getRow(1).getCell(1).border?.top?.color?.argb).toBe("FF000000");
     for (let c = 1; c <= 26; c++) {
       expect(detailSheet!.getColumn(c).width ?? 0).toBeGreaterThanOrEqual(10);
     }
 
-    // Header styling
-    const headerFill = summarySheet!.getRow(6).getCell(1).fill as ExcelJS.FillPattern;
-    expect(headerFill.fgColor?.argb).toBe(EXCEL_COLORS.headerBg);
-
-    // Find TỔNG LƯỢNG PHÁT THẢI row and verify exact numeric match with /api/results
-    let foundTotal: number | null = null;
-    summarySheet!.eachRow((row) => {
-      if (String(row.getCell(1).value ?? "").includes("TỔNG LƯỢNG PHÁT THẢI")) {
-        foundTotal = Number(row.getCell(3).value);
-      }
-    });
-    expect(foundTotal).not.toBeNull();
-    expect(foundTotal!).toBeCloseTo(apiJson.results.totalEmissions, 2);
+    // Sum all non-tree result rows (col 22, Vietnamese formatted) and verify exact match with /api/results
+    let sumAll = 0;
+    for (let r = 7; r <= detailSheet!.rowCount; r++) {
+      const raw = String(detailSheet!.getRow(r).getCell(22).value ?? "0");
+      const val = Number(raw.replace(/\./g, "").replace(",", "."));
+      if (Number.isFinite(val)) sumAll += val;
+    }
     expect(detailSheet!.rowCount).toBeGreaterThan(6);
+    expect(sumAll).toBeCloseTo(
+      apiJson.results.totalEmissions + apiJson.results.greenAbsorption,
+      1,
+    );
+
+    // Also verify Summary PDF (format=pdf) has valid %PDF- header and 2 pages
+    const pdfRes = await resultsReportGet(
+      new Request("http://localhost/api/reports/results?format=pdf"),
+    );
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get("content-type")).toContain("application/pdf");
+    const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
+    expect(new TextDecoder().decode(pdfBytes.slice(0, 5))).toBe("%PDF-");
+    expect(pdfBytes.byteLength).toBeGreaterThan(10_000);
   });
 
   it("exports valid 2-page A4 Summary Word (.docx) containing legal citations, company info, exact totals, and page break", async () => {

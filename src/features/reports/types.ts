@@ -46,7 +46,7 @@ export const DEFAULT_EXPORT_LEGAL_DESCRIPTION =
   "Báo cáo này được thực hiện tuân thủ theo phương pháp tính toán quy định tại Nghị định 06/2022/NĐ-CP, Nghị định 119/2025/NĐ-CP, các Thông tư hướng dẫn của Bộ Xây dựng, Bộ Công Thương, Bộ Nông nghiệp và Môi trường, cũng như Hướng dẫn của Ban liên chính phủ về Biến đổi khí hậu (IPCC).\nToàn bộ số liệu sử dụng trong báo cáo kiểm kê khí nhà kính đều được cơ sở cam kết là số liệu hoạt động thực tế, có tài liệu, hồ sơ minh chứng rõ ràng.";
 
 export const DEFAULT_EXPORT_FOOTER_NOTE =
-  'Báo cáo này được thực hiện bởi phần mềm "NetZero2050" thuộc sở hữu của Công ty Cổ phần Công nghệ và Tư vấn CIC';
+  "Báo cáo này được thực hiện bởi phần mềm “Netzero2050” thuộc sở hữu của Công ty Cổ phần Công nghệ và Tư vấn CIC";
 
 export function formatReportVnNumber(value: number, fractionDigits = 2): string {
   if (!Number.isFinite(value)) return "0,00";

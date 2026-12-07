@@ -145,4 +145,27 @@
    - Tự sinh slug (`URL bài viết *`) khi nhập `Tên bài viết *` / `Tiêu đề SEO *`, thước SEO 5 vạch kèm `px / 580px`, bổ sung cột `Cập nhật cuối` ở bảng bài viết, sửa đường dẫn ảnh `http://localhost:8000/images/...`, sửa ảnh thumbnail `object-bottom` và hiển thị đầy đủ mô tả trên `/admin/scopes?id=1`, giữ đúng 2 trường ở `/admin/processes/[id]/edit`, định dạng dấu chấm thập phân (`1.6`, `2.7`) + mũi tên sort, mặc định `Show 10 entries` ở `/admin/customers`, bỏ thanh toolbar DataTables ở `/admin/annuals`.
 - **Xác minh lại trên live DB thật (`http://localhost:3010`, `DATA_SOURCE=db`):** **17/17 hạng mục PASS**, 0 lỗi console, 0 lỗi HTTP 4xx/5xx.
 
+---
+
+## 9. Kiểm tra & đồng bộ 100% toàn bộ 14 tệp xuất (PDF, Excel báo cáo, Excel khách hàng, 11 mẫu Import Excel) (`2026-12-07`)
+
+Đã đối chiếu từng dòng mã nguồn xuất file của Laravel gốc (`results_pdf.blade.php`, `ResultsExcelExport.php`, `CustomersExport.php`, toàn bộ 11 `*SourceTemplateExport/*DataSheet/*ReferenceSheet.php`) với Next.js và xác minh nhị phân trực tiếp 14/14 tệp tải từ `http://localhost:3010` (`DATA_SOURCE=db`):
+
+1. **Báo cáo tổng PDF (`cic.pdf`, `src/features/reports/results-pdf.ts`):**
+   - Khôi phục bảng tiêu đề 2 cột có viền `#444` nền trắng trên cả Trang 1 & Trang 2: cột trái nhúng **Logo công ty** (`images/companies/customer_1762518503.png`, căn giữa, chiều cao 60px), cột phải tiêu đề `BÁO CÁO KẾT QUẢ KIỂM KÊ PHÁT THẢI KHÍ NHÀ KÍNH` font `DejaVu Sans` nét thường căn giữa.
+   - Đồng bộ cột bảng thông tin cơ sở `50% / 50%`, tiêu đề đoạn nét thường, header `<thead>` nền trắng, dòng `HẤP THỤ TỪ CÂY XANH` nền trắng chữ đen nét thường (khớp `results_pdf.blade.php:300-304`), và giải mã toàn bộ HTML entities tiếng Việt (`decodeHtmlToText(..., { preserveLineBreaks: true })`).
+2. **Báo cáo chi tiết Excel (`cic.xlsx`, `src/features/reports/results-excel.ts`):**
+   - Đúng **1 sheet duy nhất `Worksheet`** (bỏ sheet `Tổng hợp` thêm thừa và bỏ freeze pane), banner `A1:Z4` gộp căn giữa chữ đen Calibri (`14pt bold / 12pt bold / 11pt bold / 11pt regular`), nhúng **Logo công ty tại ô `G1`** (chiều cao 80px), hàng 6 chữ đen đậm không tô nền, viền đen `#000000` toàn bảng `A1:Z{lastRow}`, không zebra fill.
+   - Đúng 26 cột `A..Z`, ánh xạ đầy đủ tên đăng nhập mọi khách hàng (cột `Khách hàng`), cột `Nhiên liệu` chỉ ánh xạ `fuels`, số định dạng chuẩn Việt Nam (`0,15`, `1.199.224,66`), ngày giữ nguyên `YYYY-MM-DD`, căn giữa đúng 8 cột `K, L, M, R, S, T, U, V`.
+3. **Danh sách khách hàng Admin Excel (`danh-sach-khach-hang-dd-mm-yyyy.xlsx`, `src/features/reports/customers-excel.ts`):**
+   - Sheet `Worksheet`, header hàng 1 nền xanh `#5CB85C` chữ trắng đậm căn giữa cao `30`, dữ liệu nền trắng trơn (bỏ zebra, bỏ freeze pane) viền `#D0D0D0` Calibri 11pt cao `24`, căn giữa cột `A, C, D, E, H, I`, sắp xếp `created_at DESC` và áp dụng `ucfirst` cho danh sách cơ sở & tài khoản con.
+4. **Toàn bộ 11 mẫu Import Excel (`src/features/spreadsheets/excel-style-kit.ts` & `templates/*.ts`):**
+   - 10 mẫu chuẩn: Calibri 11pt `#000000`, hàng 1 in đậm không nền, không viền, không zebra, không freeze pane, căn giữa toàn bảng `Mẫu nhập liệu` & `ThamChiếu`, dropdown validation hàng `2..100` kèm ẩn cột `Z`, tự động tính độ rộng chống dính chữ (`width >= 10`).
+   - **Cố định & Di động:** nhiên liệu mẫu theo `fuels[0]/[1]`, `Nhiệt trị = 40`, `ThamChiếu` đúng 5 cột (`A..E`).
+   - **Rò rỉ MCL / PCCC / XLNT:** MCL lọc khí từ `leakages.status = 1` (`CO2, HCFC-32, HCFC-22`), lặp cột `Tên nguồn` & luân phiên `Option`; XLNT giữ đúng 1 dòng mẫu Option 2 cùng nội dung hướng dẫn Option 1/2 nguyên văn 141 ký tự.
+   - **QTSX Xi măng:** nền vàng tươi `#FFFF00` toàn vùng `D1:O16`, viền đen `#000000`, `A1:C1` nền trắng, cao đồng nhất `25`, `D10 = ""`, `C16 = "Bản Nháp"`, hộp thoại lỗi `Lỗi giá trị`, gộp 9 dòng `D8:O16`.
+   - **QTSX Thép / Than / Điện / Hơi / Cây xanh:** Thép cột `Giá trị` `('Có', 'Không'...)`; Điện & Hơi lấy toàn bộ nguồn con theo slug cha (`phat-thai-gian-tiep-dien`, `phat-thai-gian-tiep-hoi`).
+- **Xác minh nhị phân live (`DATA_SOURCE=db`):** **14/14 tệp xuất PASS**, **11/11 vòng khép kín Template → Import → GHG Engine PASS**.
+
+
 

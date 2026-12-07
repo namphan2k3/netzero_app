@@ -7,11 +7,6 @@ import {
 } from "../excel-style-kit";
 import { STATUS_OPTIONS, type TemplateBuildContext } from "../types";
 
-function refRange(col: string, count: number): string {
-  const endRow = Math.max(2, count + 1);
-  return `'${REF_SHEET_NAME}'!$${col}$2:$${col}$${endRow}`;
-}
-
 function getTemplateDates() {
   const today = new Date();
   const plus1 = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
@@ -33,17 +28,32 @@ export function buildLeakMclTemplateWorkbook(
   const gwps = ctx.bundle.gases
     .filter((g) => g.parent_id === null && g.status === 1)
     .sort((a, b) => a.sort - b.sort);
+
+  // Exact parity with ScopeOneController.php:2465-2469 — gases linked from active leakages
+  const gasById = new Map(ctx.bundle.gases.map((g) => [g.id, g]));
+  const leakageGasIds = new Set(
+    ctx.bundle.leakages
+      .filter((l) => l.status === 1 && l.gas_id)
+      .map((l) => l.gas_id as string),
+  );
+  const leakageGases = Array.from(leakageGasIds)
+    .map((id) => gasById.get(id))
+    .filter((g): g is NonNullable<typeof g> => Boolean(g && g.status === 1))
+    .sort((a, b) => a.sort - b.sort);
+
   const uniqueGases = Array.from(
     new Set(
-      ctx.bundle.gases
-        .filter(
-          (g) =>
-            g.parent_id !== null &&
-            g.status === 1 &&
-            !["CO2", "CH4", "N2O"].includes(g.name.trim().toUpperCase()),
-        )
-        .sort((a, b) => a.sort - b.sort)
-        .map((g) => g.name),
+      (leakageGases.length > 0
+        ? leakageGases
+        : ctx.bundle.gases
+            .filter(
+              (g) =>
+                g.parent_id !== null &&
+                g.status === 1 &&
+                !["CO2", "CH4", "N2O"].includes(g.name.trim().toUpperCase()),
+            )
+            .sort((a, b) => a.sort - b.sort)
+      ).map((g) => g.name),
     ),
   );
 
@@ -74,8 +84,8 @@ export function buildLeakMclTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR5",
-        uniqueGases[0] ?? "R-410A",
+        gwpNames[0] ?? "",
+        uniqueGases[0] ?? "",
         companyNames[0] ?? "",
         1,
         1,
@@ -90,8 +100,8 @@ export function buildLeakMclTemplateWorkbook(
       ],
       [
         emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR6",
-        uniqueGases[0] ?? "R-410A",
+        gwpNames[1] ?? gwpNames[0] ?? "",
+        uniqueGases[0] ?? "",
         companyNames[0] ?? "",
         1,
         2,
@@ -107,19 +117,19 @@ export function buildLeakMclTemplateWorkbook(
     ],
     numericCols: [5, 6, 7, 8, 9, 10],
     dateCols: [11, 12],
-    leftAlignCols: [1, 3, 4, 13],
     validations: [
-      { colIndex: 1, formula: refRange("A", emissionNames.length) },
-      { colIndex: 2, formula: refRange("B", gwpNames.length) },
-      { colIndex: 3, formula: refRange("C", uniqueGases.length) },
-      { colIndex: 4, formula: refRange("D", companyNames.length) },
+      { colIndex: 1, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 2, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 3, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
+      { colIndex: 4, formula: `${REF_SHEET_NAME}!$D$2:$D$100` },
       { colIndex: 6, formula: '"1,2"' },
-      { colIndex: 14, formula: refRange("E", statusNames.length) },
+      { colIndex: 14, formula: `${REF_SHEET_NAME}!$E$2:$E$10` },
     ],
   });
 
+  // Exact 6 columns A..F matching LeakMCLSourceReferenceSheet.php (repeating Col A & cycling Col F)
   buildReferenceSheet(wb, [
-    { header: "Tên nguồn", values: emissionNames },
+    { header: "Tên nguồn", values: emissionNames, repeatFirst: true },
     { header: "GWP", values: gwpNames },
     { header: "Loại khí", values: uniqueGases },
     { header: "Cơ sở", values: companyNames },
@@ -130,6 +140,7 @@ export function buildLeakMclTemplateWorkbook(
         "Option 1: Giá trị G không được trống",
         "Option 2: Giá trị H, I, J không được trống",
       ],
+      cycleValues: true,
     },
   ]);
 
@@ -153,7 +164,7 @@ export function buildLeakPcccTemplateWorkbook(
   const statusNames = [...STATUS_OPTIONS];
   const { d1, d2, d3 } = getTemplateDates();
 
-  // Exact 12 columns A..L & legacy Option semantics (1: custom %, 2: default 5%)
+  // Exact 12 columns A..L matching LeakPCCCSourceDataSheet.php
   buildStandardDataSheet(wb, {
     headers: [
       "Nguồn phát thải",
@@ -172,7 +183,7 @@ export function buildLeakPcccTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR5",
+        gwpNames[0] ?? "",
         companyNames[0] ?? "",
         1,
         5,
@@ -186,7 +197,7 @@ export function buildLeakPcccTemplateWorkbook(
       ],
       [
         emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR6",
+        gwpNames[1] ?? gwpNames[0] ?? "",
         companyNames[0] ?? "",
         2,
         5,
@@ -201,18 +212,18 @@ export function buildLeakPcccTemplateWorkbook(
     ],
     numericCols: [4, 5, 6, 7, 8],
     dateCols: [9, 10],
-    leftAlignCols: [1, 3, 11],
     validations: [
-      { colIndex: 1, formula: refRange("A", emissionNames.length) },
-      { colIndex: 2, formula: refRange("B", gwpNames.length) },
-      { colIndex: 3, formula: refRange("C", companyNames.length) },
+      { colIndex: 1, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 2, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 3, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
       { colIndex: 4, formula: '"1,2"' },
-      { colIndex: 12, formula: refRange("D", statusNames.length) },
+      { colIndex: 12, formula: `${REF_SHEET_NAME}!$D$2:$D$10` },
     ],
   });
 
+  // Exact 5 columns A..E matching LeakPCCCSourceReferenceSheet.php (repeating Col A & cycling Col E)
   buildReferenceSheet(wb, [
-    { header: "Tên nguồn", values: emissionNames },
+    { header: "Tên nguồn", values: emissionNames, repeatFirst: true },
     { header: "GWP", values: gwpNames },
     { header: "Cơ sở", values: companyNames },
     { header: "Trạng thái", values: statusNames },
@@ -222,6 +233,7 @@ export function buildLeakPcccTemplateWorkbook(
         "Option 1: Hệ số rò rỉ nhập vào theo %",
         "Option 2: Hệ số rò rỉ là 5%",
       ],
+      cycleValues: true,
     },
   ]);
 
@@ -251,11 +263,15 @@ export function buildLeakXlntTemplateWorkbook(
   const emissionNames = [xlntEm?.name ?? "Xử lý nước thải"];
   const gwpNames = gwps.map((g) => g.name);
   const parentNames = xlntParents.map((p) => p.name);
+  const firstParentChild = xlntChildren.find(
+    (c) => xlntParents[0] && c.parent_id === xlntParents[0].id,
+  );
   const childNames = Array.from(new Set(xlntChildren.map((c) => c.name)));
   const companyNames = ctx.companies.map((c) => c.name);
   const statusNames = [...STATUS_OPTIONS];
   const { d1, d2 } = getTemplateDates();
 
+  // Exact 19 columns A..S & 1 Option-2 sample row matching LeakXLNTSourceDataSheet.php
   buildStandardDataSheet(wb, {
     headers: [
       "Nguồn phát thải",
@@ -281,31 +297,10 @@ export function buildLeakXlntTemplateWorkbook(
     sampleRows: [
       [
         emissionNames[0]!,
-        gwpNames[0] ?? "AR5",
+        gwpNames[1] ?? gwpNames[0] ?? "",
         companyNames[0] ?? "",
         parentNames[0] ?? "",
-        childNames[0] ?? "",
-        1,
-        250,
-        30,
-        40,
-        10,
-        1000,
-        0,
-        0,
-        0,
-        40,
-        d1,
-        d2,
-        "",
-        STATUS_OPTIONS[0],
-      ],
-      [
-        emissionNames[0]!,
-        gwpNames[1] ?? gwpNames[0] ?? "AR6",
-        companyNames[0] ?? "",
-        parentNames[0] ?? "",
-        childNames[0] ?? "",
+        firstParentChild?.name ?? childNames[0] ?? "",
         2,
         0,
         0,
@@ -324,20 +319,20 @@ export function buildLeakXlntTemplateWorkbook(
     ],
     numericCols: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     dateCols: [16, 17],
-    leftAlignCols: [1, 3, 4, 5, 18],
     validations: [
-      { colIndex: 1, formula: refRange("A", emissionNames.length) },
-      { colIndex: 2, formula: refRange("B", gwpNames.length) },
-      { colIndex: 3, formula: refRange("E", companyNames.length) },
-      { colIndex: 4, formula: refRange("C", parentNames.length) },
-      { colIndex: 5, formula: refRange("D", childNames.length) },
+      { colIndex: 1, formula: `${REF_SHEET_NAME}!$A$2:$A$100` },
+      { colIndex: 2, formula: `${REF_SHEET_NAME}!$B$2:$B$100` },
+      { colIndex: 3, formula: `${REF_SHEET_NAME}!$E$2:$E$100` },
+      { colIndex: 4, formula: `${REF_SHEET_NAME}!$C$2:$C$100` },
+      { colIndex: 5, formula: `${REF_SHEET_NAME}!$D$2:$D$100` },
       { colIndex: 6, formula: '"1,2"' },
-      { colIndex: 19, formula: refRange("F", statusNames.length) },
+      { colIndex: 19, formula: `${REF_SHEET_NAME}!$F$2:$F$10` },
     ],
   });
 
+  // Exact 7 columns A..G & exact Option 1/2 guidance text matching LeakXLNTSourceReferenceSheet.php
   buildReferenceSheet(wb, [
-    { header: "Tên nguồn", values: emissionNames },
+    { header: "Tên nguồn", values: emissionNames, repeatFirst: true },
     { header: "GWP", values: gwpNames },
     { header: "Loại nước thải", values: parentNames },
     { header: "Hình thức xử lý nước thải", values: childNames },
@@ -346,9 +341,10 @@ export function buildLeakXlntTemplateWorkbook(
     {
       header: "Option",
       values: [
-        "Option 1: Các cột G, H, I, J, K không được trống",
-        "Option 2: Các cột L, M, N, O không được trống",
+        "Option 1: Các thông tin BOD đầu vào, BOD đầu ra, N (amoni) đầu vào, N (amoni) đầu ra, Tổng lượng nước thải xử lý trong kỳ không được để trống",
+        "Option 2: Các thông tin Tổng số nhân viên nhà máy, Ngày công làm việc trong năm, Số giờ làm việc trong ngày, Hệ số (BOD bình quân đầu người) không được để trống",
       ],
+      cycleValues: true,
     },
   ]);
 

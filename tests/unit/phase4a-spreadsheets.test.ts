@@ -95,8 +95,11 @@ describe("Phase 4A Spreadsheets: Layout Anti-Squish Audit & 11/11 Round-Trip Imp
       expect(dataSheet, `${type} missing ${DATA_SHEET_NAME}`).toBeDefined();
       expect(refSheet, `${type} missing ${REF_SHEET_NAME}`).toBeDefined();
 
-      // Anti-squish guarantee: EVERY column in both sheets has explicit width >= 10
-      for (let c = 1; c <= dataSheet!.columnCount; c++) {
+      // Anti-squish guarantee: EVERY visible header column in both sheets has explicit width >= 10
+      const headerRow = dataSheet!.getRow(1);
+      const visibleCols = headerRow.actualCellCount;
+      expect(visibleCols).toBeGreaterThanOrEqual(9);
+      for (let c = 1; c <= visibleCols; c++) {
         const w = dataSheet!.getColumn(c).width ?? 0;
         expect(
           w,
@@ -111,28 +114,31 @@ describe("Phase 4A Spreadsheets: Layout Anti-Squish Audit & 11/11 Round-Trip Imp
         ).toBeGreaterThanOrEqual(10);
       }
 
-      // Header row styling + freeze pane
-      const headerRow = dataSheet!.getRow(1);
-      expect(headerRow.height).toBeGreaterThanOrEqual(30);
+      // Exact 1:1 Legacy styling: Calibri 11pt bold Row 1, no frozen pane
       expect(headerRow.getCell(1).font?.bold).toBe(true);
-      expect(headerRow.getCell(1).alignment?.wrapText).toBe(true);
-      const fill = headerRow.getCell(1).fill;
-      expect(fill && fill.type === "pattern" ? fill.fgColor?.argb : "").toBe(
-        EXCEL_COLORS.headerBg,
-      );
-      expect(dataSheet!.views[0]?.state).toBe("frozen");
+      expect(headerRow.getCell(1).font?.name).toBe("Calibri");
+      expect(dataSheet!.views?.[0]?.state).not.toBe("frozen");
 
-      // Special 12-month matrix check for Cement
+      // Special 12-month matrix check for Cement (exact CementSourceDataSheet.php parity)
       if (type === "process-cement") {
-        expect(dataSheet!.columnCount).toBe(15);
+        expect(visibleCols).toBe(15);
+        expect(headerRow.height).toBe(25);
+        const yellowFill = headerRow.getCell(4).fill;
+        expect(
+          yellowFill && yellowFill.type === "pattern" ? yellowFill.fgColor?.argb : "",
+        ).toBe(EXCEL_COLORS.cementInputBg);
+        expect(dataSheet!.getCell("D10").value).toBe("");
+        expect(dataSheet!.getCell("C16").value).toBe("Bản Nháp");
         expect(dataSheet!.getCell("C12").dataValidation?.type).toBe("list");
         expect(dataSheet!.getCell("C16").dataValidation?.type).toBe("list");
+        expect(dataSheet!.getCell("C12").dataValidation?.errorTitle).toBe("Lỗi giá trị");
         expect(dataSheet!.model.merges).toContain("D8:O8");
         expect(dataSheet!.model.merges).toContain("D16:O16");
       } else {
-        // Verify at least one dropdown DataValidation exists on row 2
+        // Hidden column Z & dropdown validation on row 2..100
+        expect(dataSheet!.getColumn(26).hidden).toBe(true);
         let hasDropdown = false;
-        for (let c = 1; c <= dataSheet!.columnCount; c++) {
+        for (let c = 1; c <= visibleCols; c++) {
           if (dataSheet!.getRow(2).getCell(c).dataValidation?.type === "list") {
             hasDropdown = true;
             break;
@@ -190,9 +196,9 @@ describe("Phase 4A Spreadsheets: Layout Anti-Squish Audit & 11/11 Round-Trip Imp
         expect(saved).not.toBeNull();
         expect(saved!.record.result).toBeGreaterThanOrEqual(0);
         if (type === "process-cement") {
-          // 12-month sample cement data produces > 1,000,000 tCO2e
+          // 12-month sample cement data produces > 1,000,000 tCO2e; C16 defaults to "Bản Nháp" (status 0) matching legacy
           expect(saved!.record.result).toBeGreaterThan(1_000_000);
-          expect(saved!.record.status).toBe(1); // Fixed legacy status bug!
+          expect(saved!.record.status).toBe(0);
         }
         if (type === "process-steel") {
           expect(saved!.steels.length).toBeGreaterThanOrEqual(4);

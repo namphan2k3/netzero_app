@@ -4,17 +4,17 @@ export const DATA_SHEET_NAME = "Mẫu nhập liệu";
 export const REF_SHEET_NAME = "ThamChiếu";
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 2000;
-export const TEMPLATE_VALIDATION_LAST_ROW = 200;
+export const TEMPLATE_VALIDATION_LAST_ROW = 100;
 
 export const EXCEL_COLORS = {
   headerBg: "FF079E7A",
   headerFg: "FFFFFFFF",
   subHeaderBg: "FFECFDF5",
   zebraBg: "FFF8FAFC",
-  cementInputBg: "FFFEF9C3",
+  cementInputBg: "FFFFFF00", // Bright yellow #FFFF00 matching CementSourceDataSheet.php
   borderHex: "FFCBD5E1",
-  darkBorderHex: "FF64748B",
-  textDark: "FF0F172A",
+  darkBorderHex: "FF000000",
+  textDark: "FF000000",
 } as const;
 
 export const THIN_BORDER: Partial<ExcelJS.Borders> = {
@@ -22,6 +22,13 @@ export const THIN_BORDER: Partial<ExcelJS.Borders> = {
   left: { style: "thin", color: { argb: EXCEL_COLORS.borderHex } },
   bottom: { style: "thin", color: { argb: EXCEL_COLORS.borderHex } },
   right: { style: "thin", color: { argb: EXCEL_COLORS.borderHex } },
+};
+
+export const BLACK_THIN_BORDER: Partial<ExcelJS.Borders> = {
+  top: { style: "thin", color: { argb: "FF000000" } },
+  left: { style: "thin", color: { argb: "FF000000" } },
+  bottom: { style: "thin", color: { argb: "FF000000" } },
+  right: { style: "thin", color: { argb: "FF000000" } },
 };
 
 /**
@@ -90,7 +97,6 @@ export function cellToNumber(raw: ExcelJS.CellValue): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   const text = cellToPlainText(raw);
   if (!text) return null;
-  // Support Vietnamese decimal comma or thousand separators gracefully
   const hasComma = text.includes(",");
   const hasDot = text.includes(".");
   let cleaned = text.replace(/\s+/g, "");
@@ -151,8 +157,12 @@ export function parseExcelDateCell(raw: ExcelJS.CellValue): string | null {
   if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
     return formatIsoDate(raw);
   }
-  if (typeof raw === "number" && Number.isFinite(raw) && raw > 20000 && raw < 80000) {
-    // Excel epoch starts 1899-12-30 UTC
+  if (
+    typeof raw === "number" &&
+    Number.isFinite(raw) &&
+    raw > 20000 &&
+    raw < 80000
+  ) {
     const ms = Date.UTC(1899, 11, 30) + Math.round(raw) * 86400 * 1000;
     return formatIsoDate(new Date(ms));
   }
@@ -197,54 +207,78 @@ export function colIndexToLetter(colIdx: number): string {
 export interface ReferenceColumnSpec {
   header: string;
   values: string[];
+  /** Repeat `values[0]` on every row (matching MCL/PCCC/XLNT `Tên nguồn` col). */
+  repeatFirst?: boolean;
+  /** Cycle `values[r % values.length]` on every row (matching MCL/PCCC/XLNT `Option` col). */
+  cycleValues?: boolean;
+  /** Keep `values[0]` on row 0 and fill `values[1]` on all remaining rows (matching Steel `Giá trị` col). */
+  fillRestWithSecond?: boolean;
 }
 
+/**
+ * Exact 1:1 parity with legacy `*ReferenceSheet.php`:
+ * - Sheet name `ThamChiếu` (visible, no frozen pane, no fill, no borders)
+ * - Calibri 11pt `#000000`, Row 1 bold, all cells centered horizontally & vertically
+ * - Auto-sized column widths (>= 14) so Vietnamese text never squishes
+ */
 export function buildReferenceSheet(
   workbook: ExcelJS.Workbook,
   columns: ReferenceColumnSpec[],
 ): ExcelJS.Worksheet {
-  const sheet = workbook.addWorksheet(REF_SHEET_NAME, {
-    views: [{ state: "frozen", ySplit: 1 }],
-  });
+  const sheet = workbook.addWorksheet(REF_SHEET_NAME);
 
   const headerRow = sheet.addRow(columns.map((c) => c.header));
-  headerRow.height = 30;
-  headerRow.eachCell((cell) => {
+  headerRow.height = 22;
+  for (let c = 1; c <= columns.length; c++) {
+    const cell = headerRow.getCell(c);
     cell.font = {
-      name: "Arial",
+      name: "Calibri",
       size: 11,
       bold: true,
-      color: { argb: EXCEL_COLORS.headerFg },
+      color: { argb: "FF000000" },
     };
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: EXCEL_COLORS.headerBg },
-    };
-    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    cell.border = THIN_BORDER;
-  });
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+  }
 
   const maxRows = Math.max(1, ...columns.map((c) => c.values.length));
   for (let r = 0; r < maxRows; r++) {
-    const row = sheet.addRow(
-      columns.map((c) => sanitizeFormulaCell(c.values[r] ?? "")),
-    );
-    row.height = 22;
-    row.eachCell((cell) => {
-      cell.font = { name: "Arial", size: 10, color: { argb: EXCEL_COLORS.textDark } };
-      cell.alignment = { horizontal: "left", vertical: "middle" };
-      cell.border = THIN_BORDER;
+    const rowValues = columns.map((col) => {
+      let raw = "";
+      if (col.repeatFirst) {
+        raw = col.values[0] ?? "";
+      } else if (col.cycleValues && col.values.length > 0) {
+        raw = col.values[r % col.values.length] ?? "";
+      } else if (col.fillRestWithSecond) {
+        raw = r === 0 ? (col.values[0] ?? "") : (col.values[1] ?? col.values[0] ?? "");
+      } else {
+        raw = col.values[r] ?? "";
+      }
+      return sanitizeFormulaCell(raw);
     });
+
+    const row = sheet.addRow(rowValues);
+    row.height = 20;
+    for (let c = 1; c <= columns.length; c++) {
+      const cell = row.getCell(c);
+      cell.font = {
+        name: "Calibri",
+        size: 11,
+        color: { argb: "FF000000" },
+      };
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+    }
   }
 
-  applySmartColumnWidths(sheet, { minWidth: 18, maxWidth: 64 });
+  applySmartColumnWidths(sheet, {
+    colCount: columns.length,
+    minWidth: 14,
+    maxWidth: 110,
+  });
   return sheet;
 }
 
 /**
- * Chooses clean Excel number format without trailing comma on integers
- * (avoids Excel displaying `10,` or `148.273,` when using `#,##0.##`).
+ * Chooses clean Excel number format without trailing comma on integers.
  */
 export function smartNumericFormat(value: unknown): string {
   if (typeof value === "number" && Number.isFinite(value)) {
@@ -261,15 +295,18 @@ export function smartNumericFormat(value: unknown): string {
 export function applySmartColumnWidths(
   sheet: ExcelJS.Worksheet,
   opts?: {
+    colCount?: number;
+    startRow?: number;
     minWidth?: number;
     maxWidth?: number;
     dropdownCols?: Set<number>;
     fixedWidths?: Record<number, number>;
   },
 ): void {
-  const minW = opts?.minWidth ?? 14;
-  const maxW = opts?.maxWidth ?? 44;
-  const colCount = sheet.columnCount;
+  const minW = opts?.minWidth ?? 12;
+  const maxW = opts?.maxWidth ?? 60;
+  const colCount = opts?.colCount ?? sheet.columnCount;
+  const startRow = opts?.startRow ?? 1;
 
   for (let c = 1; c <= colCount; c++) {
     if (opts?.fixedWidths?.[c]) {
@@ -279,15 +316,16 @@ export function applySmartColumnWidths(
 
     let longest = 0;
     const col = sheet.getColumn(c);
-    col.eachCell({ includeEmpty: false }, (cell) => {
+    col.eachCell({ includeEmpty: false }, (cell, rowNumber) => {
+      if (rowNumber < startRow) return;
       const text = cellToPlainText(cell.value);
       for (const line of text.split(/\r?\n/)) {
         if (line.length > longest) longest = line.length;
       }
     });
 
-    const dropdownBonus = opts?.dropdownCols?.has(c) ? 4 : 0;
-    const computed = Math.ceil(longest * 1.25 + 6 + dropdownBonus);
+    const dropdownBonus = opts?.dropdownCols?.has(c) ? 3 : 0;
+    const computed = Math.ceil(longest * 1.18 + 5 + dropdownBonus);
     col.width = Math.min(maxW, Math.max(minW, computed));
   }
 
@@ -311,7 +349,7 @@ export function applySmartColumnWidths(
 
 export interface DataValidationSpec {
   colIndex: number; // 1-based
-  formula: string; // e.g. `'ThamChiếu'!$A$2:$A$100` or `"1,2"`
+  formula: string; // e.g. `ThamChiếu!$A$2:$A$100` or `"1,2"`
   allowBlank?: boolean;
 }
 
@@ -323,98 +361,92 @@ export interface StandardTemplateSpec {
   dateCols?: number[];
   leftAlignCols?: number[];
   minWidths?: Record<number, number>;
+  /** Hide legacy lookup column Z (col 26). Defaults to true matching legacy `*SourceDataSheet.php`. */
+  hideColZ?: boolean;
 }
 
+/**
+ * Exact 1:1 parity with legacy `*SourceDataSheet.php` (all 10 standard templates):
+ * - Sheet name `Mẫu nhập liệu` (no frozen pane, no header fill, no zebra fill, no borders)
+ * - Calibri 11pt `#000000`, Row 1 bold, all cells centered horizontally & vertically
+ * - Data Validations on rows 2..100 with `showInputMessage: true`, `showErrorMessage: true`, `errorStyle: "stop"`
+ * - Auto-fitted column widths (>= 14) on all visible header columns
+ * - Hidden column Z matching legacy PHP
+ */
 export function buildStandardDataSheet(
   workbook: ExcelJS.Workbook,
   spec: StandardTemplateSpec,
 ): ExcelJS.Worksheet {
-  const sheet = workbook.addWorksheet(DATA_SHEET_NAME, {
-    views: [{ state: "frozen", ySplit: 1 }],
-  });
-
-  const numericSet = new Set(spec.numericCols ?? []);
+  const sheet = workbook.addWorksheet(DATA_SHEET_NAME);
   const dateSet = new Set(spec.dateCols ?? []);
-  const leftSet = new Set(spec.leftAlignCols ?? []);
   const dropdownColSet = new Set(spec.validations.map((v) => v.colIndex));
+  const colCount = spec.headers.length;
 
   const headerRow = sheet.addRow(spec.headers);
-  headerRow.height = 36;
-  headerRow.eachCell((cell) => {
+  headerRow.height = 24;
+  for (let c = 1; c <= colCount; c++) {
+    const cell = headerRow.getCell(c);
     cell.font = {
-      name: "Arial",
+      name: "Calibri",
       size: 11,
       bold: true,
-      color: { argb: EXCEL_COLORS.headerFg },
+      color: { argb: "FF000000" },
     };
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: EXCEL_COLORS.headerBg },
-    };
-    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    cell.border = THIN_BORDER;
-  });
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+  }
 
-  spec.sampleRows.forEach((rowVals, idx) => {
+  spec.sampleRows.forEach((rowVals) => {
     const safeVals = rowVals.map((v) =>
       typeof v === "string" ? sanitizeFormulaCell(v) : v,
     );
     const row = sheet.addRow(safeVals);
-    row.height = 26;
-    row.eachCell((cell, colNumber) => {
+    row.height = 20;
+    for (let c = 1; c <= colCount; c++) {
+      const cell = row.getCell(c);
       cell.font = {
-        name: "Arial",
-        size: 10,
-        color: { argb: EXCEL_COLORS.textDark },
+        name: "Calibri",
+        size: 11,
+        color: { argb: "FF000000" },
       };
-      if (idx % 2 === 1) {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: EXCEL_COLORS.zebraBg },
-        };
-      }
-      cell.alignment = {
-        horizontal: numericSet.has(colNumber)
-          ? "right"
-          : leftSet.has(colNumber)
-            ? "left"
-            : "center",
-        vertical: "middle",
-        wrapText: true,
-      };
-      if (numericSet.has(colNumber)) {
-        cell.numFmt = smartNumericFormat(cell.value);
-      } else if (dateSet.has(colNumber)) {
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+      if (dateSet.has(c)) {
         cell.numFmt = "@";
       }
-      cell.border = THIN_BORDER;
-    });
+    }
   });
 
-  // Apply clean OOXML Data Validations to rows 2..200
-  for (const v of spec.validations) {
-    const colLetter = colIndexToLetter(v.colIndex);
-    for (let r = 2; r <= TEMPLATE_VALIDATION_LAST_ROW; r++) {
+  // Apply center alignment & OOXML Data Validations to rows 2..100 matching legacy PHP
+  for (let r = 2; r <= TEMPLATE_VALIDATION_LAST_ROW; r++) {
+    const row = sheet.getRow(r);
+    if (r > spec.sampleRows.length + 1) {
+      for (let c = 1; c <= colCount; c++) {
+        row.getCell(c).alignment = { horizontal: "center", vertical: "middle" };
+      }
+    }
+    for (const v of spec.validations) {
+      const colLetter = colIndexToLetter(v.colIndex);
       sheet.getCell(`${colLetter}${r}`).dataValidation = {
         type: "list",
         allowBlank: v.allowBlank ?? true,
         formulae: [v.formula],
+        showInputMessage: true,
         showErrorMessage: true,
         errorStyle: "stop",
-        errorTitle: "Giá trị không hợp lệ",
-        error: "Vui lòng chọn giá trị từ danh sách thả xuống (sheet ThamChiếu).",
       };
     }
   }
 
   applySmartColumnWidths(sheet, {
-    minWidth: 16,
-    maxWidth: 62,
+    colCount,
+    minWidth: 14,
+    maxWidth: 72,
     dropdownCols: dropdownColSet,
     fixedWidths: spec.minWidths,
   });
+
+  if (spec.hideColZ !== false) {
+    sheet.getColumn(26).hidden = true;
+  }
 
   return sheet;
 }

@@ -105,12 +105,16 @@ const HTML_ENTITIES: Record<string, string> = {
 /**
  * Gỡ thẻ HTML và giải mã toàn bộ HTML entities (kể cả ký tự tiếng Việt từ CKEditor legacy).
  */
-export function decodeHtmlToText(raw: string | null | undefined): string {
+export function decodeHtmlToText(
+  raw: string | null | undefined,
+  opts?: { preserveLineBreaks?: boolean },
+): string {
   if (!raw) return "";
-  return raw
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<\/p>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  const nl = opts?.preserveLineBreaks ? "\n" : " ";
+  const decoded = raw
+    .replace(/<br\s*\/?>/gi, nl)
+    .replace(/<\/p>/gi, nl)
+    .replace(/<[^>]+>/g, opts?.preserveLineBreaks ? "" : " ")
     .replace(/&#(\d+);/g, (_, num: string) => {
       const code = Number(num);
       return Number.isFinite(code) ? String.fromCodePoint(code) : "";
@@ -119,9 +123,17 @@ export function decodeHtmlToText(raw: string | null | undefined): string {
       const code = Number.parseInt(hex, 16);
       return Number.isFinite(code) ? String.fromCodePoint(code) : "";
     })
-    .replace(/&([a-zA-Z]+);/g, (full, name: string) => HTML_ENTITIES[name] ?? full)
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/&([a-zA-Z]+);/g, (full, name: string) => HTML_ENTITIES[name] ?? full);
+
+  if (opts?.preserveLineBreaks) {
+    return decoded
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n[ \t]+/g, "\n")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  return decoded.replace(/\s+/g, " ").trim();
 }
 
 const LEGACY_ASSET_MAP: Record<string, string> = {
