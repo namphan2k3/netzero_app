@@ -23,15 +23,15 @@ export interface GroupRow {
   updated_at?: string;
 }
 
-function formatAdminDateTime(raw: string | undefined): string {
-  if (!raw) return "—";
+function splitAdminDateTime(raw: string | undefined): { time: string; date: string } {
+  if (!raw) return { time: "—", date: "" };
   const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
+  if (Number.isNaN(d.getTime())) return { time: raw, date: "" };
   const hh = String(d.getHours()).padStart(2, "0");
   const mm = String(d.getMinutes()).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   const mo = String(d.getMonth() + 1).padStart(2, "0");
-  return `${hh}:${mm} ${dd}/${mo}/${d.getFullYear()}`;
+  return { time: `${hh}:${mm}`, date: `${dd}/${mo}/${d.getFullYear()}` };
 }
 
 function getEmissionFactorLink(
@@ -81,12 +81,15 @@ export function AdminGroupedCatalogRow({
   onEditWastewater,
   onDelete,
 }: AdminGroupedCatalogRowProps) {
+  const created = splitAdminDateTime(parent.created_at);
+  const updated = splitAdminDateTime(parent.updated_at);
+
   return (
     <tr className="align-top hover:bg-admin-bg/60">
-      <td className="px-3 py-3 text-center text-slate-600">{rowIndex}</td>
-      <td className="px-3 py-3 font-semibold text-slate-800">{parent.name}</td>
-      <td className="px-3 py-3">
-        <div className="space-y-1.5">
+      <td className="px-1.5 py-2 text-center text-slate-600">{rowIndex}</td>
+      <td className="px-1.5 py-2 text-center font-normal text-slate-700">{parent.name}</td>
+      <td className="px-2 py-2">
+        <div className="space-y-1">
           {items.length === 0 ? (
             <p className="text-xs italic text-slate-400">Chưa có mục con nào.</p>
           ) : (
@@ -102,10 +105,10 @@ export function AdminGroupedCatalogRow({
               return (
                 <div
                   key={child.id}
-                  className="rounded-sm border border-slate-200 bg-white px-2.5 py-1.5"
+                  className="admin-nested-item rounded-sm px-2 py-1"
                 >
-                  <div className="flex flex-nowrap items-center justify-between gap-2">
-                    <span className="min-w-0 flex-1 text-sm font-medium text-slate-800">
+                  <div className="flex flex-nowrap items-center justify-between gap-1.5">
+                    <span className="min-w-0 flex-1 font-medium text-slate-800">
                       {child.name}
                       {resource === "gases" &&
                         child.value !== null &&
@@ -117,11 +120,11 @@ export function AdminGroupedCatalogRow({
                     </span>
 
                     {!isPccc && (
-                      <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 pl-2">
+                      <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 pl-1.5">
                         {factorLink && (
                           <Link
                             href={factorLink.href}
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap ${
+                            className={`admin-btn-xs inline-flex items-center gap-1 font-semibold text-white whitespace-nowrap ${
                               factorLink.tone === "red"
                                 ? "bg-rose-600 hover:bg-rose-700"
                                 : "bg-admin-green hover:bg-admin-green-dark"
@@ -135,7 +138,7 @@ export function AdminGroupedCatalogRow({
                             <button
                               type="button"
                               onClick={() => onAddWastewater(child)}
-                              className="inline-flex items-center gap-1 rounded bg-admin-green px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-admin-green-dark"
+                              className="admin-btn-xs inline-flex items-center gap-1 bg-admin-green font-semibold text-white whitespace-nowrap hover:bg-admin-green-dark"
                             >
                               + Loại NT
                             </button>
@@ -143,18 +146,18 @@ export function AdminGroupedCatalogRow({
                         <button
                           type="button"
                           onClick={() => onEditChild(child, parent)}
-                          className="inline-flex items-center gap-1 rounded bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-sky-700"
+                          className="admin-btn-xs inline-flex items-center gap-1 bg-sky-600 font-semibold text-white whitespace-nowrap hover:bg-sky-700"
                         >
-                          <Pencil className="h-3 w-3" />
+                          <Pencil className="h-2.5 w-2.5" />
                           Sửa
                         </button>
                         {canDeleteChild && (
                           <button
                             type="button"
                             onClick={() => onDelete(child)}
-                            className="inline-flex items-center gap-1 rounded bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-rose-700"
+                            className="admin-btn-xs inline-flex items-center gap-1 bg-rose-600 font-semibold text-white whitespace-nowrap hover:bg-rose-700"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-2.5 w-2.5" />
                             Xóa
                           </button>
                         )}
@@ -163,35 +166,35 @@ export function AdminGroupedCatalogRow({
                   </div>
 
                   {grandchildren.length > 0 && (
-                    <div className="mt-1.5 space-y-1 border-l-2 border-admin-green/40 pl-2.5">
+                    <div className="mt-1 space-y-1 border-l-2 border-admin-green/40 pl-2">
                       {grandchildren.map((gc) => (
                         <div
                           key={gc.id}
-                          className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700"
+                          className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-700"
                         >
                           <span>• {gc.name}</span>
                           <div className="flex flex-wrap items-center gap-1">
                             <Link
                               href={`/admin/leakages?emissionId=${gc.id}`}
-                              className="inline-flex items-center gap-1 rounded bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-rose-700"
+                              className="admin-btn-xs inline-flex items-center gap-1 bg-rose-600 font-semibold text-white whitespace-nowrap hover:bg-rose-700"
                             >
                               Hệ số RR
                             </Link>
                             <button
                               type="button"
                               onClick={() => onEditWastewater(gc)}
-                              className="inline-flex items-center gap-1 rounded bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-sky-700"
+                              className="admin-btn-xs inline-flex items-center gap-1 bg-sky-600 font-semibold text-white whitespace-nowrap hover:bg-sky-700"
                             >
-                              <Pencil className="h-3 w-3" />
+                              <Pencil className="h-2.5 w-2.5" />
                               Sửa
                             </button>
                             {!gc.is_default && (
                               <button
                                 type="button"
                                 onClick={() => onDelete(gc)}
-                                className="inline-flex items-center gap-1 rounded bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-rose-700"
+                                className="admin-btn-xs inline-flex items-center gap-1 bg-rose-600 font-semibold text-white whitespace-nowrap hover:bg-rose-700"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-2.5 w-2.5" />
                                 Xóa
                               </button>
                             )}
@@ -207,23 +210,25 @@ export function AdminGroupedCatalogRow({
           <button
             type="button"
             onClick={() => onAddChild(parent)}
-            className="mt-1 inline-flex items-center gap-1 rounded bg-admin-green px-2.5 py-1 text-xs font-semibold text-white hover:bg-admin-green-dark"
+            className="mt-1 inline-flex items-center gap-1 rounded bg-admin-green px-2 py-0.5 text-xs font-semibold text-white hover:bg-admin-green-dark"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3 w-3" />
             {addChildLabel}
           </button>
         </div>
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-center text-slate-600">{parent.sort}</td>
-      <td className="whitespace-nowrap px-3 py-3 text-center text-xs text-slate-600">
-        {formatAdminDateTime(parent.created_at)}
+      <td className="whitespace-nowrap px-1.5 py-2 text-center text-slate-600">{parent.sort}</td>
+      <td className="whitespace-nowrap px-1.5 py-2 text-center text-xs leading-tight text-slate-600">
+        <div>{created.time}</div>
+        {created.date && <div>{created.date}</div>}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-center text-xs text-slate-600">
-        {formatAdminDateTime(parent.updated_at)}
+      <td className="whitespace-nowrap px-1.5 py-2 text-center text-xs leading-tight text-slate-600">
+        <div>{updated.time}</div>
+        {updated.date && <div>{updated.date}</div>}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-center">
+      <td className="whitespace-nowrap px-1.5 py-2 text-center">
         <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
             parent.status === 1
               ? "bg-admin-green text-white"
               : "bg-rose-600 text-white"
@@ -232,12 +237,12 @@ export function AdminGroupedCatalogRow({
           {parent.status === 1 ? "Hiển thị" : "Không hiển thị"}
         </span>
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-center">
+      <td className="whitespace-nowrap px-1.5 py-2 text-center">
         <Link
           href={`/admin/${resource}/${parent.id}/edit`}
-          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
+          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded bg-sky-600 px-2 py-1 text-xs font-semibold text-white"
         >
-          <Pencil className="h-3.5 w-3.5" />
+          <Pencil className="h-3 w-3" />
           Cập nhật
         </Link>
       </td>

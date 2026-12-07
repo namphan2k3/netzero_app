@@ -48,27 +48,27 @@ export function AdminCustomersTable({
 }: AdminCustomersTableProps) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full table-auto border-collapse text-sm">
+      <table className="w-full table-auto border-collapse">
         <thead>
           <tr className="bg-emerald-600 text-white">
-            <th className="w-12 px-2.5 py-3 text-center font-semibold">STT</th>
-            <th className="px-2.5 py-3 text-center font-semibold">Tên khách hàng</th>
-            <th className="px-2.5 py-3 text-center font-semibold">Số điện thoại</th>
-            <th className="px-2.5 py-3 text-center font-semibold">Email</th>
-            <th className="w-24 px-2.5 py-3 text-center font-semibold">
-              Số cơ sở được thêm
+            <th className="w-9 px-1.5 py-2 text-center font-semibold">STT</th>
+            <th className="px-2 py-2 text-center font-semibold">Tên khách hàng</th>
+            <th className="px-1.5 py-2 text-center font-semibold">SĐT</th>
+            <th className="px-2 py-2 text-center font-semibold">Email</th>
+            <th className="w-16 px-1.5 py-2 text-center font-semibold">
+              Số cơ sở
             </th>
-            <th className="min-w-[200px] px-2.5 py-3 text-center font-semibold">
+            <th className="min-w-[155px] px-2 py-2 text-center font-semibold">
               Danh sách cơ sở
             </th>
-            <th className="min-w-[200px] px-2.5 py-3 text-center font-semibold">
+            <th className="min-w-[155px] px-2 py-2 text-center font-semibold">
               Danh sách account
             </th>
-            <th className="w-28 px-2.5 py-3 text-center font-semibold">
+            <th className="w-20 px-1.5 py-2 text-center font-semibold">
               Quyền tạo account
             </th>
-            <th className="w-28 px-2.5 py-3 text-center font-semibold">Trạng thái</th>
-            <th className="w-36 px-2.5 py-3 text-center font-semibold">Hành động</th>
+            <th className="w-20 px-1.5 py-2 text-center font-semibold">Trạng thái</th>
+            <th className="w-24 px-1.5 py-2 text-center font-semibold">Hành động</th>
           </tr>
         </thead>
         <tbody>
@@ -78,23 +78,23 @@ export function AdminCustomersTable({
 
             return (
               <tr key={c.id} className="align-top hover:bg-admin-bg/80">
-                <td className="px-2.5 py-2.5 text-center text-slate-600">
+                <td className="px-1.5 py-2 text-center text-slate-600">
                   {startIdx + idx + 1}
                 </td>
-                <td className="px-2.5 py-2.5 font-medium text-slate-800">
+                <td className="max-w-[130px] px-2 py-2 font-medium text-slate-800">
                   {c.full_name || c.username || "—"}
                 </td>
-                <td className="px-2.5 py-2.5 text-center text-slate-700">
+                <td className="whitespace-nowrap px-1.5 py-2 text-center text-slate-700">
                   {c.phone_number || ""}
                 </td>
-                <td className="max-w-[180px] truncate px-2.5 py-2.5 text-slate-700" title={c.email}>
+                <td className="max-w-[140px] truncate px-2 py-2 text-slate-700" title={c.email}>
                   {c.email}
                 </td>
-                <td className="px-2.5 py-2.5 text-center font-semibold text-slate-700">
+                <td className="px-1.5 py-2 text-center font-semibold text-slate-700">
                   {c.company_quota}
                 </td>
-                <td className="px-2.5 py-2.5">
-                  <div className="space-y-1.5">
+                <td className="px-2 py-2">
+                  <div className="space-y-1">
                     {c.companies.length === 0 ? (
                       <p className="text-xs italic text-slate-400">
                         Không có cơ sở nào
@@ -103,18 +103,18 @@ export function AdminCustomersTable({
                       c.companies.map((comp) => (
                         <div
                           key={comp.id}
-                          className="flex items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs"
+                          className="admin-nested-item flex flex-nowrap items-center justify-between gap-1.5 rounded-sm px-2 py-1"
                         >
                           <span className="truncate font-medium text-slate-700">
                             {comp.name}
                           </span>
                           {isFullAdmin && (
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 pl-1.5">
                               <Link
                                 href={`/admin/companies/${comp.id}/edit`}
-                                className="inline-flex items-center gap-1 rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
+                                className="admin-btn-xs inline-flex items-center gap-1 bg-sky-600 font-semibold text-white whitespace-nowrap hover:bg-sky-700"
                               >
-                                <Pencil className="h-3 w-3" />
+                                <Pencil className="h-2.5 w-2.5" />
                                 Sửa
                               </Link>
                               <button
@@ -122,9 +122,9 @@ export function AdminCustomersTable({
                                 onClick={() =>
                                   onDeleteCompany({ id: comp.id, name: comp.name })
                                 }
-                                className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
+                                className="admin-btn-xs inline-flex items-center gap-1 bg-rose-600 font-semibold text-white whitespace-nowrap hover:bg-rose-700"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-2.5 w-2.5" />
                                 Xóa
                               </button>
                             </div>
@@ -135,7 +135,7 @@ export function AdminCustomersTable({
                     {isFullAdmin && canAddCompany && (
                       <Link
                         href={`/admin/companies/create?customer=${c.id}`}
-                        className="inline-flex items-center gap-1 rounded bg-admin-green px-2 py-1 text-xs font-semibold text-white hover:bg-admin-green-dark"
+                        className="inline-flex items-center gap-1 rounded bg-admin-green px-2 py-0.5 text-xs font-semibold text-white hover:bg-admin-green-dark"
                       >
                         <Plus className="h-3 w-3" />
                         Thêm cơ sở
@@ -143,8 +143,8 @@ export function AdminCustomersTable({
                     )}
                   </div>
                 </td>
-                <td className="px-2.5 py-2.5">
-                  <div className="space-y-1.5">
+                <td className="px-2 py-2">
+                  <div className="space-y-1">
                     {c.sub_users.length === 0 ? (
                       <p className="text-xs italic text-slate-400">
                         Không có account nào
@@ -156,18 +156,18 @@ export function AdminCustomersTable({
                         return (
                         <div
                           key={sub.id}
-                          className="flex items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs"
+                          className="admin-nested-item flex flex-nowrap items-center justify-between gap-1.5 rounded-sm px-2 py-1"
                         >
                           <span className="truncate font-medium text-slate-700">
                             {subDisplayName}
                           </span>
                           {isFullAdmin && (
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 pl-1.5">
                               <Link
                                 href={`/admin/customer_childs/${sub.id}/edit`}
-                                className="inline-flex items-center gap-1 rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
+                                className="admin-btn-xs inline-flex items-center gap-1 bg-sky-600 font-semibold text-white whitespace-nowrap hover:bg-sky-700"
                               >
-                                <Pencil className="h-3 w-3" />
+                                <Pencil className="h-2.5 w-2.5" />
                                 Sửa
                               </Link>
                               <button
@@ -178,9 +178,9 @@ export function AdminCustomersTable({
                                     name: subDisplayName,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
+                                className="admin-btn-xs inline-flex items-center gap-1 bg-rose-600 font-semibold text-white whitespace-nowrap hover:bg-rose-700"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-2.5 w-2.5" />
                                 Xóa
                               </button>
                             </div>
@@ -192,7 +192,7 @@ export function AdminCustomersTable({
                     {isFullAdmin && (
                       <Link
                         href={`/admin/customer_childs/create?customer=${c.id}`}
-                        className="inline-flex items-center gap-1 rounded bg-admin-green px-2 py-1 text-xs font-semibold text-white hover:bg-admin-green-dark"
+                        className="inline-flex items-center gap-1 rounded bg-admin-green px-2 py-0.5 text-xs font-semibold text-white hover:bg-admin-green-dark"
                       >
                         <Plus className="h-3 w-3" />
                         Thêm account

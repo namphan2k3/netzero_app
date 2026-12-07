@@ -137,28 +137,28 @@ export function AdminWorkspaceShell({
               type="button"
               onClick={() => toggleGroup(item.id)}
               title={item.label}
-              className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium transition ${
+              className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-caption-pill font-medium transition ${
                 isOpen || groupActive
                   ? "bg-admin-green font-semibold text-white shadow-sm"
                   : "text-slate-700 hover:bg-admin-bg/70 hover:text-slate-900"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex min-w-0 items-center gap-2">
                 {renderNavIcon(
                   item.icon,
-                  `h-4 w-4 shrink-0 ${isOpen || groupActive ? "text-white" : "text-slate-700"}`,
+                  `h-3.5 w-3.5 shrink-0 ${isOpen || groupActive ? "text-white" : "text-slate-700"}`,
                 )}
                 <span className="whitespace-nowrap">{item.label}</span>
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 transition-transform ${
+                className={`h-3.5 w-3.5 shrink-0 transition-transform ${
                   isOpen || groupActive ? "text-white" : "text-slate-400"
                 } ${isOpen ? "rotate-180" : ""}`}
               />
             </button>
 
             {isOpen && (
-              <div className="relative ml-6 space-y-0.5 border-l border-slate-300 py-1 pl-3">
+              <div className="relative ml-5 space-y-0.5 border-l border-slate-300 py-0.5 pl-2.5">
                 {visibleChildren.map((child) => {
                   const active = child.href.includes("?")
                     ? `${pathname}${currentSearch}` === child.href
@@ -168,7 +168,7 @@ export function AdminWorkspaceShell({
                       key={child.href}
                       href={child.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`relative flex items-center gap-2 px-2 py-2 text-caption-pill transition ${
+                      className={`relative flex items-center gap-2 px-2 py-1.5 text-xs transition ${
                         active
                           ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-admin-green-dark"
                           : "text-slate-600 hover:bg-admin-bg/70 hover:text-slate-900"
@@ -176,7 +176,7 @@ export function AdminWorkspaceShell({
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 rounded-full ${
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                           active ? "bg-admin-green" : "bg-slate-400"
                         }`}
                       />
@@ -199,13 +199,13 @@ export function AdminWorkspaceShell({
           href={href}
           title={item.label}
           onClick={() => setMobileOpen(false)}
-          className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-caption-pill font-medium transition ${
             active
               ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-slate-900"
               : "text-slate-700 hover:bg-admin-bg/70 hover:text-slate-900"
           }`}
         >
-          {renderNavIcon(item.icon, "h-4 w-4 shrink-0 text-slate-700")}
+          {renderNavIcon(item.icon, "h-3.5 w-3.5 shrink-0 text-slate-700")}
           <span className="whitespace-nowrap leading-snug">{item.label}</span>
         </Link>
       );
@@ -214,57 +214,57 @@ export function AdminWorkspaceShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-white">
-      {/* 1. Centered Logo at top of Sidebar matching master.blade.php L569-574 */}
-      <div className="relative flex h-14 items-center justify-center px-4 pt-2">
+      {/* 1. Centered Logo at top of Sidebar matching master.blade.php */}
+      <div className="relative flex h-12 items-center justify-center px-3 pt-1.5">
         <Link href="/admin/banners" className="flex items-center justify-center">
           <Image
             src="/images/logo-app-green.png"
             alt="CIC NetZero 2050"
-            width={136}
-            height={46}
+            width={126}
+            height={42}
             unoptimized
             priority
-            className="h-11 w-auto object-contain"
+            className="h-10 w-auto object-contain"
           />
         </Link>
         <button
           type="button"
           aria-label="Đóng menu"
           onClick={() => setMobileOpen(false)}
-          className="absolute right-2 top-3 inline-flex h-8 w-8 items-center justify-center rounded text-slate-500 hover:bg-slate-100 lg:hidden"
+          className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded text-slate-500 hover:bg-slate-100 lg:hidden"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* 2. Profile block below Logo matching master.blade.php L579-589 */}
-      <div className="flex items-center gap-3 px-4 py-3">
+      {/* 2. Profile block below Logo matching master.blade.php */}
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5">
         <Image
           src="/images/user.png"
           alt={admin.username}
-          width={48}
-          height={48}
+          width={44}
+          height={44}
           unoptimized
-          className="h-12 w-12 shrink-0 rounded-full border-2 border-white bg-slate-200 object-cover shadow-sm"
+          className="h-11 w-11 shrink-0 rounded-full border-2 border-white bg-slate-200 object-cover shadow-sm"
         />
-        <div className="min-w-0">
-          <p className="text-caption-pill text-slate-500">Welcome,</p>
-          <p className="truncate text-sm font-medium text-slate-800">
+        <div className="min-w-0 leading-tight">
+          <p className="text-xs text-slate-500">Welcome,</p>
+          <p className="truncate text-caption-pill font-medium text-slate-800">
             {admin.username}
           </p>
         </div>
       </div>
 
-      {/* 3. Two-section Sidebar menu matching master.blade.php L595-710 */}
-      <nav aria-label="Menu quản trị" className="flex-1 overflow-y-auto py-2">
-        <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
+      {/* 3. Two-section Sidebar menu matching master.blade.php */}
+      <nav aria-label="Menu quản trị" className="flex-1 overflow-y-auto py-1">
+        <p className="admin-menu-heading px-3.5 pb-1.5 font-bold uppercase text-slate-600">
           THÔNG TIN CHUNG
         </p>
         <div className="space-y-0.5">{renderNavList(visibleGeneralItems)}</div>
 
         {visibleWebsiteInfoItems.length > 0 && (
-          <div className="mt-5 pt-2">
-            <p className="px-4 pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
+          <div className="mt-4 pt-1">
+            <p className="admin-menu-heading px-3.5 pb-1.5 font-bold uppercase text-slate-600">
               THÔNG TIN WEBSITE
             </p>
             <div className="space-y-0.5">
@@ -321,8 +321,8 @@ export function AdminWorkspaceShell({
 
   return (
     <div className="admin-workspace flex min-h-screen bg-admin-bg text-slate-800">
-      {/* Desktop Sidebar (256px so every Vietnamese menu label stays cleanly on 1 line) */}
-      <aside className="hidden w-[256px] shrink-0 border-r border-admin-divider bg-white lg:block">
+      {/* Desktop Sidebar (230px matching legacy Gentelella .left_col) */}
+      <aside className="hidden w-[230px] shrink-0 border-r border-admin-divider bg-white lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -333,7 +333,7 @@ export function AdminWorkspaceShell({
             className="fixed inset-0 bg-slate-900/45"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 h-full w-64 max-w-[85vw] shadow-xl">
+          <div className="relative z-10 h-full w-60 max-w-[85vw] shadow-xl">
             {sidebarContent}
           </div>
         </div>
@@ -341,16 +341,16 @@ export function AdminWorkspaceShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean #EDEDED Topbar matching master.blade.php L733-767 1:1 (NO extra left logo or SaaS pill) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-admin-divider bg-admin-topbar px-4 sm:px-6">
+        {/* Clean #EDEDED Topbar matching master.blade.php */}
+        <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-admin-divider bg-admin-topbar px-4 sm:px-5">
           <div>
             <button
               type="button"
               aria-label="Mở menu quản trị"
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
           </div>
 
@@ -358,18 +358,18 @@ export function AdminWorkspaceShell({
             <button
               type="button"
               onClick={() => setUserMenuOpen((v) => !v)}
-              className="flex items-center gap-2 rounded px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-black/5"
+              className="flex items-center gap-2 rounded px-2 py-1 text-caption-pill font-medium text-slate-700 hover:bg-black/5"
             >
               <Image
                 src="/images/user.png"
                 alt={admin.username}
-                width={28}
-                height={28}
+                width={26}
+                height={26}
                 unoptimized
-                className="h-7 w-7 rounded-full border border-slate-300 bg-white object-cover"
+                className="h-6.5 w-6.5 rounded-full border border-slate-300 bg-white object-cover"
               />
               <span>{admin.username}</span>
-              <ChevronDown className="h-4 w-4 text-slate-500" />
+              <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
             </button>
 
             {userMenuOpen && (
@@ -379,7 +379,7 @@ export function AdminWorkspaceShell({
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setUserMenuOpen(false)}
-                  className="block px-4 py-2 text-sm text-slate-700 hover:bg-admin-bg"
+                  className="block px-4 py-2 text-caption-pill text-slate-700 hover:bg-admin-bg"
                 >
                   Truy cập trang web
                 </a>
@@ -389,14 +389,14 @@ export function AdminWorkspaceShell({
                     setUserMenuOpen(false);
                     setPwModalOpen(true);
                   }}
-                  className="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-admin-bg"
+                  className="block w-full px-4 py-2 text-left text-caption-pill text-slate-700 hover:bg-admin-bg"
                 >
                   Đổi mật khẩu
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-slate-700 hover:bg-admin-bg"
+                  className="flex w-full items-center justify-between px-4 py-2 text-left text-caption-pill text-slate-700 hover:bg-admin-bg"
                 >
                   <span>Đăng xuất</span>
                   <LogOut className="h-3.5 w-3.5 text-slate-500" />
@@ -406,9 +406,9 @@ export function AdminWorkspaceShell({
           </div>
         </header>
 
-        <main className="w-full flex-1 p-4 sm:p-6">{children}</main>
+        <main className="w-full flex-1 px-4 py-3 sm:px-5">{children}</main>
 
-        <footer className="border-t border-admin-divider bg-white px-6 py-3 text-right text-sm text-slate-500">
+        <footer className="border-t border-admin-divider bg-white px-5 py-2.5 text-right text-xs text-slate-500">
           Net Zero - Admin Dashboard
         </footer>
       </div>

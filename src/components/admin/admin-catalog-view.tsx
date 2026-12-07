@@ -202,8 +202,8 @@ export function AdminCatalogView({
     !(resource === "leakages" && activeEmission?.isMcl);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-center text-2xl font-medium text-slate-700">
+    <div className="space-y-3">
+      <h1 className="text-center text-xl font-medium text-slate-700">
         {pageTitle}
       </h1>
 
@@ -211,25 +211,25 @@ export function AdminCatalogView({
         <div>
           <Link
             href={createHref}
-            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+            className="nz-btn-green inline-flex items-center gap-1.5 px-3 py-1.5 text-caption-pill font-semibold"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             {config.createButtonLabel}
           </Link>
         </div>
       )}
 
-      <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 border-b border-admin-divider pb-3">
-          <h2 className="text-base font-semibold text-slate-700">
+      <section className="rounded border border-admin-divider bg-white p-4 shadow-sm">
+        <div className="mb-3 border-b border-admin-divider pb-2">
+          <h2 className="text-sm font-semibold text-slate-700">
             {resource === "scopes" && activeScopeName
               ? `Danh sách ${activeScopeName}`
               : config.panelTitle}
           </h2>
         </div>
 
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3 text-caption-pill text-slate-600">
+          <div className="flex items-center gap-1.5">
             <span>Show</span>
             <select
               aria-label="Số dòng mỗi trang"
@@ -238,7 +238,7 @@ export function AdminCatalogView({
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
+              className="h-7 rounded border border-slate-300 bg-white px-2 text-caption-pill"
             >
               <option value={15}>15</option>
               <option value={25}>25</option>
@@ -247,7 +247,7 @@ export function AdminCatalogView({
             </select>
             <span>entries</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label htmlFor="catalog-search">Search:</label>
             <input
               id="catalog-search"
@@ -257,7 +257,7 @@ export function AdminCatalogView({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="h-8 w-56 rounded border border-slate-300 bg-white px-2.5 text-sm outline-none focus:border-admin-green"
+              className="h-7 w-48 rounded border border-slate-300 bg-white px-2 text-caption-pill outline-none focus:border-admin-green"
             />
           </div>
         </div>
@@ -265,19 +265,19 @@ export function AdminCatalogView({
         {loading ? (
           <div className="h-48 animate-pulse rounded bg-slate-100" />
         ) : pagedRows.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-10 text-center text-caption-pill text-slate-500">
             Không có dữ liệu nào.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full table-auto border-collapse text-sm">
+            <table className="w-full table-auto border-collapse">
               <thead>
                 <tr className="bg-emerald-600 text-white">
-                  <th className="w-14 px-3 py-3 text-center font-semibold">STT</th>
+                  <th className="w-12 px-2.5 py-2 text-center font-semibold">STT</th>
                   {activeColumns.map((col) => (
                     <th
                       key={col.key}
-                      className="px-3 py-3 text-center font-semibold"
+                      className="px-2.5 py-2 text-center font-semibold"
                     >
                       <button
                         type="button"
@@ -296,7 +296,7 @@ export function AdminCatalogView({
                       </button>
                     </th>
                   ))}
-                  <th className="w-36 px-3 py-3 text-center font-semibold">
+                  <th className="w-28 px-2.5 py-2 text-center font-semibold">
                     Hành động
                   </th>
                 </tr>
@@ -306,13 +306,13 @@ export function AdminCatalogView({
                   const rowId = String(row.id ?? idx);
                   return (
                     <tr key={rowId} className="hover:bg-admin-bg/80">
-                      <td className="px-3 py-2.5 text-center text-slate-600">
+                      <td className="px-2.5 py-2 text-center text-slate-600">
                         {startIdx + idx + 1}
                       </td>
                       {activeColumns.map((col) => (
                         <td
                           key={col.key}
-                          className={`px-3 py-2.5 ${
+                          className={`px-2.5 py-2 ${
                             col.align === "right"
                               ? "text-right"
                               : col.align === "center"
@@ -342,13 +342,13 @@ export function AdminCatalogView({
                               <img
                                 src={resolvePublicAssetUrl(String(row[col.key]))}
                                 alt={String(row.name ?? "")}
-                                className="mx-auto h-16 w-32 min-w-[128px] shrink-0 rounded border border-slate-200 bg-slate-100 object-cover object-bottom"
+                                className="mx-auto h-14 w-28 min-w-[112px] shrink-0 rounded border border-slate-200 bg-slate-100 object-cover object-bottom"
                               />
                             ) : (
                               <span className="text-slate-400">—</span>
                             )
                           ) : col.kind === "html" ? (
-                            <div className="min-w-[220px] max-w-md whitespace-normal text-sm leading-relaxed text-slate-700">
+                            <div className="min-w-[200px] max-w-md whitespace-normal text-caption-pill leading-relaxed text-slate-700">
                               {formatCatalogCellValue(row, col, options)}
                             </div>
                           ) : (
@@ -356,22 +356,22 @@ export function AdminCatalogView({
                           )}
                         </td>
                       ))}
-                      <td className="px-3 py-2.5">
-                        <div className="flex flex-col items-center gap-1.5">
+                      <td className="px-2.5 py-2">
+                        <div className="flex flex-col items-center gap-1">
                           <Link
                             href={buildEditHref(rowId)}
-                            className="inline-flex w-28 items-center justify-center gap-1.5 whitespace-nowrap bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
+                            className="inline-flex w-24 items-center justify-center gap-1 whitespace-nowrap rounded bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="h-3 w-3" />
                             Cập nhật
                           </Link>
                           {config.allowDelete && row.is_default !== true && (
                             <button
                               type="button"
                               onClick={() => setDeletingRow(row)}
-                              className="inline-flex w-28 items-center justify-center gap-1.5 whitespace-nowrap bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="inline-flex w-24 items-center justify-center gap-1 whitespace-nowrap rounded bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3 w-3" />
                               Xóa
                             </button>
                           )}
@@ -385,7 +385,7 @@ export function AdminCatalogView({
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-caption-pill text-slate-600">
           <span>
             Showing {filteredRows.length === 0 ? 0 : startIdx + 1} to{" "}
             {Math.min(startIdx + pagedRows.length, filteredRows.length)} of{" "}
