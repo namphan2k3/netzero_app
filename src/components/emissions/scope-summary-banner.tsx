@@ -1,6 +1,5 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
 import type { CompanyWithPerms } from "./types";
 
 interface ScopeSummaryBannerProps {
@@ -40,40 +39,38 @@ export function ScopeSummaryBanner({
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* Left: Green Gradient Cloud Total Card with legacy union.png watermark */}
-        <div className="nz-card-total relative overflow-hidden rounded-2xl p-5 text-white shadow-sm lg:col-span-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left 4 cols: Compact centered Green Gradient Cloud Total Card matching app.netzero2050.vn */}
+        <div className="nz-card-total relative overflow-hidden rounded-2xl px-5 py-5 text-center text-white shadow-sm lg:col-span-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/union.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 top-2 h-28 w-auto opacity-25"
+            className="pointer-events-none absolute right-2 top-2 h-24 w-auto opacity-25"
           />
 
-          <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-            <div>
-              <p className="text-base font-semibold text-white/95">{metricLabel}</p>
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
-                  {new Intl.NumberFormat("vi-VN", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }).format(totalTco2e)}
-                </span>
-                <span className="text-base font-semibold text-white/95">
-                  tấn CO₂e
-                </span>
-              </div>
+          <div className="relative z-10 flex flex-col items-center gap-3">
+            <p className="text-base font-semibold text-white/95">{metricLabel}</p>
+            <div className="flex flex-wrap items-baseline justify-center gap-1.5">
+              <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
+                {new Intl.NumberFormat("vi-VN", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }).format(totalTco2e)}
+              </span>
+              <span className="text-sm font-semibold text-white/95">
+                tấn CO₂e
+              </span>
             </div>
 
             {!editMode ? (
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="mt-1 flex w-full max-w-[220px] flex-col gap-2">
                 <select
                   aria-label="Lọc theo năm"
                   value={selectedYear}
                   onChange={(e) => onYearChange(e.target.value)}
-                  className="h-9 rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none focus:ring-2 focus:ring-white/60"
+                  className="h-9 w-full rounded-full border border-white/30 bg-white px-3.5 text-center text-sm font-medium text-slate-700 shadow-sm outline-none focus:ring-2 focus:ring-white/60"
                 >
                   <option value="">Các năm</option>
                   {availableYears.map((y) => (
@@ -87,7 +84,7 @@ export function ScopeSummaryBanner({
                   aria-label="Lọc theo cơ sở"
                   value={selectedCompanyId}
                   onChange={(e) => onCompanyChange(e.target.value)}
-                  className="h-9 max-w-[210px] truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none focus:ring-2 focus:ring-white/60"
+                  className="h-9 w-full truncate rounded-full border border-white/30 bg-white px-3.5 text-center text-sm font-medium text-slate-700 shadow-sm outline-none focus:ring-2 focus:ring-white/60"
                 >
                   <option value="">Các cơ sở</option>
                   {companies.map((c) => (
@@ -101,13 +98,17 @@ export function ScopeSummaryBanner({
           </div>
         </div>
 
-        {/* Right: Accurate per-scope description + Red alert note (Bug #3 fixed) */}
-        <div className="flex flex-col justify-center gap-3 rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm lg:col-span-7">
-          <p className="text-sm leading-relaxed text-slate-700">{description}</p>
-          <div className="flex items-start gap-2.5 rounded-xl bg-rose-50/70 px-3.5 py-2.5 text-sm text-slate-700">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-            <p className="leading-relaxed">{note}</p>
-          </div>
+        {/* Right 8 cols: Transparent directly on canvas — NO white card wrapper, NO pink alert box (1:1 legacy) */}
+        <div className="flex flex-col justify-center gap-3 py-1 lg:col-span-8">
+          <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
+            {description}
+          </p>
+          {note ? (
+            <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
+              <strong className="font-semibold text-rose-600">Lưu ý: </strong>
+              {note.replace(/^Lưu ý\s*:\s*/i, "")}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

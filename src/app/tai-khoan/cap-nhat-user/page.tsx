@@ -31,7 +31,7 @@ export default async function EditSubUserPage({
   const firstMem = subMemberships[0]?.membership ?? null;
 
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg={false}>
       <EditSubUserView
         subUser={target}
         companies={shell.companies.map((c) => ({ id: c.id, name: c.name }))}

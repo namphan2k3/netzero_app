@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowUpDown, Pencil, Plus, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import {
@@ -76,7 +76,10 @@ function formatCellValue(
   if (col.kind === "number") {
     const n = Number(val);
     return Number.isFinite(n)
-      ? n.toLocaleString("vi-VN", { maximumFractionDigits: 6 })
+      ? n.toLocaleString("en-US", {
+          useGrouping: false,
+          maximumFractionDigits: 6,
+        })
       : String(val);
   }
   if (col.kind === "date") {
@@ -110,6 +113,8 @@ export function AdminCatalogView({
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(15);
   const [page, setPage] = useState(1);
+  const [sortCol, setSortCol] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [deletingRow, setDeletingRow] = useState<Record<string, unknown> | null>(
     null,
   );
@@ -178,18 +183,33 @@ export function AdminCatalogView({
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row) =>
-      activeColumns.some((col) =>
-        formatCellValue(row, col, options).toLowerCase().includes(q),
-      ),
-    );
-  }, [rows, search, activeColumns, options]);
+    const base = !q
+      ? rows
+      : rows.filter((row) =>
+          activeColumns.some((col) =>
+            formatCellValue(row, col, options).toLowerCase().includes(q),
+          ),
+        );
+    if (!sortCol) return base;
+    const mult = sortDir === "asc" ? 1 : -1;
+    const colDef = activeColumns.find((c) => c.key === sortCol);
+    return base.slice().sort((a, b) => {
+      const av = a[sortCol];
+      const bv = b[sortCol];
+      if (colDef?.kind === "number" || (typeof av === "number" && typeof bv === "number")) {
+        return ((Number(av) || 0) - (Number(bv) || 0)) * mult;
+      }
+      const sa = colDef ? formatCellValue(a, colDef, options) : String(av ?? "");
+      const sb = colDef ? formatCellValue(b, colDef, options) : String(bv ?? "");
+      return sa.localeCompare(sb, "vi") * mult;
+    });
+  }, [rows, search, activeColumns, options, sortCol, sortDir]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const effectivePageSize = resource === "annuals" ? Math.max(filteredRows.length, 100) : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / effectivePageSize));
   const safePage = Math.min(page, totalPages);
-  const startIdx = (safePage - 1) * pageSize;
-  const pagedRows = filteredRows.slice(startIdx, startIdx + pageSize);
+  const startIdx = (safePage - 1) * effectivePageSize;
+  const pagedRows = filteredRows.slice(startIdx, startIdx + effectivePageSize);
 
   async function handleConfirmDelete() {
     if (!deletingRow?.id) return;
@@ -260,6 +280,7 @@ export function AdminCatalogView({
           </h2>
         </div>
 
+        {resource !== "annuals" && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
           <div className="flex items-center gap-2">
             <span>Show</span>
@@ -293,6 +314,7 @@ export function AdminCatalogView({
             />
           </div>
         </div>
+        )}
 
         {loading ? (
           <div className="h-48 animate-pulse rounded bg-slate-100" />
@@ -311,7 +333,21 @@ export function AdminCatalogView({
                       key={col.key}
                       className="px-3 py-3 text-center font-semibold"
                     >
-                      {col.label}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sortCol === col.key) {
+                            setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+                          } else {
+                            setSortCol(col.key);
+                            setSortDir("asc");
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-1 hover:underline"
+                      >
+                        <span>{col.label}</span>
+                        <ArrowUpDown className="h-3 w-3 opacity-75" />
+                      </button>
                     </th>
                   ))}
                   <th className="w-36 px-3 py-3 text-center font-semibold">
@@ -357,13 +393,13 @@ export function AdminCatalogView({
                               <img
                                 src={resolvePublicAssetUrl(String(row[col.key]))}
                                 alt={String(row.name ?? "")}
-                                className="mx-auto max-h-14 max-w-[140px] rounded border border-slate-200 object-cover"
+                                className="mx-auto h-16 w-32 min-w-[128px] shrink-0 rounded border border-slate-200 bg-slate-100 object-cover object-bottom"
                               />
                             ) : (
                               <span className="text-slate-400">—</span>
                             )
                           ) : col.kind === "html" ? (
-                            <div className="max-w-xs line-clamp-3 text-sm text-slate-700">
+                            <div className="min-w-[220px] max-w-md whitespace-normal text-sm leading-relaxed text-slate-700">
                               {formatCellValue(row, col, options)}
                             </div>
                           ) : (

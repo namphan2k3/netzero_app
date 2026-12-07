@@ -41,31 +41,9 @@ export function AuthBannerCarousel({
         aria-hidden="true"
       />
       <div
-        className="fixed inset-0 bg-gradient-to-r from-slate-950/65 via-slate-900/35 to-slate-950/20"
+        className="fixed inset-0 bg-gradient-to-r from-slate-950/55 via-slate-900/20 to-transparent"
         aria-hidden="true"
       />
-
-      {/* Right-side Banner Slogan & Slider Dots matching header_customer.blade.php */}
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-10 hidden flex-col items-center justify-center px-10 text-center text-white lg:flex lg:w-[54%] xl:w-[58%]">
-        <h3 className="max-w-xl text-2xl font-bold leading-snug drop-shadow-md xl:text-3xl">
-          {current.name}
-        </h3>
-        {safeSlides.length > 1 && (
-          <div className="pointer-events-auto mt-6 flex items-center gap-2">
-            {safeSlides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Slide ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2.5 rounded-full transition-all ${
-                  i === index ? "w-7 bg-brand-primary" : "w-2.5 bg-white/60 hover:bg-white"
-                }`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
     </>
   );
 }

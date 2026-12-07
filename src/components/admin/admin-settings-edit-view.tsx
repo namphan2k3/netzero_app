@@ -169,24 +169,21 @@ export function AdminSettingsEditView({
 
   return (
     <div className="space-y-4">
-      <h1 className="text-center text-2xl font-medium text-slate-700">
-        Cập nhật thông tin website
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-medium text-slate-700">
+          Cập nhật thông tin website
+        </h1>
+        <Link
+          href="/admin/info"
+          className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Quay lại
+        </Link>
+      </div>
 
-      <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-5 flex items-center justify-between border-b border-admin-divider pb-3">
-          <h2 className="text-base font-semibold text-slate-700">
-            Thông tin cấu hình hệ thống
-          </h2>
-          <Link
-            href="/admin/info"
-            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Quay lại
-          </Link>
-        </div>
-
+      {/* 1:1 info/edit.blade.php — form sits directly on #F7F7F7 canvas without outer white x_panel box */}
+      <div className="py-2">
         <form onSubmit={(e) => void handleSubmit(e)} className="mx-auto max-w-4xl space-y-4">
           {[
             { id: "info-name", label: "Tên website", val: siteName, set: setSiteName, req: true },
@@ -443,7 +440,7 @@ export function AdminSettingsEditView({
             </Link>
           </div>
         </form>
-      </section>
+      </div>
 
       <MediaPickerModal
         open={Boolean(mediaTarget)}

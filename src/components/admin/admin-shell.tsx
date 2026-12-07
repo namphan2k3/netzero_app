@@ -138,24 +138,27 @@ export function AdminWorkspaceShell({
               onClick={() => toggleGroup(item.id)}
               title={item.label}
               className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium transition ${
-                groupActive
-                  ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-slate-900"
+                isOpen || groupActive
+                  ? "bg-admin-green font-semibold text-white shadow-sm"
                   : "text-slate-700 hover:bg-admin-bg/70 hover:text-slate-900"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-3">
-                {renderNavIcon(item.icon, "h-4 w-4 shrink-0 text-slate-700")}
-                <span className="truncate">{item.label}</span>
+              <span className="flex min-w-0 items-center gap-2.5">
+                {renderNavIcon(
+                  item.icon,
+                  `h-4 w-4 shrink-0 ${isOpen || groupActive ? "text-white" : "text-slate-700"}`,
+                )}
+                <span className="whitespace-nowrap">{item.label}</span>
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                  isOpen ? "rotate-180" : ""
-                }`}
+                className={`h-4 w-4 shrink-0 transition-transform ${
+                  isOpen || groupActive ? "text-white" : "text-slate-400"
+                } ${isOpen ? "rotate-180" : ""}`}
               />
             </button>
 
             {isOpen && (
-              <div className="ml-6 space-y-0.5 border-l border-slate-200 py-1 pl-3">
+              <div className="relative ml-6 space-y-0.5 border-l border-slate-300 py-1 pl-3">
                 {visibleChildren.map((child) => {
                   const active = child.href.includes("?")
                     ? `${pathname}${currentSearch}` === child.href
@@ -165,13 +168,19 @@ export function AdminWorkspaceShell({
                       key={child.href}
                       href={child.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-2 text-caption-pill transition ${
+                      className={`relative flex items-center gap-2 px-2 py-2 text-caption-pill transition ${
                         active
                           ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-admin-green-dark"
                           : "text-slate-600 hover:bg-admin-bg/70 hover:text-slate-900"
                       }`}
                     >
-                      {child.label}
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          active ? "bg-admin-green" : "bg-slate-400"
+                        }`}
+                      />
+                      <span className="whitespace-nowrap">{child.label}</span>
                     </Link>
                   );
                 })}
@@ -190,14 +199,14 @@ export function AdminWorkspaceShell({
           href={href}
           title={item.label}
           onClick={() => setMobileOpen(false)}
-          className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition ${
+          className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition ${
             active
               ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-slate-900"
               : "text-slate-700 hover:bg-admin-bg/70 hover:text-slate-900"
           }`}
         >
           {renderNavIcon(item.icon, "h-4 w-4 shrink-0 text-slate-700")}
-          <span className="leading-snug">{item.label}</span>
+          <span className="whitespace-nowrap leading-snug">{item.label}</span>
         </Link>
       );
     });
@@ -312,8 +321,8 @@ export function AdminWorkspaceShell({
 
   return (
     <div className="admin-workspace flex min-h-screen bg-admin-bg text-slate-800">
-      {/* Desktop Sidebar (fixed 230px matching Gentelella left_col) */}
-      <aside className="hidden w-[230px] shrink-0 border-r border-admin-divider bg-white lg:block">
+      {/* Desktop Sidebar (256px so every Vietnamese menu label stays cleanly on 1 line) */}
+      <aside className="hidden w-[256px] shrink-0 border-r border-admin-divider bg-white lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 

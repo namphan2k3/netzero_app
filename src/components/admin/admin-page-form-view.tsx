@@ -12,22 +12,40 @@ interface AdminPageFormViewProps {
   initialPage?: PageEntity | null;
 }
 
-function SeoBar({ count, max }: { count: number; max: number }) {
-  const pct = Math.min(100, Math.round((count / max) * 100));
-  const tone =
-    count === 0
-      ? "bg-slate-300"
-      : count <= max
-        ? "bg-admin-green"
-        : "bg-rose-500";
+function SeoBar({
+  count,
+  max,
+  maxPx = 580,
+}: {
+  count: number;
+  max: number;
+  maxPx?: number;
+}) {
+  const px = Math.round(count * (maxPx / max));
+  const filledSegments =
+    count === 0 ? 0 : Math.min(5, Math.max(1, Math.ceil((count / max) * 5)));
+  const overLimit = count > max;
   return (
     <div className="mt-1.5 space-y-1">
-      <div className="h-1.5 w-full overflow-hidden rounded bg-slate-200">
-        <div className={`h-full transition-all ${tone}`} style={{ width: `${pct}%` }} />
+      <div className="flex items-center justify-between text-xs text-slate-500">
+        <span>
+          {count} / {max} ( {px} px / {maxPx}px )
+        </span>
       </div>
-      <p className="text-xs text-slate-500">
-        {count}/{max} ký tự
-      </p>
+      <div className="grid grid-cols-5 gap-1">
+        {[1, 2, 3, 4, 5].map((seg) => (
+          <div
+            key={seg}
+            className={`h-1.5 rounded-sm ${
+              seg <= filledSegments
+                ? overLimit
+                  ? "bg-rose-500"
+                  : "bg-admin-green"
+                : "bg-slate-200"
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }

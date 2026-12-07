@@ -102,10 +102,10 @@ export function AdminGroupedCatalogRow({
               return (
                 <div
                   key={child.id}
-                  className="rounded border border-slate-200 bg-slate-50/70 px-2.5 py-1.5"
+                  className="rounded-sm border border-slate-200 bg-white px-2.5 py-1.5"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-slate-800">
+                  <div className="flex flex-nowrap items-center justify-between gap-2">
+                    <span className="min-w-0 flex-1 text-sm font-medium text-slate-800">
                       {child.name}
                       {resource === "gases" &&
                         child.value !== null &&
@@ -117,7 +117,7 @@ export function AdminGroupedCatalogRow({
                     </span>
 
                     {!isPccc && (
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 pl-2">
                         {factorLink && (
                           <Link
                             href={factorLink.href}

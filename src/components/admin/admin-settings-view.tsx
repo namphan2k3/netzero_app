@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Globe, Mail, MapPin, Pencil, Phone } from "lucide-react";
 import type { SiteSettingsEntity } from "@/features/cms/schema";
 import { resolvePublicAssetUrl } from "@/lib/format";
 
@@ -33,6 +33,10 @@ export function AdminSettingsView() {
     string | null | undefined
   >;
 
+  const phones = [social.phone_footer, settings?.phone_number]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .filter((v, idx, arr) => arr.indexOf(v) === idx);
+
   return (
     <div className="space-y-4">
       <h1 className="text-center text-2xl font-medium text-slate-700">
@@ -60,53 +64,61 @@ export function AdminSettingsView() {
                 <img
                   src={resolvePublicAssetUrl(settings.logo_url)}
                   alt={settings.site_name}
-                  className="max-h-28 w-auto rounded border border-slate-200 bg-white p-2 object-contain"
+                  className="max-h-28 w-auto bg-white p-2 object-contain"
                 />
               ) : (
                 <span className="text-slate-400">—</span>
               )}
-              <h2 className="mt-3 text-center text-base font-semibold text-slate-800">
-                {settings?.site_name || "CIC NetZero"}
-              </h2>
             </div>
 
-            <div className="divide-y divide-slate-200 text-sm md:col-span-9">
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Tên công ty</span>
-                <span className="text-slate-800 sm:col-span-2">
-                  {social.full_name || settings?.copyright_text || "—"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Link CIC</span>
-                <span className="text-sky-700 sm:col-span-2">
-                  {social.company || "—"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Link Net Zero</span>
-                <span className="text-sky-700 sm:col-span-2">
-                  {social.website || "—"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Địa chỉ</span>
-                <span className="text-slate-800 sm:col-span-2">
-                  {settings?.address || "—"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Số điện thoại</span>
-                <span className="text-slate-800 sm:col-span-2">
-                  {social.phone_footer || settings?.phone_number || "—"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-3">
-                <span className="font-semibold text-slate-600">Email</span>
-                <span className="text-slate-800 sm:col-span-2">
-                  {settings?.email || "—"}
-                </span>
-              </div>
+            <div className="space-y-3 text-sm text-slate-700 md:col-span-9">
+              <h2 className="text-lg font-semibold text-slate-800">
+                {social.full_name || settings?.copyright_text || settings?.site_name || "CIC NetZero"}
+              </h2>
+              {settings?.address && (
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                  <span>{settings.address}</span>
+                </p>
+              )}
+              {phones.length > 0 && (
+                <p className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span>{phones.join(" - ")}</span>
+                </p>
+              )}
+              {settings?.email && (
+                <p className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span>{settings.email}</span>
+                </p>
+              )}
+              {social.company && (
+                <p className="flex items-center gap-2.5">
+                  <Globe className="h-4 w-4 shrink-0 text-slate-500" />
+                  <a
+                    href={social.company}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sky-700 hover:underline"
+                  >
+                    {social.company}
+                  </a>
+                </p>
+              )}
+              {social.website && (
+                <p className="flex items-center gap-2.5">
+                  <Globe className="h-4 w-4 shrink-0 text-slate-500" />
+                  <a
+                    href={social.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sky-700 hover:underline"
+                  >
+                    {social.website}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         )}

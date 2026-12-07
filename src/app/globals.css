@@ -145,9 +145,22 @@
     @apply rounded text-sm font-semibold text-white hover:bg-admin-green-dark;
   }
 
-  .admin-workspace button.bg-sky-600,
-  .admin-workspace a.bg-sky-600 {
-    @apply rounded bg-admin-info text-sm font-semibold text-white hover:bg-admin-primary;
+  .nz-rte-show-blocks p,
+  .nz-rte-show-blocks div,
+  .nz-rte-show-blocks h1,
+  .nz-rte-show-blocks h2,
+  .nz-rte-show-blocks h3,
+  .nz-rte-show-blocks h4,
+  .nz-rte-show-blocks h5,
+  .nz-rte-show-blocks h6,
+  .nz-rte-show-blocks blockquote,
+  .nz-rte-show-blocks pre,
+  .nz-rte-show-blocks ul,
+  .nz-rte-show-blocks ol,
+  .nz-rte-show-blocks table {
+    border: 1px dashed #94a3b8;
+    padding: 4px 6px;
+    margin: 4px 0;
   }
 
   .admin-workspace button.bg-rose-600 {
@@ -167,6 +180,18 @@
   .saas-table-bordered td {
     @apply border border-slate-200;
   }
+}
+
+.admin-workspace button.bg-sky-600,
+.admin-workspace a.bg-sky-600 {
+  background-color: #337ab7 !important;
+  border-radius: 0.25rem;
+  color: #ffffff;
+}
+
+.admin-workspace button.bg-sky-600:hover,
+.admin-workspace a.bg-sky-600:hover {
+  background-color: #286090 !important;
 }
 
 @keyframes nz-marquee {

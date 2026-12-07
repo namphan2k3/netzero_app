@@ -6,7 +6,7 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  Download,
+  FolderOpen,
   Pencil,
   Trash2,
   X,
@@ -243,23 +243,23 @@ export function InventoryTable({
                   <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("treeName")} className="inline-flex items-center gap-1 hover:underline">Tên cây <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                   <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("treeAge")} className="inline-flex items-center gap-1 hover:underline">Tuổi <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                   <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("amount")} className="inline-flex items-center gap-1 hover:underline">Số lượng <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
-                  <th className="px-3 py-3">Loại cây</th>
-                  <th className="px-3 py-3">Tốc độ TT</th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("treeType")} className="inline-flex items-center gap-1 hover:underline">Loại cây <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("treeGrowth")} className="inline-flex items-center gap-1 hover:underline">Tốc độ TT <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                 </>
               ) : (
                 <>
                   <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("emissionName")} className="inline-flex items-center gap-1 hover:underline">Nguồn phát thải <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                   <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("amount")} className="inline-flex items-center gap-1 hover:underline">Số lượng <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
-                  <th className="px-3 py-3">Đơn vị</th>
-                  <th className="px-3 py-3">EF</th>
-                  <th className="px-3 py-3">Nguồn EF</th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("unit")} className="inline-flex items-center gap-1 hover:underline">Đơn vị <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("fuelOrEfLabel")} className="inline-flex items-center gap-1 hover:underline">EF <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+                  <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("efSourceLabel")} className="inline-flex items-center gap-1 hover:underline">Nguồn EF <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
                 </>
               )}
               <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("startDate")} className="inline-flex items-center gap-1 hover:underline">Từ ngày <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
               <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("endDate")} className="inline-flex items-center gap-1 hover:underline">Đến ngày <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
-              <th className="px-3 py-3">Facility</th>
-              <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("result")} className="inline-flex items-center gap-1 hover:underline">Phát thải <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
-              <th className="px-3 py-3 text-center">Trạng thái</th>
+              <th className="px-3 py-3"><button type="button" onClick={() => toggleSort("companyName")} className="inline-flex items-center gap-1 hover:underline">Facility <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+              <th className="px-3 py-3 text-right"><button type="button" onClick={() => toggleSort("result")} className="inline-flex items-center gap-1 whitespace-nowrap hover:underline">Phát thải (t CO₂e) <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
+              <th className="px-3 py-3 text-center"><button type="button" onClick={() => toggleSort("status")} className="inline-flex items-center gap-1 hover:underline">Trạng thái <ArrowUpDown className="h-3 w-3 opacity-60" /></button></th>
               <th className="px-3 py-3 text-center">Actions</th>
             </tr>
           </thead>
@@ -368,16 +368,19 @@ export function InventoryTable({
                             <Pencil className="h-3.5 w-3.5" />
                           </Link>
                         ) : null}
-                        {row.hasDocument ? (
-                          <button
-                            type="button"
-                            title="Tải minh chứng"
-                            onClick={() => void handleDownloadDoc(row.id)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-brand-primary hover:text-brand-primary"
-                          >
-                            <Download className="h-3.5 w-3.5" />
-                          </button>
-                        ) : null}
+                        <button
+                          type="button"
+                          title={
+                            row.hasDocument
+                              ? "Tải tệp đính kèm / minh chứng"
+                              : "Chưa có tệp đính kèm"
+                          }
+                          disabled={!row.hasDocument}
+                          onClick={() => void handleDownloadDoc(row.id)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-brand-primary hover:text-brand-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <FolderOpen className="h-3.5 w-3.5" />
+                        </button>
                         {perms?.canDelete ? (
                           <button
                             type="button"

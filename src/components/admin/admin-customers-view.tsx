@@ -16,7 +16,7 @@ export function AdminCustomersView() {
   const [role, setRole] = useState<AdminRole>("admin");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
 
   const [deletingCustomer, setDeletingCustomer] =
@@ -193,6 +193,7 @@ export function AdminCustomersView() {
               }}
               className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
             >
+              <option value={10}>10</option>
               <option value={15}>15</option>
               <option value={25}>25</option>
               <option value={50}>50</option>

@@ -161,9 +161,7 @@ export function buildScopeWorkspaceData(params: {
   });
 
   const totalTco2e = round3(
-    filtered
-      .filter((r) => r.status === 1)
-      .reduce((acc, r) => acc + r.result, 0),
+    filtered.reduce((acc, r) => acc + r.result, 0),
   );
 
   const totalCount = filtered.length;

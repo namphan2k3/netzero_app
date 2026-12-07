@@ -17,7 +17,7 @@ export default async function CompaniesPage() {
   const memberships = await companiesService.listForCustomer(shell.user.id);
 
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg={false}>
       <CompaniesManager
         initialItems={memberships}
         companyQuota={shell.user.companyQuota}

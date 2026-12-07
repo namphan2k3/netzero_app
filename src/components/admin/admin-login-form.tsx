@@ -14,7 +14,7 @@ export function AdminLoginForm() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [forgotMode, setForgotMode] = useState(false);
@@ -97,7 +97,7 @@ export function AdminLoginForm() {
       </div>
 
       {/* Crisp 400px White Metronic Card matching login.css 1:1 */}
-      <div className="w-full max-w-[400px] overflow-hidden rounded-md bg-white shadow-2xl">
+      <div className="w-full max-w-[420px] overflow-hidden rounded-none bg-white shadow-2xl">
         <div className="px-7 pb-6 pt-6">
           <h1 className="mb-5 text-center text-2xl font-normal text-admin-login-title">
             {forgotMode ? "Quên mật khẩu" : "Đăng nhập"}
@@ -199,15 +199,15 @@ export function AdminLoginForm() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex flex-nowrap items-center justify-between gap-2 pt-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-sm bg-admin-green-dark px-5 py-2.5 text-sm font-semibold uppercase text-white transition hover:bg-admin-green disabled:opacity-60"
+                  className="shrink-0 whitespace-nowrap rounded-sm bg-admin-green-dark px-4 py-2.5 text-sm font-semibold uppercase text-white transition hover:bg-admin-green disabled:opacity-60"
                 >
                   {submitting ? "Đang xác thực..." : "Đăng nhập"}
                 </button>
-                <label className="flex items-center gap-1.5 text-sm text-slate-600">
+                <label className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-slate-600">
                   <input
                     type="checkbox"
                     checked={rememberMe}
@@ -223,7 +223,7 @@ export function AdminLoginForm() {
                     setError(null);
                     setForgotSuccess(null);
                   }}
-                  className="text-sm text-slate-600 hover:text-admin-green-dark hover:underline"
+                  className="shrink-0 whitespace-nowrap text-sm text-slate-600 hover:text-admin-green-dark hover:underline"
                 >
                   Quên mật khẩu?
                 </button>

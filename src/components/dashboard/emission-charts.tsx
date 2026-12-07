@@ -15,7 +15,7 @@ import type {
   MonthlyEmissionPoint,
   YearlyCompanyEmissionRow,
 } from "@/features/emissions/schema";
-import { formatViCompact, formatViNumber } from "@/lib/format";
+import { formatViNumber } from "@/lib/format";
 
 interface CompanyOption {
   id: string;
@@ -111,8 +111,8 @@ export function EmissionCharts({
                 axisLine={{ stroke: "#CBD5E1" }}
               />
               <YAxis
-                width={72}
-                tickFormatter={(v: number) => formatViCompact(v)}
+                width={96}
+                tickFormatter={(v: number) => formatViNumber(v, 0)}
                 tick={{ fontSize: 12, fill: "#475569" }}
                 axisLine={{ stroke: "#CBD5E1" }}
               />
@@ -174,8 +174,8 @@ export function EmissionCharts({
                   axisLine={{ stroke: "#CBD5E1" }}
                 />
                 <YAxis
-                  width={72}
-                  tickFormatter={(v: number) => formatViCompact(v)}
+                  width={96}
+                  tickFormatter={(v: number) => formatViNumber(v, 0)}
                   tick={{ fontSize: 12, fill: "#475569" }}
                   axisLine={{ stroke: "#CBD5E1" }}
                 />
@@ -241,8 +241,8 @@ export function EmissionCharts({
                   axisLine={{ stroke: "#CBD5E1" }}
                 />
                 <YAxis
-                  width={72}
-                  tickFormatter={(v: number) => formatViCompact(v)}
+                  width={96}
+                  tickFormatter={(v: number) => formatViNumber(v, 0)}
                   tick={{ fontSize: 12, fill: "#475569" }}
                   axisLine={{ stroke: "#CBD5E1" }}
                 />

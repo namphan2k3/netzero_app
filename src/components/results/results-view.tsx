@@ -186,7 +186,7 @@ export function ResultsView({ description }: { description?: string }) {
             <path d="M58 106h118a32 32 0 0 0 5-63.6A46 46 0 0 0 92 28a38 38 0 0 0-34 22.8A28 28 0 0 0 58 106Z" />
           </svg>
 
-          <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+          <div className="relative z-10 flex h-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-medium text-white/90">
                 Tổng lượng khí thải
@@ -201,12 +201,12 @@ export function ResultsView({ description }: { description?: string }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-48 sm:shrink-0">
               <select
                 aria-label="Lọc năm"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                className="h-9 rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
+                className="h-9 w-full rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
               >
                 <option value="">Các năm</option>
                 {(results?.availableYears ?? []).map((y) => (
@@ -220,7 +220,7 @@ export function ResultsView({ description }: { description?: string }) {
                 aria-label="Lọc cơ sở"
                 value={companyId}
                 onChange={(e) => setCompanyId(e.target.value)}
-                className="h-9 max-w-[190px] truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
+                className="h-9 w-full truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
               >
                 {companies.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -233,7 +233,7 @@ export function ResultsView({ description }: { description?: string }) {
                 aria-label="Lọc nguồn phát thải"
                 value={scopeId}
                 onChange={(e) => setScopeId(e.target.value)}
-                className="h-9 max-w-[190px] truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
+                className="h-9 w-full truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
               >
                 <option value="">Tất cả nguồn</option>
                 {(results?.filterScopes ?? []).map((s) => (
@@ -343,22 +343,22 @@ export function ResultsView({ description }: { description?: string }) {
                   )}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-brand-primary/30 bg-emerald-50/70 font-bold text-slate-900">
-                    <td colSpan={2} className="px-4 py-3.5 uppercase">
+                  <tr className="border-t-2 border-slate-300 bg-white font-bold text-slate-900">
+                    <td colSpan={2} className="px-4 py-3.5 text-center uppercase">
                       TỔNG LƯỢNG PHÁT THẢI
                     </td>
-                    <td className="px-4 py-3.5 text-right text-base tabular-nums text-brand-primary">
+                    <td className="px-4 py-3.5 text-right text-base tabular-nums text-slate-900">
                       {formatVnNumber(results?.totalEmissions ?? 0, 2)}
                     </td>
-                    <td className="px-4 py-3.5 text-right tabular-nums text-brand-primary">
+                    <td className="px-4 py-3.5 text-right tabular-nums text-slate-900">
                       100%
                     </td>
                   </tr>
-                  <tr className="bg-scope-absorption font-bold text-white">
-                    <td colSpan={2} className="px-4 py-3.5 uppercase">
+                  <tr className="border-t border-slate-200 bg-white font-bold text-slate-900">
+                    <td colSpan={2} className="px-4 py-3.5 text-center uppercase">
                       HẤP THỤ TỪ CÂY XANH
                     </td>
-                    <td className="px-4 py-3.5 text-right text-base tabular-nums text-white">
+                    <td className="px-4 py-3.5 text-right text-base tabular-nums text-slate-900">
                       {formatVnNumber(results?.greenAbsorption ?? 0, 2)}
                     </td>
                     <td className="px-4 py-3.5" />

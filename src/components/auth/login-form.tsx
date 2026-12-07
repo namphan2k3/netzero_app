@@ -167,11 +167,11 @@ export function LoginForm({
         <div className="flex-grow border-t border-white/30" />
       </div>
 
-      {/* Stacked full-width Google / Facebook / Đăng ký buttons matching app.netzero2050.vn */}
+      {/* Stacked full-width pill Google / Facebook / Đăng ký buttons matching app.netzero2050.vn */}
       <div className="space-y-2.5">
         <a
           href="/customer/auth/google"
-          className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
+          className="flex w-full items-center justify-center gap-3 rounded-full border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
           <Image
             src="/images/devicon_google.png"
@@ -186,7 +186,7 @@ export function LoginForm({
 
         <a
           href="/customer/auth/facebook"
-          className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
+          className="flex w-full items-center justify-center gap-3 rounded-full border border-white/40 bg-white/10 py-2.5 text-body-sub font-medium text-white transition hover:bg-white/20"
         >
           <Image
             src="/images/Facebook.png"

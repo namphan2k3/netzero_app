@@ -27,7 +27,7 @@ export default async function EditCompanyPage({
   }
 
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg={false}>
       <EditCompanyView company={entry.company} />
     </SaasShell>
   );

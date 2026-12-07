@@ -168,6 +168,7 @@ export function AdminArticlesView({
                   )}
                   <th className="w-32 px-3 py-3 text-center font-semibold">Thêm lúc</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Cập nhật</th>
+                  <th className="w-28 px-3 py-3 text-center font-semibold">Cập nhật cuối</th>
                   <th className="w-20 px-3 py-3 text-center font-semibold">Thứ tự</th>
                   {articleType === "news" && (
                     <th className="w-28 px-3 py-3 text-center font-semibold">
@@ -211,6 +212,9 @@ export function AdminArticlesView({
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(a.updated_at)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs font-medium text-slate-700">
+                      admin
                     </td>
                     <td className="px-3 py-2.5 text-center text-slate-700">{a.sort}</td>
                     {articleType === "news" && (

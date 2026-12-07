@@ -188,9 +188,9 @@ export const CATALOG_CONFIGS: Record<
       { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
     ],
     fields: [
-      { name: "year", label: "Năm", type: "number", required: true, placeholder: "2025" },
+      { name: "year", label: "Nhập năm", type: "number", required: true, placeholder: "2025" },
       { name: "value", label: "Giá trị", type: "number", required: true, step: "any", placeholder: "0.6592" },
-      { name: "sort", label: "Thứ tự", type: "number", placeholder: "0" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
     ],
   },
   emissions: {
@@ -309,9 +309,7 @@ export const CATALOG_CONFIGS: Record<
     ],
     fields: [
       { name: "name", label: "Tên quá trình", type: "text", required: true },
-      { name: "value", label: "Giá trị hệ số", type: "number", step: "any" },
-      { name: "process_type", label: "Phân loại (0: Thép, 1: Khác)", type: "number" },
-      { name: "sort", label: "Thứ tự", type: "number" },
+      { name: "sort", label: "Thứ tự", type: "number", required: true },
     ],
   },
   steels: {
@@ -332,7 +330,7 @@ export const CATALOG_CONFIGS: Record<
       { key: "status", label: "Trạng thái", align: "center", kind: "status" },
     ],
     parentFields: [
-      { name: "name", label: "Giai đoạn", type: "text", required: true, placeholder: "Nhập tên giai đoạn" },
+      { name: "name", label: "Tên hệ số phát thải QTSX thép", type: "text", required: true, placeholder: "Nhập tên giai đoạn" },
       { name: "sort", label: "Thứ tự", type: "number", required: true, placeholder: "0" },
       { name: "status", label: "Trạng thái", type: "status", required: true },
     ],

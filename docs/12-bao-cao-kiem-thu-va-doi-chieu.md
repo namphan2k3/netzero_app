@@ -126,3 +126,23 @@
 
 - **Lỗi HTTP 4xx/5xx / Console Error / Broken Images:** **0** trên toàn bộ 33 luồng kiểm tra live.
 
+---
+
+## 8. Đối chiếu trực tiếp 1:1 với Production gốc `https://app.netzero2050.vn/` & Nâng cấp RichTextBox (`2026-12-07`)
+
+Đã dùng 3 Browser Subagent đăng nhập đồng thời vào **web gốc `https://app.netzero2050.vn/`** (`admin / admin_cic` & `noreplymail.info68@gmail.com / 123456`) và **`http://localhost:3010`** (`DATA_SOURCE=db`), xử lý triệt để toàn bộ chênh lệch về bọc block/card, nền trang, RichTextBox, màu nút, số liệu KPI và hành vi:
+
+1. **Nâng cấp toàn diện `AdminRichTextEditor` (từ 10 nút → đầy đủ ~35 tính năng chuẩn CKEditor Full):** bổ sung `Mã HTML`, `Undo/Redo`, `Tìm & thay thế`, chọn `Định dạng (Normal / H1–H6 / Pre)`, `Font Family`, `Font Size (10px–48px)`, `Gạch chân / Gạch ngang / Chỉ số dưới (CO₂, CH₄) / Chỉ số trên (m², 10³) / Xóa định dạng`, `Màu chữ & Màu nền` (kèm bộ chọn màu tùy chỉnh), `Căn lề 4 hướng`, `Tăng/Giảm thụt lề`, `Blockquote`, `Link/Unlink`, bảng chèn ảnh 3 chức năng (`Tải ảnh lên trực tiếp`, `Thư viện ảnh`, `Alt/Width/Height/Căn lề`), `Tạo bảng tùy chọn Dòng × Cột`, `Đường kẻ ngang`, `Ký tự đặc biệt (CO₂, CH₄, N₂O, η, °C...)`, `Nhúng Iframe/YouTube an toàn`, `Show Blocks`, `Xem trước`, `In`, `Phóng to toàn màn hình` và bộ đếm từ/ký tự.
+2. **Bỏ bọc card/block thừa & đồng bộ nền trang Customer SaaS:**
+   - Bỏ khung trắng & khung cảnh báo hồng quanh mô tả + `Lưu ý:` trên toàn bộ 7 trang phạm vi/cây xanh (`scope-summary-banner.tsx`); căn giữa card KPI xanh với bộ lọc xếp dọc.
+   - Chuyển toàn bộ 5 trang `/tai-khoan*` về nền trắng trơn `bg-white` (không dùng nền rừng); khôi phục trình tải logo công ty & bố cục 1 cột ở `/tai-khoan/cap-nhat-cong-ty`.
+   - Khớp chính xác tổng KPI phạm vi tính cả bản ghi nháp (`nguon-co-dinh` = `5.016,11 tấn CO₂e`, `nguon-ro-ri` = `0,36 tấn CO₂e`), mặc định `Trạng thái = Bản nháp`, nút `Import`, tiêu đề `Phát thải (t CO₂e)`, sort đủ 10 cột, 3 icon thao tác (`Sửa`, `Tệp đính kèm`, `Xóa`).
+   - `/ket-qua-phat-thai`: 3 bộ lọc xếp dọc bên phải thẻ KPI, 2 dòng tổng kết `TỔNG LƯỢNG PHÁT THẢI` và `HẤP THỤ TỪ CÂY XANH` nền trắng chữ đậm căn giữa.
+   - `/customer/login`: khung trái kính mờ, bên phải trống thoáng trên ảnh banner, nút Google/Facebook bo tròn pill, số hotline `0866 059 659`; biểu đồ Dashboard dùng trục Y định dạng dấu chấm hàng nghìn chuẩn Việt Nam.
+3. **Đồng bộ 1:1 Admin Shell, Form & CMS:**
+   - Sidebar rộng `256px` giữ toàn bộ nhãn 1 dòng, nhóm mở rộng nền xanh + đường cây dọc + chấm tròn submenu; nút `Cập nhật`/`Sửa` chuẩn xanh đậm Bootstrap `#337AB7`; `/admin/login` nằm gọn 1 hàng, bỏ chọn sẵn `Ghi nhớ`.
+   - Bỏ bọc panel trắng ngoài ở `/admin/info/edit` (đặt thẳng lên nền `#F7F7F7`); `/admin/info` hiển thị đầy đủ icon & cả 2 số điện thoại (`0866 059 659 - 0332.26.86.26`).
+   - Tự sinh slug (`URL bài viết *`) khi nhập `Tên bài viết *` / `Tiêu đề SEO *`, thước SEO 5 vạch kèm `px / 580px`, bổ sung cột `Cập nhật cuối` ở bảng bài viết, sửa đường dẫn ảnh `http://localhost:8000/images/...`, sửa ảnh thumbnail `object-bottom` và hiển thị đầy đủ mô tả trên `/admin/scopes?id=1`, giữ đúng 2 trường ở `/admin/processes/[id]/edit`, định dạng dấu chấm thập phân (`1.6`, `2.7`) + mũi tên sort, mặc định `Show 10 entries` ở `/admin/customers`, bỏ thanh toolbar DataTables ở `/admin/annuals`.
+- **Xác minh lại trên live DB thật (`http://localhost:3010`, `DATA_SOURCE=db`):** **17/17 hạng mục PASS**, 0 lỗi console, 0 lỗi HTTP 4xx/5xx.
+
+

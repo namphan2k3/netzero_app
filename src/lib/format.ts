@@ -151,7 +151,7 @@ export function resolvePublicAssetUrl(raw: string | null | undefined): string {
   if (!trimmed) return "";
 
   const legacyHostMatch = trimmed.match(
-    /^https?:\/\/app\.netzero2050\.vn\/(?:public\/)?(images\/.+)$/i,
+    /^https?:\/\/(?:app\.netzero2050\.vn|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(?:public\/)?(images\/.+)$/i,
   );
   if (legacyHostMatch?.[1]) {
     const rel = legacyHostMatch[1].replace(/^\/+/, "");

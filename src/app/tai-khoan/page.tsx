@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function AccountProfilePage() {
   const shell = await getSaasShellContext();
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg={false}>
       <ProfileForm initialUser={shell.user} />
     </SaasShell>
   );

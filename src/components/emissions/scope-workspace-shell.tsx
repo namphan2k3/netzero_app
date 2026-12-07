@@ -63,7 +63,7 @@ export function ScopeWorkspaceShell({
   const [note, setNote] = useState("");
   const [documentPath, setDocumentPath] = useState<string | null>(null);
   const [documentFileName, setDocumentFileName] = useState<string | null>(null);
-  const [status, setStatus] = useState<0 | 1>(1);
+  const [status, setStatus] = useState<0 | 1>(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
@@ -341,7 +341,7 @@ export function ScopeWorkspaceShell({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Upload className="h-4 w-4" />
-                    Import Excel
+                    Import
                   </button>
                 </div>
               ) : null}

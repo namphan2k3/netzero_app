@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ArrowUpDown, Plus } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import {
@@ -377,12 +377,22 @@ export function AdminGroupedCatalogView({
               <thead>
                 <tr className="bg-emerald-600 text-white">
                   <th className="w-12 whitespace-nowrap px-3 py-3 text-center font-semibold">STT</th>
-                  <th className="w-40 whitespace-nowrap px-3 py-3 text-center font-semibold">{lbl.parentCol}</th>
+                  <th className="w-40 whitespace-nowrap px-3 py-3 text-center font-semibold">
+                    <span className="inline-flex items-center gap-1">{lbl.parentCol} <ArrowUpDown className="h-3 w-3 opacity-75" /></span>
+                  </th>
                   <th className="px-3 py-3 text-center font-semibold">{lbl.childCol}</th>
-                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Thứ tự</th>
-                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Thêm lúc</th>
-                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Cập nhật</th>
-                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Trạng thái</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">
+                    <span className="inline-flex items-center gap-1">Thứ tự <ArrowUpDown className="h-3 w-3 opacity-75" /></span>
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">
+                    <span className="inline-flex items-center gap-1">Thêm lúc <ArrowUpDown className="h-3 w-3 opacity-75" /></span>
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">
+                    <span className="inline-flex items-center gap-1">Cập nhật <ArrowUpDown className="h-3 w-3 opacity-75" /></span>
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">
+                    <span className="inline-flex items-center gap-1">Trạng thái <ArrowUpDown className="h-3 w-3 opacity-75" /></span>
+                  </th>
                   <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Hành động</th>
                 </tr>
               </thead>

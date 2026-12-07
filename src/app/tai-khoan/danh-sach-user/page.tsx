@@ -48,7 +48,7 @@ export default async function SubUsersPage() {
   }
 
   return (
-    <SaasShell context={shell}>
+    <SaasShell context={shell} withDashboardBg={false}>
       <SubUsersManager
         isParent={shell.user.isParent}
         canCreateAccounts={shell.user.canCreateAccounts}

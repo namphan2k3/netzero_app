@@ -16,22 +16,51 @@ const TYPE_META: Record<ArticleType, { path: string; label: string }> = {
   term: { path: "/admin/terms", label: "bài viết chính sách" },
 };
 
-function SeoBar({ count, max }: { count: number; max: number }) {
-  const pct = Math.min(100, Math.round((count / max) * 100));
-  const tone =
-    count === 0
-      ? "bg-slate-300"
-      : count <= max
-        ? "bg-admin-green"
-        : "bg-rose-500";
+function toVietnameseSlug(raw: string): string {
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function SeoBar({
+  count,
+  max,
+  maxPx = 580,
+}: {
+  count: number;
+  max: number;
+  maxPx?: number;
+}) {
+  const px = Math.round(count * (maxPx / max));
+  const filledSegments =
+    count === 0 ? 0 : Math.min(5, Math.max(1, Math.ceil((count / max) * 5)));
+  const overLimit = count > max;
   return (
-    <div className="mt-1 space-y-1">
-      <div className="h-1.5 w-full overflow-hidden rounded bg-slate-200">
-        <div className={`h-full transition-all ${tone}`} style={{ width: `${pct}%` }} />
+    <div className="mt-1.5 space-y-1">
+      <div className="flex items-center justify-between text-xs text-slate-500">
+        <span>
+          {count} / {max} ( {px} px / {maxPx}px )
+        </span>
       </div>
-      <p className="text-xs text-slate-500">
-        {count}/{max} ký tự
-      </p>
+      <div className="grid grid-cols-5 gap-1">
+        {[1, 2, 3, 4, 5].map((seg) => (
+          <div
+            key={seg}
+            className={`h-1.5 rounded-sm ${
+              seg <= filledSegments
+                ? overLimit
+                  ? "bg-rose-500"
+                  : "bg-admin-green"
+                : "bg-slate-200"
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -60,6 +89,7 @@ export function AdminArticleFormView({
   const [content, setContent] = useState(initialArticle?.content ?? "");
   const [seoTitle, setSeoTitle] = useState(initialArticle?.seo_title ?? "");
   const [slug, setSlug] = useState(initialArticle?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(initialArticle?.slug));
   const [summary, setSummary] = useState(
     initialArticle?.summary ?? initialArticle?.seo_description ?? "",
   );
@@ -154,7 +184,13 @@ export function AdminArticleFormView({
                 type="text"
                 required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setTitle(next);
+                  if (mode === "create" && !slugTouched) {
+                    setSlug(toVietnameseSlug(next));
+                  }
+                }}
                 className="w-full rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-admin-green"
               />
             </div>
@@ -263,7 +299,13 @@ export function AdminArticleFormView({
                 type="text"
                 required
                 value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSeoTitle(next);
+                  if (mode === "create" && !slugTouched) {
+                    setSlug(toVietnameseSlug(next));
+                  }
+                }}
                 className="w-full rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-admin-green"
               />
               <SeoBar count={seoTitle.length} max={60} />
@@ -280,7 +322,10 @@ export function AdminArticleFormView({
                 type="text"
                 required
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setSlugTouched(true);
+                }}
                 placeholder="tu-dong-hoac-nhap-duong-dan"
                 className="w-full rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-admin-green"
               />
