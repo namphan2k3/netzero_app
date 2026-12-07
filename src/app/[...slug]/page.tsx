@@ -4,23 +4,41 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { cmsService } from "@/features/cms/service";
 import { sanitizeArticleHtml } from "@/features/articles/sanitize";
+import { buildPageMetadata, stripHtmlToMetaDescription } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 interface CatchAllPageProps {
   params: { slug: string[] };
+  searchParams?: Record<string, string | string[] | undefined>;
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: CatchAllPageProps): Promise<Metadata> {
   const joined = (params.slug ?? []).join("/");
   const page = await cmsService.findPublishedPageBySlug(joined);
-  if (!page) return { title: "Không tìm thấy trang" };
-  return {
-    title: page.seo_title?.trim() || page.title,
-    description: page.summary?.trim() || undefined,
-  };
+  if (!page) {
+    return buildPageMetadata({
+      path: `/${joined}`,
+      title: "Không tìm thấy trang",
+      description: "Đường dẫn bạn truy cập không tồn tại.",
+      forceNoIndex: true,
+    });
+  }
+  const title = page.seo_title?.trim() || page.title;
+  const description =
+    page.summary?.trim() ||
+    stripHtmlToMetaDescription(page.content) ||
+    `${page.title} – Hệ thống kiểm kê khí nhà kính Net Zero.`;
+  return buildPageMetadata({
+    path: `/${page.slug.replace(/^\/+/, "")}`,
+    title,
+    description,
+    absoluteTitle: Boolean(page.seo_title?.trim()),
+    searchParams,
+  });
 }
 
 export default async function CmsCatchAllPage({ params }: CatchAllPageProps) {

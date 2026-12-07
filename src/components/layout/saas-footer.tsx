@@ -5,11 +5,17 @@ import { siteConfig } from "@/config/site";
 interface SaasFooterProps {
   organization?: string;
   logoUrl?: string;
+  termHref?: string;
+  termLabel?: string;
+  termExternal?: boolean;
 }
 
 export function SaasFooter({
   organization = siteConfig.organization,
   logoUrl = "/images/logo-cic.png",
+  termHref = "/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website-507",
+  termLabel = "Chính sách sử dụng và bảo mật thông tin",
+  termExternal = false,
 }: SaasFooterProps) {
   const cleanedOrg = organization.trim().replace(/[·|\s]+$/, "").trim();
   const footerText = /^sản phẩm này của/i.test(cleanedOrg)
@@ -30,13 +36,24 @@ export function SaasFooter({
         />
         <span>{footerText}</span>
         <span className="text-slate-400">|</span>
-        <Link
-          href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
-          prefetch={false}
-          className="font-medium text-slate-800 hover:text-brand-primary hover:underline"
-        >
-          Chính sách sử dụng và bảo mật thông tin
-        </Link>
+        {termExternal ? (
+          <a
+            href={termHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-slate-800 hover:text-brand-primary hover:underline"
+          >
+            {termLabel}
+          </a>
+        ) : (
+          <Link
+            href={termHref}
+            prefetch={false}
+            className="font-medium text-slate-800 hover:text-brand-primary hover:underline"
+          >
+            {termLabel}
+          </Link>
+        )}
       </div>
     </footer>
   );

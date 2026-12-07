@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { articlesService } from "@/features/articles/service";
 import { companiesService } from "@/features/companies/service";
+import { buildArticleHref } from "@/lib/article-url";
 import {
   AuthGuardError,
   requireCustomerSession,
@@ -27,6 +28,7 @@ export interface SaasShellUser {
 
 export interface SaasShellNewsItem {
   id: string;
+  legacyId?: number | null;
   title: string;
   slug: string;
   summary: string | null;
@@ -40,6 +42,7 @@ export interface SaasShellNewsItem {
 
 export interface SaasShellGuideItem {
   id: string;
+  legacyId?: number | null;
   title: string;
   slug: string;
 }
@@ -54,17 +57,39 @@ export interface SaasShellContext {
   latestNews: SaasShellNewsItem[];
   guides: SaasShellGuideItem[];
   unreadCount: number;
+  termLink?: {
+    title: string;
+    href: string;
+    external: boolean;
+  };
   branding: PublicSiteBranding;
 }
 
 export async function getSaasShellContext(): Promise<SaasShellContext> {
   try {
     const { customer } = await requireCustomerSession();
-    const [memberships, headerFeed, branding] = await Promise.all([
+    const [memberships, headerFeed, branding, activeTerm] = await Promise.all([
       companiesService.listForCustomer(customer.id),
       articlesService.getHeaderFeed(customer.id),
       getPublicSiteBranding(),
+      articlesService.getActiveTerm().catch(() => null),
     ]);
+
+    const termExternal = Boolean(
+      activeTerm &&
+        !activeTerm.content?.trim() &&
+        activeTerm.external_link &&
+        /^https?:\/\//i.test(activeTerm.external_link),
+    );
+    const termLink = {
+      title: activeTerm?.title || "Chính sách sử dụng và bảo mật thông tin",
+      href: activeTerm
+        ? termExternal
+          ? activeTerm.external_link!
+          : buildArticleHref(activeTerm)
+        : "/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website-507",
+      external: termExternal,
+    };
 
     return {
       user: {
@@ -88,6 +113,7 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
       latestNews: headerFeed.latestNews,
       guides: headerFeed.guides,
       unreadCount: headerFeed.unreadCount,
+      termLink,
       branding,
     };
   } catch (err) {

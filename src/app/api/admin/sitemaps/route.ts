@@ -7,6 +7,7 @@ import {
   saveUploadedSitemap,
 } from "@/features/cms/sitemap-store";
 import { handleApiError } from "@/lib/api-response";
+import { buildArticleHref } from "@/lib/article-url";
 import { requireAdminSession } from "@/lib/auth/tenant-guard";
 import { env } from "@/lib/env";
 import { createRequestId } from "@/lib/logger";
@@ -54,6 +55,27 @@ export async function GET(request: Request) {
         priority: "1.0",
       },
       {
+        url: `${baseUrl}/customer/login`,
+        label: "Đăng nhập tài khoản",
+        group: "core",
+        lastModified: now,
+        priority: "0.9",
+      },
+      {
+        url: `${baseUrl}/customer/register`,
+        label: "Đăng ký tài khoản",
+        group: "core",
+        lastModified: now,
+        priority: "0.8",
+      },
+      {
+        url: `${baseUrl}/customer/forget-password`,
+        label: "Quên mật khẩu",
+        group: "core",
+        lastModified: now,
+        priority: "0.5",
+      },
+      {
         url: `${baseUrl}/tin-tuc`,
         label: "Danh sách Tin tức & Bài viết",
         group: "core",
@@ -70,7 +92,7 @@ export async function GET(request: Request) {
           priority: "0.8",
         })),
       ...articles.map((a) => ({
-        url: `${baseUrl}/bai-viet/${a.slug}`,
+        url: `${baseUrl}${buildArticleHref(a)}`,
         label: a.title,
         group: a.article_type,
         lastModified: a.updated_at,

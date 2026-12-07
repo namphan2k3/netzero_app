@@ -3,14 +3,26 @@ import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { emissionsService } from "@/features/emissions/service";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Bảng tóm tắt kiểm kê khí nhà kính",
-  description:
-    "Tổng quan phát thải Phạm vi 1, Phạm vi 2, Phạm vi 3, biểu đồ xu hướng theo tháng/năm và nhật ký hoạt động kiểm kê.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/",
+    pageSlugOverride: "tinh-toan-phat-thai-nha-kinh",
+    title: (siteName) =>
+      `${siteName} – Hệ Thống Tính Toán Phát Thải Khí Nhà Kính Chính Xác`,
+    description: (siteName) =>
+      `${siteName} giúp doanh nghiệp theo dõi, tính toán và quản lý lượng khí nhà kính phát thải một cách hiệu quả. Hướng tới phát triển bền vững và giảm thiểu tác động môi trường.`,
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function DashboardPage() {
   const shell = await getSaasShellContext();

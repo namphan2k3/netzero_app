@@ -20,6 +20,9 @@ export interface PublicSiteBranding {
   website: string;
   landingUrl: string;
   copyrightText: string;
+  logoUrl: string;
+  faviconUrl: string;
+  setIndex: boolean;
   logoCicUrl: string;
   logoAppUrl: string;
   logoFooterUrl: string;
@@ -99,6 +102,15 @@ export async function getPublicSiteBranding(): Promise<PublicSiteBranding> {
     website: social.company?.trim() || siteConfig.contact.website,
     landingUrl: social.website?.trim() || siteConfig.defaultUrl,
     copyrightText: rawCopyright,
+    logoUrl: resolveSafePublicImage(
+      settings?.logo_url,
+      "/images/logo-app-green.png",
+    ),
+    faviconUrl: resolveSafePublicImage(
+      settings?.logo_top_url,
+      "/images/favicon.png",
+    ),
+    setIndex: social.set_index !== "0",
     logoCicUrl: resolveSafePublicImage(
       settings?.logo_cic_url,
       "/images/logo-cic-orange.png",

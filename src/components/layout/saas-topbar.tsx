@@ -13,6 +13,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import { buildArticleHref } from "@/lib/article-url";
 import { resolvePublicAssetUrl } from "@/lib/format";
 import type {
   SaasShellGuideItem,
@@ -163,7 +164,7 @@ export function SaasTopbar({
                     return (
                       <Link
                         key={`${news.id}-${idx}`}
-                        href={`/bai-viet/${news.slug}`}
+                        href={buildArticleHref(news)}
                         prefetch={false}
                         className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
                       >
@@ -291,7 +292,7 @@ export function SaasTopbar({
                           </a>
                         ) : (
                           <Link
-                            href={`/bai-viet/${item.slug}`}
+                            href={buildArticleHref(item)}
                             prefetch={false}
                             onClick={() => setOpenMenu(null)}
                             className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
@@ -358,7 +359,7 @@ export function SaasTopbar({
                   guides.map((g) => (
                     <li key={g.id}>
                       <Link
-                        href={`/bai-viet/${g.slug}`}
+                        href={buildArticleHref(g)}
                         prefetch={false}
                         onClick={() => setOpenMenu(null)}
                         className="block rounded-lg px-2 py-2 text-caption-min font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-primary"

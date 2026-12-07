@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cập nhật Năng lượng hơi",
-  description: "Chỉnh sửa bản ghi phát thải gián tiếp từ năng lượng hơi.",
-};
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: `/pham-vi-2/phat-thai-gian-tiep-hoi/cap-nhat/${params.id}`,
+    scopeName: "Phát thải gián tiếp - Hơi",
+    isUpdate: true,
+    searchParams,
+  });
+}
 
 export default async function EditSteamPage({
   params,

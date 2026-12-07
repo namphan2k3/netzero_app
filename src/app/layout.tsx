@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
-import { siteConfig } from "@/config/site";
+import { getPublicSiteBranding } from "@/lib/public-site-settings";
+import {
+  buildRobotsDirective,
+  resolveCanonicalBaseUrl,
+} from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -11,14 +15,50 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${siteConfig.name} – ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  metadataBase: new URL(siteConfig.defaultUrl),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getPublicSiteBranding().catch(() => ({
+    siteName: "Net Zero",
+    logoUrl: "/images/logo-app-green.png",
+    faviconUrl: "/images/favicon.png",
+    setIndex: true,
+  }));
+  const siteName = branding.siteName || "Net Zero";
+  const baseUrl = resolveCanonicalBaseUrl();
+  const defaultTitle = `${siteName} – Hệ Thống Tính Toán Phát Thải Khí Nhà Kính Chính Xác`;
+  const defaultDesc = `${siteName} giúp doanh nghiệp theo dõi, tính toán và quản lý lượng khí nhà kính phát thải một cách hiệu quả. Hướng tới phát triển bền vững và giảm thiểu tác động môi trường.`;
+  const ogImageUrl = /^https?:\/\//i.test(branding.logoUrl)
+    ? branding.logoUrl
+    : `${baseUrl}${branding.logoUrl.startsWith("/") ? "" : "/"}${branding.logoUrl}`;
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${siteName}`,
+    },
+    description: defaultDesc,
+    authors: [{ name: siteName }],
+    robots: buildRobotsDirective({ setIndex: branding.setIndex }),
+    openGraph: {
+      siteName: defaultTitle,
+      type: "website",
+      locale: "vi_VN",
+      title: defaultTitle,
+      description: defaultDesc,
+      images: [{ url: ogImageUrl, alt: defaultTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description: defaultDesc,
+      images: [ogImageUrl],
+    },
+    icons: {
+      icon: branding.faviconUrl || "/images/favicon.png",
+      shortcut: branding.faviconUrl || "/images/favicon.png",
+    },
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

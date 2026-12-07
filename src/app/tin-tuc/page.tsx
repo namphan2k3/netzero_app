@@ -2,14 +2,23 @@ import type { Metadata } from "next";
 import { NewsListView } from "@/components/articles/news-list-view";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Danh sách tin tức",
-  description:
-    "Cập nhật tin tức mới nhất về kiểm kê khí nhà kính, trung hòa carbon và phát triển bền vững từ CIC NetZero.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/tin-tuc",
+    title: (siteName) => `Danh sách tin tức | ${siteName}`,
+    description: "Danh sách tin tức",
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function NewsPage() {
   const shell = await getSaasShellContext();

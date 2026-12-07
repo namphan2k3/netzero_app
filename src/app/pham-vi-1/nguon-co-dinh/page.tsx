@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Phạm vi 1 – Nguồn cố định",
-  description:
-    "Tính toán và kiểm kê phát thải khí nhà kính từ các nguồn đốt cố định (Phạm vi 1) theo tiêu chuẩn IPCC 2006 / ISO 14064-1.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: "/pham-vi-1/nguon-co-dinh",
+    scopeName: "Nguồn cố định",
+    searchParams,
+  });
+}
 
 export default async function FixedCombustionPage() {
   const shell = await getSaasShellContext();

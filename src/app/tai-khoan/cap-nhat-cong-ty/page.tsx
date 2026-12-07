@@ -4,12 +4,24 @@ import { EditCompanyView } from "@/components/account/edit-company-view";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { companiesService } from "@/features/companies/service";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cập nhật thông tin công ty",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/tai-khoan/cap-nhat-cong-ty",
+    title: (siteName) => `Cập nhật Công Ty | Hệ Thống ${siteName}`,
+    description:
+      "Chỉnh sửa thông tin doanh nghiệp phục vụ cho việc tính toán phát thải khí nhà kính chính xác và hiệu quả.",
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function EditCompanyPage({
   searchParams,

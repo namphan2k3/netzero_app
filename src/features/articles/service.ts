@@ -33,6 +33,7 @@ function safeRevalidateArticles(ctx?: { requestId?: string; actorId?: string }) 
 
 export interface HeaderNewsItem {
   id: string;
+  legacyId: number | null;
   title: string;
   slug: string;
   summary: string | null;
@@ -47,6 +48,7 @@ export interface HeaderNewsItem {
 export interface PaginatedArticlesResult {
   items: Array<{
     id: string;
+    legacyId: number | null;
     title: string;
     slug: string;
     summary: string | null;
@@ -200,6 +202,7 @@ export const articlesService = {
     return {
       items: all.slice(startIdx, startIdx + pageSize).map((a) => ({
         id: a.id,
+        legacyId: a.legacy_id ?? null,
         title: a.title,
         slug: a.slug,
         summary: a.summary,
@@ -246,6 +249,7 @@ export const articlesService = {
     return {
       article: {
         id: article.id,
+        legacyId: article.legacy_id ?? null,
         title: article.title,
         slug: article.slug,
         summary: article.summary,
@@ -268,9 +272,18 @@ export const articlesService = {
     await getArticleRepo().markAsRead(customerId, articleId);
   },
 
+  async getActiveTerm(): Promise<ArticleEntity | null> {
+    const terms = await getArticleRepo().listPublished({ articleType: "term" });
+    if (terms.length === 0) return null;
+    const sorted = [...terms].sort(
+      (a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at),
+    );
+    return sorted[0] ?? null;
+  },
+
   async getHeaderFeed(customerId: string): Promise<{
     latestNews: HeaderNewsItem[];
-    guides: Array<{ id: string; title: string; slug: string }>;
+    guides: Array<{ id: string; legacyId: number | null; title: string; slug: string }>;
     unreadCount: number;
   }> {
     const [allPublished, readIds] = await Promise.all([
@@ -287,6 +300,7 @@ export const articlesService = {
     );
     const latestNews: HeaderNewsItem[] = sortedNews.slice(0, 15).map((a) => ({
       id: a.id,
+      legacyId: a.legacy_id ?? null,
       title: a.title,
       slug: a.slug,
       summary: a.summary,
@@ -304,6 +318,7 @@ export const articlesService = {
       latestNews,
       guides: guideItems.map((g) => ({
         id: g.id,
+        legacyId: g.legacy_id ?? null,
         title: g.title,
         slug: g.slug,
       })),

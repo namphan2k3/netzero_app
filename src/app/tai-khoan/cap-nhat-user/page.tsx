@@ -5,12 +5,23 @@ import { SaasShell } from "@/components/layout/saas-shell";
 import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cập nhật thông tin khách hàng",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/tai-khoan/cap-nhat-user",
+    title: (siteName) => `Cập Nhật Thông Tin Tài Khoản | Hệ Thống ${siteName}`,
+    description: (siteName) => `Cập nhật thông tin tài khoản trong hệ thống ${siteName}`,
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function EditSubUserPage({
   searchParams,

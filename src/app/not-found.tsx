@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Không tìm thấy trang (404)",
-  description: "Đường dẫn bạn truy cập không tồn tại trên hệ thống CIC NetZero.",
+  description: "Đường dẫn bạn truy cập không tồn tại trên hệ thống Net Zero.",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function NotFoundPage() {

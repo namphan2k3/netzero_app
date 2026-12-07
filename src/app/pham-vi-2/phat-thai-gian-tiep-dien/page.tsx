@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Phạm vi 2 – Phát thải gián tiếp Điện",
-  description:
-    "Tính toán phát thải khí nhà kính gián tiếp từ tiêu thụ điện lưới (Phạm vi 2) theo hệ số phát thải hằng năm.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: "/pham-vi-2/phat-thai-gian-tiep-dien",
+    scopeName: "Phát thải gián tiếp - Điện",
+    searchParams,
+  });
+}
 
 export default async function ElectricityPage() {
   const shell = await getSaasShellContext();

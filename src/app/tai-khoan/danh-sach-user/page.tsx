@@ -7,14 +7,24 @@ import { SaasShell } from "@/components/layout/saas-shell";
 import { companiesService } from "@/features/companies/service";
 import { customersService } from "@/features/customers/service";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Quản lý tài khoản con",
-  description:
-    "Khởi tạo và phân quyền 5 thao tác (Xem, Thêm, Sửa, Xoá, Export) cho tài khoản nhân sự doanh nghiệp.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/tai-khoan/danh-sach-user",
+    title: (siteName) => `Quản Lý Tài Khoản Khách Hàng | Hệ Thống ${siteName}`,
+    description:
+      "Cập nhật thông tin cá nhân, đổi mật khẩu và thiết lập bảo mật tài khoản khách hàng trong hệ thống Net Zero để đảm bảo an toàn và quản lý hiệu quả dữ liệu phát thải.",
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function SubUsersPage() {
   const shell = await getSaasShellContext();

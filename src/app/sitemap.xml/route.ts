@@ -1,6 +1,7 @@
 import { articlesService } from "@/features/articles/service";
 import { cmsService } from "@/features/cms/service";
 import { getUploadedSitemap } from "@/features/cms/sitemap-store";
+import { buildArticleHref } from "@/lib/article-url";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,9 @@ export async function GET(request: Request) {
   const now = new Date().toISOString();
   const urls: Array<{ loc: string; lastmod: string; priority: string }> = [
     { loc: `${baseUrl}/`, lastmod: now, priority: "1.0" },
+    { loc: `${baseUrl}/customer/login`, lastmod: now, priority: "0.9" },
+    { loc: `${baseUrl}/customer/register`, lastmod: now, priority: "0.8" },
+    { loc: `${baseUrl}/customer/forget-password`, lastmod: now, priority: "0.5" },
     { loc: `${baseUrl}/tin-tuc`, lastmod: now, priority: "0.9" },
     ...pages
       .filter((p) => p.status === 1)
@@ -52,7 +56,7 @@ export async function GET(request: Request) {
         priority: "0.8",
       })),
     ...articles.map((a) => ({
-      loc: `${baseUrl}/bai-viet/${a.slug}`,
+      loc: `${baseUrl}${buildArticleHref(a)}`,
       lastmod: a.updated_at,
       priority: a.article_type === "news" ? "0.7" : "0.6",
     })),

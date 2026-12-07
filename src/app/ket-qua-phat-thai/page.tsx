@@ -4,14 +4,24 @@ import { ResultsView } from "@/components/results/results-view";
 import { masterDataService } from "@/features/master-data/service";
 import { decodeHtmlToText } from "@/lib/format";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Kết quả phát thải",
-  description:
-    "Bảng tổng hợp kết quả kiểm kê phát thải khí nhà kính theo Phạm vi 1, Phạm vi 2, Phạm vi 3 và hấp thụ từ cây xanh.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/ket-qua-phat-thai",
+    title: (siteName) => `Kết Quả Tính Toán Phát Thải – ${siteName}`,
+    description: (siteName) =>
+      `Xem chi tiết kết quả tính toán lượng phát thải khí nhà kính từ các nguồn trong hệ thống ${siteName}. Phân tích, đánh giá và xuất báo cáo dễ dàng, chính xác.`,
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function ResultsPage() {
   const [shell, bundle] = await Promise.all([

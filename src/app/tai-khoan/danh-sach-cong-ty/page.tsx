@@ -3,14 +3,24 @@ import { CompaniesManager } from "@/components/account/companies-manager";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { companiesService } from "@/features/companies/service";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Danh sách cơ sở",
-  description:
-    "Quản lý danh sách công ty, nhà máy và cơ sở sản xuất trực thuộc doanh nghiệp trên CIC NetZero.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildPageMetadata({
+    path: "/tai-khoan/danh-sach-cong-ty",
+    title: (siteName) => `Quản Lý Danh Sách Cơ Sở | Hệ Thống ${siteName}`,
+    description: (siteName) =>
+      `Xem và quản lý danh sách cơ sở của bạn trong hệ thống ${siteName}. Thêm, chỉnh sửa, hoặc theo dõi thông tin doanh nghiệp phục vụ cho việc tính toán phát thải khí nhà kính chính xác và hiệu quả.`,
+    absoluteTitle: true,
+    searchParams,
+  });
+}
 
 export default async function CompaniesPage() {
   const shell = await getSaasShellContext();

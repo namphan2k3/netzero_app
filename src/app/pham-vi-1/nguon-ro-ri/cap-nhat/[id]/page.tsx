@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cập nhật Nguồn rò rỉ",
-  description: "Chỉnh sửa bản ghi kiểm kê phát thải từ nguồn rò rỉ.",
-};
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: `/pham-vi-1/nguon-ro-ri/cap-nhat/${params.id}`,
+    scopeName: "Nguồn rò rỉ",
+    isUpdate: true,
+    searchParams,
+  });
+}
 
 export default async function EditLeakSourcesPage({
   params,

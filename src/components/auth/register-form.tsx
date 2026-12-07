@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
-export function RegisterForm() {
+const DEFAULT_TERM_HREF =
+  "/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website-507";
+
+export function RegisterForm({
+  termHref = DEFAULT_TERM_HREF,
+}: {
+  termHref?: string;
+} = {}) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -191,7 +198,7 @@ export function RegisterForm() {
           <span>
             Tôi đồng ý với các mục và chính sách dưới đây{" "}
             <a
-              href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
+              href={termHref}
               target="_blank"
               rel="noreferrer"
               className="font-semibold text-emerald-300 underline hover:text-emerald-200"
@@ -200,7 +207,7 @@ export function RegisterForm() {
             </a>{" "}
             và{" "}
             <a
-              href="/bai-viet/chinh-sach-su-dung-va-bao-mat-thong-tin-tren-website"
+              href={termHref}
               target="_blank"
               rel="noreferrer"
               className="font-semibold text-emerald-300 underline hover:text-emerald-200"

@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Phạm vi 2 – Phát thải gián tiếp Hơi",
-  description:
-    "Tính toán phát thải khí nhà kính gián tiếp từ mua năng lượng hơi theo áp suất, enthalpy và hiệu suất lò hơi.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: "/pham-vi-2/phat-thai-gian-tiep-hoi",
+    scopeName: "Phát thải gián tiếp - Hơi",
+    searchParams,
+  });
+}
 
 export default async function SteamPage() {
   const shell = await getSaasShellContext();

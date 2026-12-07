@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
+import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cập nhật Hấp thụ từ cây xanh",
-  description: "Chỉnh sửa bản ghi hấp thụ CO₂ từ hệ thống cây xanh.",
-};
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams?: Record<string, string | string[] | undefined>;
+}): Promise<Metadata> {
+  return buildScopePageMetadata({
+    path: `/hap-thu-tu-cay-xanh/cap-nhat/${params.id}`,
+    scopeName: "Hấp thụ từ cây xanh",
+    isUpdate: true,
+    searchParams,
+  });
+}
 
 export default async function EditGreenTreePage({
   params,

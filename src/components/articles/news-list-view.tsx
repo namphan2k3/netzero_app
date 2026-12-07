@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Clock, ExternalLink, Search } from "lucide-react";
+import { buildArticleHref } from "@/lib/article-url";
 
 interface NewsItem {
   id: string;
+  legacyId?: number | null;
   title: string;
   slug: string;
   summary: string | null;
@@ -180,7 +182,7 @@ export function NewsListView() {
               return (
                 <Link
                   key={item.id}
-                  href={`/bai-viet/${encodeURIComponent(item.slug)}`}
+                  href={buildArticleHref(item)}
                   className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
                 >
                   {cardBody}
