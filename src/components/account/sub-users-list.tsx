@@ -31,14 +31,6 @@ interface SubUsersListProps {
 }
 
 export function SubUsersList({ items, onDelete }: SubUsersListProps) {
-  if (items.length === 0) {
-    return (
-      <div className="py-10 text-center text-body-sub text-slate-500">
-        Chưa có tài khoản khách hàng nào được tạo.
-      </div>
-    );
-  }
-
   return (
     <>
       {/* Desktop Table matching users.blade.php exact columns */}
@@ -54,7 +46,14 @@ export function SubUsersList({ items, onDelete }: SubUsersListProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-caption-pill text-slate-800">
-            {items.map((item, idx) => (
+            {items.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-5 py-8 text-center text-body-sub text-slate-500">
+                  Chưa có bản ghi nào!
+                </td>
+              </tr>
+            ) : (
+              items.map((item, idx) => (
               <tr
                 key={item.id}
                 className={idx % 2 === 1 ? "bg-slate-50/50" : "bg-white"}
@@ -118,14 +117,20 @@ export function SubUsersList({ items, onDelete }: SubUsersListProps) {
                   </div>
                 </td>
               </tr>
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>
 
       {/* Mobile Stacked Cards */}
       <div className="space-y-3 p-4 lg:hidden">
-        {items.map((item) => (
+        {items.length === 0 ? (
+          <p className="py-6 text-center text-body-sub text-slate-500">
+            Chưa có bản ghi nào!
+          </p>
+        ) : (
+          items.map((item) => (
           <article
             key={item.id}
             className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
@@ -168,7 +173,8 @@ export function SubUsersList({ items, onDelete }: SubUsersListProps) {
               </button>
             </div>
           </article>
-        ))}
+          ))
+        )}
       </div>
     </>
   );

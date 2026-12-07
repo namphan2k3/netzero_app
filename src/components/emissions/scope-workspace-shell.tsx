@@ -31,10 +31,14 @@ interface ScopeWorkspaceShellProps {
 }
 
 function getDefaultDates() {
-  const year = new Date().getFullYear();
+  const now = new Date();
+  const year = now.getFullYear();
+  const monthIdx = now.getMonth();
+  const mm = String(monthIdx + 1).padStart(2, "0");
+  const lastDay = String(new Date(year, monthIdx + 1, 0).getDate()).padStart(2, "0");
   return {
-    startDate: `${year}-01-01`,
-    endDate: `${year}-12-31`,
+    startDate: `${year}-${mm}-01`,
+    endDate: `${year}-${mm}-${lastDay}`,
   };
 }
 

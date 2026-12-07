@@ -222,7 +222,7 @@ export function InventoryTable({
       </div>
 
       {/* Desktop Table (zero overlapping columns - Bug #1 & #4 fixed) */}
-      <div className="hidden overflow-x-auto lg:block">
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100 text-sm font-semibold text-brand-lime">
@@ -322,7 +322,7 @@ export function InventoryTable({
                           <span className="line-clamp-2">{row.emissionName}</span>
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums text-slate-700">
-                          {formatVnNumber(row.amount, 3)}
+                          {formatVnNumber(row.amount, 5)}
                         </td>
                         <td className="whitespace-nowrap px-3 py-3 text-slate-700">
                           {row.unit ?? "—"}

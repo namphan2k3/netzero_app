@@ -105,18 +105,18 @@ export function AdminChangePasswordModal({
 
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
             <button
-              type="button"
-              onClick={onClose}
-              className="rounded border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Đóng
-            </button>
-            <button
               type="submit"
               disabled={saving}
               className="nz-btn-green px-4 py-1.5 text-sm font-semibold disabled:opacity-60"
             >
               {saving ? "Đang cập nhật..." : "Cập nhật"}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Đóng
             </button>
           </div>
         </form>

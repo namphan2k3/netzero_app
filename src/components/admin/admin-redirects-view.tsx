@@ -154,6 +154,7 @@ export function AdminRedirectsView() {
                   <th className="px-3 py-3 text-center font-semibold">Link thay thế</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Thêm lúc</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Cập nhật</th>
+                  <th className="w-28 px-3 py-3 text-center font-semibold">Cập nhật cuối</th>
                   <th className="w-20 px-3 py-3 text-center font-semibold">Sắp xếp</th>
                   <th className="w-28 px-3 py-3 text-center font-semibold">Trạng thái</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Hành động</th>
@@ -162,7 +163,7 @@ export function AdminRedirectsView() {
               <tbody>
                 {pagedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-3 py-10 text-center text-slate-500">
+                    <td colSpan={9} className="px-3 py-10 text-center text-slate-500">
                       Không có dữ liệu nào.
                     </td>
                   </tr>
@@ -179,6 +180,9 @@ export function AdminRedirectsView() {
                       </td>
                       <td className="px-3 py-2.5 text-center text-xs text-slate-600">
                         {formatDateTime(r.updated_at)}
+                      </td>
+                      <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                        admin
                       </td>
                       <td className="px-3 py-2.5 text-center text-slate-700">{r.sort}</td>
                       <td className="px-3 py-2.5 text-center">

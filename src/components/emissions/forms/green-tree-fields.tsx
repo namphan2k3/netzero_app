@@ -23,7 +23,6 @@ interface GreenTreeFieldsProps {
 }
 
 export function GreenTreeFields({
-  options,
   state,
   editMode,
   onChange,
@@ -155,7 +154,7 @@ export function GreenTreeFields({
                 ...state.rows,
                 {
                   treeName: "",
-                  treeAge: options.treeAges[0] ?? "1",
+                  treeAge: "",
                   treeCount: "",
                   treeType: "hard_wood",
                   growthRate: "M",

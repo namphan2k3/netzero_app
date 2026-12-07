@@ -49,6 +49,7 @@ export async function GET() {
       const custCompanies = companiesByCustomer.get(cust.id) ?? [];
       const subUsers = (childrenByParent.get(cust.id) ?? []).map((sub) => ({
         id: sub.id,
+        username: sub.username,
         full_name: sub.full_name,
         email: sub.email,
         status: sub.status,

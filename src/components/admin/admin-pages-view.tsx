@@ -157,6 +157,7 @@ export function AdminPagesView() {
                   <th className="px-3 py-3 text-center font-semibold">Meta description</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Thêm lúc</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Cập nhật</th>
+                  <th className="w-28 px-3 py-3 text-center font-semibold">Cập nhật cuối</th>
                   <th className="w-28 px-3 py-3 text-center font-semibold">Trạng thái</th>
                   <th className="w-32 px-3 py-3 text-center font-semibold">Hành động</th>
                 </tr>
@@ -180,6 +181,9 @@ export function AdminPagesView() {
                     </td>
                     <td className="px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(p.updated_at)}
+                    </td>
+                    <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                      admin
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <span

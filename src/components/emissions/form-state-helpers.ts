@@ -43,7 +43,6 @@ export function createInitialScopeStates(
   const firstXlntParent = options.leakageParents[0];
   const firstFurnaceId = options.steelFurnaces[0]?.id ?? "";
   const firstAnnualId = options.annuals[0]?.id ?? "";
-  const firstTreeAge = options.treeAges[0] ?? "1";
 
   const rec = editData?.record;
   const detail = editData?.details?.[0]?.payload ?? {};
@@ -174,9 +173,10 @@ export function createInitialScopeStates(
     rows: [
       {
         treeName: rec?.tree_name ?? "",
-        treeAge: rec?.tree_age !== null && rec?.tree_age !== undefined
-          ? String(rec.tree_age)
-          : firstTreeAge,
+        treeAge:
+          rec?.tree_age !== null && rec?.tree_age !== undefined
+            ? String(rec.tree_age)
+            : "",
         treeCount: asStr(rec?.amount),
         treeType:
           rec?.tree_type === "coniferous" ? "coniferous" : "hard_wood",

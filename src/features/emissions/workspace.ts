@@ -247,31 +247,17 @@ export function buildScopeWorkspaceData(params: {
     Array<{ id: string; name: string; defaultHeat: number | null }>
   > = {};
 
+  const allActiveFuels = bundle.fuels
+    .filter((fl) => fl.status === 1)
+    .sort((a, b) => a.sort - b.sort)
+    .map((fl) => ({
+      id: fl.id,
+      name: fl.name,
+      defaultHeat: fl.value,
+    }));
+
   for (const em of childEmissions) {
-    const allowedFuelIds = new Set(
-      bundle.factors
-        .filter((f) => f.emission_id === em.id && f.status === 1 && f.fuel_id)
-        .map((f) => f.fuel_id as string),
-    );
-    const list = bundle.fuels
-      .filter((fl) => fl.status === 1 && allowedFuelIds.has(fl.id))
-      .sort((a, b) => a.sort - b.sort)
-      .map((fl) => ({
-        id: fl.id,
-        name: fl.name,
-        defaultHeat: fl.value,
-      }));
-    fuelsByEmission[em.id] =
-      list.length > 0
-        ? list
-        : bundle.fuels
-            .filter((fl) => fl.status === 1)
-            .sort((a, b) => a.sort - b.sort)
-            .map((fl) => ({
-              id: fl.id,
-              name: fl.name,
-              defaultHeat: fl.value,
-            }));
+    fuelsByEmission[em.id] = allActiveFuels;
   }
 
   const refrigerantsByGwp: Record<
@@ -285,7 +271,7 @@ export function buildScopeWorkspaceData(params: {
         (g) =>
           g.parent_id === gwp.id &&
           g.status === 1 &&
-          !["CO2", "CH4", "N2O"].includes(g.name.trim().toUpperCase()),
+          g.name.trim().length > 0,
       )
       .sort((a, b) => a.sort - b.sort)
       .filter((g) => {

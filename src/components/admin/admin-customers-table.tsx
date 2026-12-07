@@ -18,6 +18,7 @@ export interface AdminCustomerRow {
   companies: Array<{ id: string; name: string; business_field: string | null }>;
   sub_users: Array<{
     id: string;
+    username?: string | null;
     full_name: string | null;
     email: string;
     status: number;
@@ -29,6 +30,7 @@ interface AdminCustomersTableProps {
   startIdx: number;
   isFullAdmin: boolean;
   onStatusChange: (row: AdminCustomerRow, nextStatus: 0 | 1 | 2) => void;
+  onToggleCanCreateAccount: (row: AdminCustomerRow) => void;
   onDeleteCustomer: (row: AdminCustomerRow) => void;
   onDeleteCompany: (company: { id: string; name: string }) => void;
   onDeleteSubUser: (sub: { id: string; name: string }) => void;
@@ -39,6 +41,7 @@ export function AdminCustomersTable({
   startIdx,
   isFullAdmin,
   onStatusChange,
+  onToggleCanCreateAccount,
   onDeleteCustomer,
   onDeleteCompany,
   onDeleteSubUser,
@@ -147,13 +150,16 @@ export function AdminCustomersTable({
                         Không có account nào
                       </p>
                     ) : (
-                      c.sub_users.map((sub) => (
+                      c.sub_users.map((sub) => {
+                        const subDisplayName =
+                          sub.full_name || sub.username || sub.email;
+                        return (
                         <div
                           key={sub.id}
                           className="flex items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs"
                         >
                           <span className="truncate font-medium text-slate-700">
-                            {sub.full_name || sub.email}
+                            {subDisplayName}
                           </span>
                           {isFullAdmin && (
                             <div className="flex shrink-0 items-center gap-1">
@@ -169,7 +175,7 @@ export function AdminCustomersTable({
                                 onClick={() =>
                                   onDeleteSubUser({
                                     id: sub.id,
-                                    name: sub.full_name || sub.email,
+                                    name: subDisplayName,
                                   })
                                 }
                                 className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
@@ -180,7 +186,8 @@ export function AdminCustomersTable({
                             </div>
                           )}
                         </div>
-                      ))
+                        );
+                      })
                     )}
                     {isFullAdmin && (
                       <Link
@@ -194,36 +201,72 @@ export function AdminCustomersTable({
                   </div>
                 </td>
                 <td className="px-2.5 py-2.5 text-center">
-                  <span
-                    className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      canCreateAcc
-                        ? "bg-admin-green text-white"
-                        : "bg-rose-600 text-white"
-                    }`}
-                  >
-                    {canCreateAcc ? "Cho phép" : "Không cho phép"}
-                  </span>
+                  {isFullAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggleCanCreateAccount(c)}
+                      title="Nhấn để bật/tắt quyền tạo tài khoản con"
+                      className={`inline-flex cursor-pointer whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-90 ${
+                        canCreateAcc
+                          ? "bg-admin-green text-white"
+                          : "bg-rose-600 text-white"
+                      }`}
+                    >
+                      {canCreateAcc ? "Cho phép" : "Không cho phép"}
+                    </button>
+                  ) : (
+                    <span
+                      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        canCreateAcc
+                          ? "bg-admin-green text-white"
+                          : "bg-rose-600 text-white"
+                      }`}
+                    >
+                      {canCreateAcc ? "Cho phép" : "Không cho phép"}
+                    </span>
+                  )}
                 </td>
                 <td className="px-2.5 py-2.5 text-center">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      c.status === 1
-                        ? "bg-admin-green text-white"
+                  {isFullAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(c, c.status === 1 ? 0 : 1)}
+                      title="Nhấn để chuyển đổi trạng thái kích hoạt"
+                      className={`inline-flex cursor-pointer whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-90 ${
+                        c.status === 1
+                          ? "bg-admin-green text-white"
+                          : c.status === 2
+                            ? "bg-rose-600 text-white"
+                            : "bg-amber-500 text-white"
+                      }`}
+                    >
+                      {c.status === 1
+                        ? "Kích hoạt"
                         : c.status === 2
-                          ? "bg-rose-600 text-white"
-                          : "bg-amber-500 text-white"
-                    }`}
-                  >
-                    {c.status === 1
-                      ? "Kích hoạt"
-                      : c.status === 2
-                        ? "Khóa tài khoản"
-                        : "Chưa kích hoạt"}
-                  </span>
+                          ? "Khóa tài khoản"
+                          : "Chưa kích hoạt"}
+                    </button>
+                  ) : (
+                    <span
+                      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        c.status === 1
+                          ? "bg-admin-green text-white"
+                          : c.status === 2
+                            ? "bg-rose-600 text-white"
+                            : "bg-amber-500 text-white"
+                      }`}
+                    >
+                      {c.status === 1
+                        ? "Kích hoạt"
+                        : c.status === 2
+                          ? "Khóa tài khoản"
+                          : "Chưa kích hoạt"}
+                    </span>
+                  )}
                 </td>
                 <td className="px-2.5 py-2.5">
                   <div className="flex flex-col items-center gap-1.5">
-                    {c.status === 0 && (
+                    {(c.status === 0 || c.status === 2) && (
                       <button
                         type="button"
                         onClick={() => onStatusChange(c, 1)}

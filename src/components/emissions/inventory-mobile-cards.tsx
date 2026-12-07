@@ -7,7 +7,7 @@ import { formatVnDate, formatVnNumber } from "./types";
 
 const TREE_TYPE_LABEL: Record<string, string> = {
   hard_wood: "Gỗ cứng",
-  coniferous: "Gỗ mềm",
+  coniferous: "Lá kim",
 };
 
 interface InventoryMobileCardsProps {
@@ -26,7 +26,7 @@ export function InventoryMobileCards({
   onRequestDelete,
 }: InventoryMobileCardsProps) {
   return (
-    <div className="space-y-3 lg:hidden">
+    <div className="space-y-3 md:hidden">
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
           Chưa có dữ liệu kiểm kê phù hợp với bộ lọc hiện tại.

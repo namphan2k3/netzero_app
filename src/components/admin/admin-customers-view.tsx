@@ -69,9 +69,16 @@ export function AdminCustomersView() {
     return items.filter(
       (c) =>
         (c.full_name ?? "").toLowerCase().includes(q) ||
+        (c.username ?? "").toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
         (c.phone_number ?? "").toLowerCase().includes(q) ||
-        c.companies.some((comp) => comp.name.toLowerCase().includes(q)),
+        c.companies.some((comp) => comp.name.toLowerCase().includes(q)) ||
+        c.sub_users.some(
+          (sub) =>
+            (sub.full_name ?? "").toLowerCase().includes(q) ||
+            (sub.username ?? "").toLowerCase().includes(q) ||
+            sub.email.toLowerCase().includes(q),
+        ),
     );
   }, [items, search]);
 
@@ -79,6 +86,38 @@ export function AdminCustomersView() {
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * pageSize;
   const pagedItems = filtered.slice(startIdx, startIdx + pageSize);
+
+  async function handleToggleCanCreateAccount(row: AdminCustomerRow) {
+    const nextPerm = !(row.can_create_accounts === true);
+    const res = await fetch(`/api/admin/customers/${row.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: row.full_name || row.username || row.email,
+        username: row.username ?? null,
+        email: row.email,
+        phoneNumber: row.phone_number ?? null,
+        address: row.address ?? null,
+        companyName: row.company_name ?? null,
+        companyField: row.company_field ?? null,
+        companyQuota: row.company_quota,
+        canCreateAccounts: nextPerm,
+        status: row.status,
+      }),
+    });
+    const json = (await res.json()) as { ok: boolean; error?: string };
+    if (!res.ok || !json.ok) {
+      notify("error", json.error ?? "Cập nhật quyền tạo tài khoản thất bại.");
+      return;
+    }
+    notify(
+      "success",
+      nextPerm
+        ? `Đã cho phép "${row.full_name || row.email}" tạo tài khoản con.`
+        : `Đã tắt quyền tạo tài khoản con của "${row.full_name || row.email}".`,
+    );
+    await loadData();
+  }
 
   async function handleStatusChange(
     row: AdminCustomerRow,
@@ -98,7 +137,9 @@ export function AdminCustomersView() {
       "success",
       nextStatus === 1
         ? `Đã kích hoạt tài khoản "${row.full_name || row.email}".`
-        : `Đã khóa tài khoản "${row.full_name || row.email}".`,
+        : nextStatus === 0
+          ? `Đã chuyển "${row.full_name || row.email}" sang Chưa kích hoạt.`
+          : `Đã khóa tài khoản "${row.full_name || row.email}".`,
     );
     await loadData();
   }
@@ -194,7 +235,6 @@ export function AdminCustomersView() {
               className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
             >
               <option value={10}>10</option>
-              <option value={15}>15</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
@@ -224,6 +264,9 @@ export function AdminCustomersView() {
             startIdx={startIdx}
             isFullAdmin={isFullAdmin}
             onStatusChange={(row, next) => void handleStatusChange(row, next)}
+            onToggleCanCreateAccount={(row) =>
+              void handleToggleCanCreateAccount(row)
+            }
             onDeleteCustomer={setDeletingCustomer}
             onDeleteCompany={setDeletingCompany}
             onDeleteSubUser={setDeletingSubUser}
@@ -245,14 +288,25 @@ export function AdminCustomersView() {
             >
               Previous
             </button>
-            <span className="border-x border-slate-300 bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">
-              {safePage}
-            </span>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+              <button
+                key={pg}
+                type="button"
+                onClick={() => setPage(pg)}
+                className={`border-l border-slate-300 px-3 py-1.5 ${
+                  pg === safePage
+                    ? "bg-slate-200 font-semibold text-slate-800"
+                    : "bg-white text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {pg}
+              </button>
+            ))}
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-l border-slate-300 bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
             </button>

@@ -12,84 +12,13 @@ import {
   type CatalogColumnDef,
 } from "@/features/admin-catalogs/registry";
 import type { ActiveEmissionContext } from "@/features/admin-catalogs/service";
-import { decodeHtmlToText, resolvePublicAssetUrl } from "@/lib/format";
+import { resolvePublicAssetUrl } from "@/lib/format";
+import {
+  EMPTY_CATALOG_OPTIONS,
+  formatCatalogCellValue,
+  XLNT_LEAKAGE_COLUMNS,
+} from "./admin-catalog-helpers";
 import type { ClientOptionsMap } from "./admin-catalog-modal";
-
-const EMPTY_OPTIONS: ClientOptionsMap = {
-  emissions: [],
-  parentEmissions: [],
-  emissionsByLegacyId: [],
-  fuels: [],
-  activeFuels: [],
-  gases: [],
-  parentGases: [],
-  gasNames: [],
-  processes: [],
-  steelProcesses: [],
-  otherProcesses: [],
-  parentSteels: [],
-  parentScopes: [],
-  fuelUnits: [],
-};
-
-const XLNT_LEAKAGE_COLUMNS: CatalogColumnDef[] = [
-  { key: "emission_id", label: "Loại nước thải", align: "left", kind: "relation", relationSource: "emissions" },
-  { key: "bo", label: "Giá trị BO", align: "center", kind: "number" },
-  { key: "mcf", label: "Giá trị MCF", align: "center", kind: "number" },
-  { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
-  { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
-  { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },
-  { key: "status", label: "Trạng thái", align: "center", kind: "status" },
-];
-
-function formatAdminDateTime(raw: unknown): string {
-  if (typeof raw !== "string" || !raw) return "—";
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mo = String(d.getMonth() + 1).padStart(2, "0");
-  return `${hh}:${mm} ${dd}/${mo}/${d.getFullYear()}`;
-}
-
-function stripHtmlPreview(raw: unknown): string {
-  if (typeof raw !== "string") return "";
-  return decodeHtmlToText(raw);
-}
-
-function formatCellValue(
-  row: Record<string, unknown>,
-  col: CatalogColumnDef,
-  options: ClientOptionsMap,
-): string {
-  const val = row[col.key];
-  if (val === null || val === undefined || val === "") {
-    return col.emptyFallback ?? "—";
-  }
-  if (col.kind === "relation" && col.relationSource) {
-    const match = (options[col.relationSource] ?? []).find(
-      (o) => o.value === String(val),
-    );
-    return match ? match.label : String(val);
-  }
-  if (col.kind === "number") {
-    const n = Number(val);
-    return Number.isFinite(n)
-      ? n.toLocaleString("en-US", {
-          useGrouping: false,
-          maximumFractionDigits: 6,
-        })
-      : String(val);
-  }
-  if (col.kind === "date") {
-    return formatAdminDateTime(val);
-  }
-  if (col.kind === "html") {
-    return stripHtmlPreview(val) || "—";
-  }
-  return String(val);
-}
 
 export function AdminCatalogView({
   resource,
@@ -105,7 +34,7 @@ export function AdminCatalogView({
     : null;
 
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
-  const [options, setOptions] = useState<ClientOptionsMap>(EMPTY_OPTIONS);
+  const [options, setOptions] = useState<ClientOptionsMap>(EMPTY_CATALOG_OPTIONS);
   const [activeScopeName, setActiveScopeName] = useState<string | null>(null);
   const [activeEmission, setActiveEmission] =
     useState<ActiveEmissionContext | null>(null);
@@ -149,7 +78,7 @@ export function AdminCatalogView({
         return;
       }
       setRows(json.rows ?? []);
-      setOptions(json.options ?? EMPTY_OPTIONS);
+      setOptions(json.options ?? EMPTY_CATALOG_OPTIONS);
       setActiveScopeName(json.activeScopeName ?? null);
       setActiveEmission(json.activeEmission ?? null);
     } finally {
@@ -187,7 +116,7 @@ export function AdminCatalogView({
       ? rows
       : rows.filter((row) =>
           activeColumns.some((col) =>
-            formatCellValue(row, col, options).toLowerCase().includes(q),
+            formatCatalogCellValue(row, col, options).toLowerCase().includes(q),
           ),
         );
     if (!sortCol) return base;
@@ -199,17 +128,36 @@ export function AdminCatalogView({
       if (colDef?.kind === "number" || (typeof av === "number" && typeof bv === "number")) {
         return ((Number(av) || 0) - (Number(bv) || 0)) * mult;
       }
-      const sa = colDef ? formatCellValue(a, colDef, options) : String(av ?? "");
-      const sb = colDef ? formatCellValue(b, colDef, options) : String(bv ?? "");
+      const sa = colDef ? formatCatalogCellValue(a, colDef, options) : String(av ?? "");
+      const sb = colDef ? formatCatalogCellValue(b, colDef, options) : String(bv ?? "");
       return sa.localeCompare(sb, "vi") * mult;
     });
   }, [rows, search, activeColumns, options, sortCol, sortDir]);
 
-  const effectivePageSize = resource === "annuals" ? Math.max(filteredRows.length, 100) : pageSize;
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / effectivePageSize));
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const startIdx = (safePage - 1) * effectivePageSize;
-  const pagedRows = filteredRows.slice(startIdx, startIdx + effectivePageSize);
+  const startIdx = (safePage - 1) * pageSize;
+  const pagedRows = filteredRows.slice(startIdx, startIdx + pageSize);
+
+  async function handleToggleStatus(row: Record<string, unknown>) {
+    if (!row.id) return;
+    const nextStatus = row.status === 1 ? 0 : 1;
+    const res = await fetch(
+      `/api/admin/catalogs/${resource}/${String(row.id)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...row, status: nextStatus }),
+      },
+    );
+    const json = (await res.json()) as { ok: boolean; error?: string };
+    if (!res.ok || !json.ok) {
+      notify("error", json.error ?? "Cập nhật trạng thái thất bại.");
+      return;
+    }
+    notify("success", nextStatus === 1 ? "Đã bật hiển thị." : "Đã ẩn mục này.");
+    await loadData();
+  }
 
   async function handleConfirmDelete() {
     if (!deletingRow?.id) return;
@@ -280,7 +228,6 @@ export function AdminCatalogView({
           </h2>
         </div>
 
-        {resource !== "annuals" && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
           <div className="flex items-center gap-2">
             <span>Show</span>
@@ -314,7 +261,6 @@ export function AdminCatalogView({
             />
           </div>
         </div>
-        )}
 
         {loading ? (
           <div className="h-48 animate-pulse rounded bg-slate-100" />
@@ -375,8 +321,11 @@ export function AdminCatalogView({
                           } text-slate-700`}
                         >
                           {col.kind === "status" ? (
-                            <span
-                              className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleStatus(row)}
+                              title="Nhấn để bật/tắt trạng thái hiển thị"
+                              className={`inline-flex cursor-pointer whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-90 ${
                                 row[col.key] === 1
                                   ? "bg-admin-green text-white"
                                   : "bg-rose-600 text-white"
@@ -385,7 +334,7 @@ export function AdminCatalogView({
                               {row[col.key] === 1
                                 ? "Hiển thị"
                                 : "Không hiển thị"}
-                            </span>
+                            </button>
                           ) : col.kind === "image" ? (
                             typeof row[col.key] === "string" &&
                             String(row[col.key]).trim() ? (
@@ -400,10 +349,10 @@ export function AdminCatalogView({
                             )
                           ) : col.kind === "html" ? (
                             <div className="min-w-[220px] max-w-md whitespace-normal text-sm leading-relaxed text-slate-700">
-                              {formatCellValue(row, col, options)}
+                              {formatCatalogCellValue(row, col, options)}
                             </div>
                           ) : (
-                            <span>{formatCellValue(row, col, options)}</span>
+                            <span>{formatCatalogCellValue(row, col, options)}</span>
                           )}
                         </td>
                       ))}
@@ -451,14 +400,25 @@ export function AdminCatalogView({
             >
               Previous
             </button>
-            <span className="border-x border-slate-300 bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">
-              {safePage}
-            </span>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+              <button
+                key={pg}
+                type="button"
+                onClick={() => setPage(pg)}
+                className={`border-l border-slate-300 px-3 py-1.5 ${
+                  pg === safePage
+                    ? "bg-slate-200 font-semibold text-slate-800"
+                    : "bg-white text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {pg}
+              </button>
+            ))}
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-l border-slate-300 bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
             </button>
@@ -470,7 +430,22 @@ export function AdminCatalogView({
         open={Boolean(deletingRow)}
         title={`Xác nhận xóa ${config.singular}`}
         description={`Bạn có muốn xóa ${config.singular} "${String(
-          deletingRow?.name ?? deletingRow?.year ?? deletingRow?.age_label ?? "",
+          deletingRow?.name ??
+            deletingRow?.year ??
+            deletingRow?.age_label ??
+            (deletingRow?.emission_id
+              ? formatCatalogCellValue(
+                  deletingRow,
+                  {
+                    key: "emission_id",
+                    label: "",
+                    align: "left",
+                    kind: "relation",
+                    relationSource: "emissions",
+                  },
+                  options,
+                )
+              : ""),
         )}" này?`}
         confirmLabel="Xóa"
         tone="danger"

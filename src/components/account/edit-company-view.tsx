@@ -156,25 +156,14 @@ export function EditCompanyView({ company }: { company: CompanyEntity }) {
           </div>
           <div>
             <label htmlFor="ec-addr" className="mb-1.5 block text-sm font-semibold text-slate-700">
-              Địa chỉ
+              Địa chỉ <span className="text-rose-600">*</span>
             </label>
             <input
               id="ec-addr"
               type="text"
+              required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-primary"
-            />
-          </div>
-          <div>
-            <label htmlFor="ec-phone" className="mb-1.5 block text-sm font-semibold text-slate-700">
-              Số điện thoại
-            </label>
-            <input
-              id="ec-phone"
-              type="text"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
               className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-primary"
             />
           </div>
@@ -188,6 +177,18 @@ export function EditCompanyView({ company }: { company: CompanyEntity }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="ec-phone" className="mb-1.5 block text-sm font-semibold text-slate-700">
+              Số điện thoại
+            </label>
+            <input
+              id="ec-phone"
+              type="text"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
               className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-primary"
             />
           </div>

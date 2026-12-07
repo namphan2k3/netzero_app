@@ -167,5 +167,29 @@
    - **QTSX Thép / Than / Điện / Hơi / Cây xanh:** Thép cột `Giá trị` `('Có', 'Không'...)`; Điện & Hơi lấy toàn bộ nguồn con theo slug cha (`phat-thai-gian-tiep-dien`, `phat-thai-gian-tiep-hoi`).
 - **Xác minh nhị phân live (`DATA_SOURCE=db`):** **14/14 tệp xuất PASS**, **11/11 vòng khép kín Template → Import → GHG Engine PASS**.
 
+---
+
+## 10. Kiểm tra toàn diện Chức năng, Modal & Hành vi từng module qua 4 AI Agent (`2026-12-07`)
+
+Đã huy động **4 Browser AI Agent song song** kiểm tra trực tiếp từng menu, sub-page, form và modal giữa **bản gốc `https://app.netzero2050.vn/`** và **bản mới `http://localhost:3010`** (DB thật), sau đó sửa triệt để 11 nhóm lệch và xác minh lại trực tiếp bằng **Chrome DevTools MCP**:
+
+1. **Khối Tính toán Khách hàng (Phạm vi 1, Phạm vi 2, Cây xanh):**
+   - Khôi phục đủ **23 loại nhiên liệu** cho `Nguồn cố định`, `Nguồn di động` và `Năng lượng hơi` (khắc phục lỗi lọc thiếu 11/4/2 loại trước đó).
+   - Khôi phục đủ danh sách **50 khí (AR5)** (gồm `CO2`, `CH4`, `N2O`, `0` dòng trống) ở `Môi chất lạnh`.
+   - Sửa mặc định `Ngày từ / Đến ngày` theo tháng hiện tại (`2026-12-01..2026-12-31`), `Tuổi cây` mở rỗng với placeholder `"Nhập tuổi"`, bảng kiểm kê desktop luôn hiển thị dạng `<table>` 12 cột từ `md` (`>=768px`) và hiển thị đủ 5 chữ số thập phân (`0,60053`), đồng thời sửa nhãn `Lá kim`.
+2. **Khối Tài khoản Khách hàng (`/tai-khoan*`):**
+   - Bảng `/tai-khoan/danh-sach-user` khi rỗng giữ nguyên 5 tiêu đề cột (`Tên user`, `Địa chỉ`, `Số điện thoại`, `Email`, `Actions`) + dòng `Chưa có bản ghi nào!`.
+   - `/tai-khoan/cap-nhat-cong-ty`: khôi phục bắt buộc `Địa chỉ *` và đặt `Email *` trước `Số điện thoại`.
+3. **Quản lý Khách hàng Admin (`/admin/customers`):**
+   - Sửa lỗi nghiêm trọng: tài khoản bị `Khóa tài khoản` (`status = 2`) nay hiện ngay nút **`Kích hoạt`** để mở khóa trực tiếp trên bảng.
+   - Cho phép bấm đổi nhanh ngay trên cột **`Quyền tạo account`** (`Cho phép`/`Không cho phép`) và **`Trạng thái`**; hiển thị **tên tài khoản con** (`Trần Quỳnh`) thay vì email; bổ sung tìm kiếm theo `username`/tài khoản con (khớp `2 entries` cho `tranquynh`); sửa `Show [10, 25, 50, 100]`, phân trang đánh số (`1, 2, 3`), và xác nhận modal `Xác nhận xóa account "Trần Quỳnh"` mở đúng.
+4. **Danh mục GHG, Topbar & Trang CMS Admin:**
+   - `/admin/annuals`: khôi phục thanh công cụ `Show 15 entries` + `Search:`.
+   - `/admin/leakages` (XLNT): sửa thông báo modal xóa hiển thị đúng tên hình thức xử lý (`"Không được xử lý, xả ra sông hồ biển"`) thay vì `""`.
+   - Toàn bộ bảng danh mục Admin: bật/tắt nhanh cột `Trạng thái` và phân trang đánh số.
+   - Modal Topbar `Đổi mật khẩu`: đặt đúng thứ tự nút `Cập nhật` trước `Đóng`; bổ sung cột `Cập nhật cuối` tại `/admin/pages` (10 cột) và `/admin/redirects` (9 cột).
+- **Xác minh cuối cùng:** `npm run ci:gate` **PASS 100%** (515 tệp quét secret sạch, Typecheck, Lint 0 lỗi, 20/20 test suites / 88/88 tests, Smoke test 161/161) và toàn bộ điểm kiểm tra live qua **Chrome DevTools MCP** đạt **PASS 100%** (DB sạch nguyên trạng).
+
+
 
 
