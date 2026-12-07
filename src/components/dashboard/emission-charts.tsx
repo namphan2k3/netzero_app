@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -76,26 +77,32 @@ export function EmissionCharts({
   return (
     <div className="space-y-6">
       {/* Chart 1: Full-width Monthly Emission Trend matching app.netzero2050.vn */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-card font-bold text-brand-primary">
+          <h2 className="nz-text-gradient text-title-card font-bold">
             Xu hướng phát thải
           </h2>
 
-          <select
-            id="chart-company-filter"
-            aria-label="Chọn cơ sở cho biểu đồ xu hướng"
-            value={chartCompanyId}
-            onChange={(e) => onChangeChartCompany(e.target.value)}
-            className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-caption-pill font-medium text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-          >
-            <option value="">Các cơ sở</option>
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="chart-company-filter"
+              aria-label="Chọn cơ sở cho biểu đồ xu hướng"
+              value={chartCompanyId}
+              onChange={(e) => onChangeChartCompany(e.target.value)}
+              className="nz-select-pill appearance-none pl-4 pr-9 text-sm font-medium shadow-sm focus:border-brand-primary focus:outline-none"
+            >
+              <option value="">Các cơ sở</option>
+              {companies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         <div className="h-80 w-full">
@@ -151,9 +158,9 @@ export function EmissionCharts({
       </section>
 
       {/* Chart 2: Full-width Yearly by Company matching app.netzero2050.vn */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="mb-4">
-          <h2 className="text-title-card font-bold text-brand-primary">
+          <h2 className="nz-text-gradient text-title-card font-bold">
             Phát thải theo năm của từng cơ sở
           </h2>
         </div>
@@ -220,9 +227,9 @@ export function EmissionCharts({
       </section>
 
       {/* Chart 3: Full-width Stacked Bar Yearly by Company matching app.netzero2050.vn */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="mb-4">
-          <h2 className="text-title-card font-bold text-brand-primary">
+          <h2 className="nz-text-gradient text-title-card font-bold">
             Biểu đồ cột chồng phát thải theo năm của từng cơ sở
           </h2>
         </div>

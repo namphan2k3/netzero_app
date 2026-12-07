@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
+  ChevronDown,
   Loader2,
 } from "lucide-react";
 import type { DashboardBundle } from "@/features/emissions/schema";
@@ -29,19 +30,48 @@ interface DashboardViewProps {
   initialDashboard: DashboardBundle;
 }
 
-function MiniSparkline({ colorClass }: { colorClass: string }) {
-  const heights = ["h-4", "h-11", "h-6", "h-4", "h-9"];
+function ScopeBarsSparkline({
+  mainColor,
+  mutedColor,
+}: {
+  mainColor: string;
+  mutedColor: string;
+}) {
   return (
-    <div className="flex items-end gap-1" aria-hidden="true">
-      {heights.map((h, i) => (
-        <span
-          key={i}
-          className={`w-1.5 rounded-t-sm ${h} ${colorClass} ${
-            i === 1 || i === 4 ? "opacity-100" : "opacity-50"
-          }`}
-        />
-      ))}
-    </div>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="56"
+      height="56"
+      viewBox="0 0 60 60"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M10.8433 1.08434C10.8433 0.485476 11.3287 0 11.9276 0H15.5464C16.1452 0 16.6307 0.485474 16.6307 1.08434V59.8034H10.8433V1.08434Z"
+        fill={mainColor}
+      />
+      <path
+        d="M21.6865 35.1664C21.6865 34.5675 22.172 34.082 22.7709 34.082H26.3896C26.9885 34.082 27.4739 34.5675 27.4739 35.1664V59.8039H21.6865V35.1664Z"
+        fill={mutedColor}
+      />
+      <path
+        d="M32.5303 49.5179C32.5303 48.9191 33.0157 48.4336 33.6146 48.4336H37.2291C37.8279 48.4336 38.3134 48.9191 38.3134 49.5179V59.9999H32.5303V49.5179Z"
+        fill={mutedColor}
+      />
+      <path
+        d="M43.3735 42.2894C43.3735 41.6906 43.859 41.2051 44.4579 41.2051H48.0723C48.6712 41.2051 49.1567 41.6906 49.1567 42.2894V60.0003H43.3735V42.2894Z"
+        fill={mutedColor}
+      />
+      <path
+        d="M54.2168 11.2054C54.2168 10.6066 54.7023 10.1211 55.3011 10.1211H58.9156C59.5145 10.1211 59.9999 10.6066 59.9999 11.2054V60.0006H54.2168V11.2054Z"
+        fill={mainColor}
+      />
+      <path
+        d="M0 42.2894C0 41.6906 0.485474 41.2051 1.08434 41.2051H4.70309C5.30195 41.2051 5.78743 41.6906 5.78743 42.2894V59.8534H0V42.2894Z"
+        fill={mutedColor}
+      />
+    </svg>
   );
 }
 
@@ -125,11 +155,11 @@ export function DashboardView({
     <div className="space-y-6">
       {/* Header Row matching app.netzero2050.vn */}
       <div className="flex flex-wrap items-center gap-4">
-        <h1 className="text-heading-card font-black uppercase tracking-tight text-slate-900">
+        <h1 className="text-[20px] font-bold uppercase tracking-tight text-brand-navy">
           BẢNG TÓM TẮT
         </h1>
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 shadow-sm">
+        <div className="relative inline-flex items-center">
           <select
             id="dashboard-year-select"
             aria-label="Chọn năm kiểm kê"
@@ -139,7 +169,7 @@ export function DashboardView({
               setYear(nextYear);
               void refreshDashboard({ year: nextYear, page: 1 });
             }}
-            className="bg-transparent text-caption-pill font-semibold text-slate-800 focus:outline-none"
+            className="nz-select-pill appearance-none pl-4 pr-10 text-sm font-medium shadow-sm focus:border-brand-primary focus:outline-none"
           >
             {dashboard.availableYears.map((y) => (
               <option key={y} value={y}>
@@ -147,7 +177,10 @@ export function DashboardView({
               </option>
             ))}
           </select>
-          <Calendar className="h-4 w-4 text-slate-700" aria-hidden="true" />
+          <Calendar
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+            aria-hidden="true"
+          />
         </div>
 
         {loading && (
@@ -158,44 +191,36 @@ export function DashboardView({
         )}
       </div>
 
-      {/* 4 KPI Cards matching app.netzero2050.vn (all 4 fit cleanly without clipping) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: Total Gradient Card with union.png watermark */}
-        <article className="nz-card-total relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-center text-white shadow-md">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/union.png"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2 top-2 h-24 w-auto opacity-25"
-          />
-          <div className="relative z-10">
-            <p className="text-body-std font-bold text-white/95">
-              Tổng lượng khí thải
-            </p>
-            <p className="mt-2 text-heading-section font-black tracking-tight text-white">
+      {/* 4 KPI Cards matching app.netzero2050.vn */}
+      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Card 1: 1:1 Legacy Total Gradient Card with union.png cloud behind number & unit */}
+        <article className="nz-card-total flex flex-col items-center justify-between rounded-2xl p-4 text-center text-white shadow-sm">
+          <p className="text-base font-bold text-white">Tổng lượng khí thải</p>
+
+          <div className="nz-cloud-badge mt-1 flex flex-col items-center justify-end pb-4 pt-12">
+            <p className="text-2xl font-bold leading-none tracking-[0.04em] text-white tabular-nums">
               {formatViNumber(kpi.total, 2)}
             </p>
-            <p className="text-body-sub font-medium text-white/95">
-              tấn CO2e
+            <p className="mt-1.5 text-[15px] font-medium leading-none text-brand-navy">
+              tấn CO<sub className="bottom-0">2</sub>e
             </p>
           </div>
 
-          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 pt-2 text-caption-pill">
+          <div className="mt-2 grid w-full grid-cols-3 gap-2 pt-1 text-xs">
             <div>
-              <p className="font-semibold text-white">Phạm vi 1</p>
+              <p className="font-normal text-white">Phạm vi 1</p>
               <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
                 <div className="h-full w-1/4 rounded-full bg-brand-navy" />
               </div>
             </div>
             <div>
-              <p className="font-semibold text-white">Phạm vi 2</p>
+              <p className="font-normal text-white">Phạm vi 2</p>
               <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
                 <div className="h-full w-1/4 rounded-full bg-brand-navy" />
               </div>
             </div>
             <div>
-              <p className="font-semibold text-white">Phạm vi 3</p>
+              <p className="font-normal text-white">Phạm vi 3</p>
               <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
                 <div className="h-full w-1/4 rounded-full bg-brand-navy" />
               </div>
@@ -204,58 +229,64 @@ export function DashboardView({
         </article>
 
         {/* Card 2: Scope 1 */}
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-body-sub font-semibold text-sky-600">
-                Phạm vi 1
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
+        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div>
+            <p className="text-sm font-normal text-sky-500">Phạm vi 1</p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope1, 2)}
+                </p>
+                <span className="mt-0.5 block text-right text-sm text-brand-navy">
+                  tấn CO<sub className="bottom-0">2</sub>e
                 </span>
-                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
+              <ScopeBarsSparkline
+                mainColor="#1890FF"
+                mutedColor="rgba(24, 144, 255, 0.5)"
+              />
             </div>
-            <MiniSparkline colorClass="bg-sky-500" />
           </div>
           <ScopeDeltaRow current={kpi.scope1} previous={kpi.prevScope1} />
         </article>
 
         {/* Card 3: Scope 2 */}
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-body-sub font-semibold text-emerald-600">
-                Phạm vi 2
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
+        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div>
+            <p className="text-sm font-normal text-green-600">Phạm vi 2</p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope2, 2)}
+                </p>
+                <span className="mt-0.5 block text-right text-sm text-brand-navy">
+                  tấn CO<sub className="bottom-0">2</sub>e
                 </span>
-                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
+              <ScopeBarsSparkline mainColor="#04B301" mutedColor="#BEEDBE" />
             </div>
-            <MiniSparkline colorClass="bg-emerald-500" />
           </div>
           <ScopeDeltaRow current={kpi.scope2} previous={kpi.prevScope2} />
         </article>
 
-        {/* Card 4: Scope 3 (Legacy red #FF2222 accent) */}
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-body-sub font-semibold text-scope-three">
-                Phạm vi 3
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-2xl font-black text-slate-900 sm:text-3xl">
+        {/* Card 4: Scope 3 */}
+        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div>
+            <p className="text-sm font-normal text-scope-three">Phạm vi 3</p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope3, 2)}
+                </p>
+                <span className="mt-0.5 block text-right text-sm text-brand-navy">
+                  tấn CO<sub className="bottom-0">2</sub>e
                 </span>
-                <span className="text-body-sub text-slate-600">tấn CO2e</span>
               </div>
+              <ScopeBarsSparkline
+                mainColor="#FF2222"
+                mutedColor="rgba(255, 34, 34, 0.5)"
+              />
             </div>
-            <MiniSparkline colorClass="bg-scope-three" />
           </div>
           <ScopeDeltaRow current={kpi.scope3} previous={kpi.prevScope3} />
         </article>
@@ -275,30 +306,36 @@ export function DashboardView({
       />
 
       {/* Recent Activities matching app.netzero2050.vn (boxed cards + numbered pagination) */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-card font-bold text-brand-primary">
+          <h2 className="nz-text-gradient text-title-card font-bold">
             Hoạt động mới nhất
           </h2>
 
-          <select
-            id="activity-company-filter"
-            aria-label="Lọc hoạt động theo cơ sở"
-            value={activityCompanyId}
-            onChange={(e) => {
-              const cid = e.target.value;
-              setActivityCompanyId(cid);
-              void refreshDashboard({ activityCompanyId: cid, page: 1 });
-            }}
-            className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-caption-pill font-medium text-slate-700 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-          >
-            <option value="">Các cơ sở</option>
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="activity-company-filter"
+              aria-label="Lọc hoạt động theo cơ sở"
+              value={activityCompanyId}
+              onChange={(e) => {
+                const cid = e.target.value;
+                setActivityCompanyId(cid);
+                void refreshDashboard({ activityCompanyId: cid, page: 1 });
+              }}
+              className="nz-select-pill appearance-none pl-4 pr-9 text-sm font-medium shadow-sm focus:border-brand-primary focus:outline-none"
+            >
+              <option value="">Các cơ sở</option>
+              {companies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         {activities.items.length === 0 ? (

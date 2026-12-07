@@ -319,33 +319,33 @@ export function ScopeWorkspaceShell({
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-          {/* Left 7 cols: Activity Data Form */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-brand-primary">
+          {/* Left 7 cols: Activity Data Form (1:1 scopes.css translucent white #DEDEDE) */}
+          <div className="nz-surface-translucent rounded-2xl p-5 shadow-sm lg:col-span-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5">
+              <h2 className="nz-text-gradient text-base font-bold">
                 Nhập dữ liệu hoạt động
               </h2>
 
               {!isEdit ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={`/api/spreadsheets/templates/${encodeURIComponent(activeSpreadsheetType)}`}
                     onClick={() =>
                       notify("info", "Đang tải tệp Excel mẫu có sẵn danh sách thả xuống...")
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary bg-white px-3.5 py-2 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+                    className="nz-btn-excel inline-flex items-center gap-2 px-4 py-2 text-sm"
                   >
-                    <FileSpreadsheet className="h-4 w-4" />
-                    Tải file mẫu
+                    <span>Tải file mẫu</span>
+                    <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
                   </a>
                   <button
                     type="button"
                     disabled={writableCompanies.length === 0}
                     onClick={() => setImportOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="nz-btn-excel inline-flex items-center gap-2 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <Upload className="h-4 w-4" />
-                    Import
+                    <span>Import</span>
+                    <Upload className="h-4 w-4 text-brand-primary" />
                   </button>
                 </div>
               ) : null}
@@ -383,36 +383,40 @@ export function ScopeWorkspaceShell({
           </div>
         </div>
 
-        {/* Bottom Note + Status Strip */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
-            <label className="mb-2 block text-sm font-bold text-slate-800">
-              Ghi chú
-            </label>
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Nhập ghi chú, nguồn số liệu hoặc hệ số chuyển đổi nếu có..."
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 text-sm text-slate-800 outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
-              />
-              <Send className="pointer-events-none absolute right-3 h-4 w-4 text-brand-primary" />
+        {/* Bottom Note + Status Unified Translucent Card matching scopes.css .comment-box */}
+        <div className="nz-surface-translucent rounded-2xl p-5 shadow-sm">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <label className="nz-text-gradient mb-2.5 inline-block text-base font-bold">
+                Ghi chú
+              </label>
+              <div className="flex h-10 items-center overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/20">
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Nhập ghi chú, nguồn số liệu hoặc hệ số chuyển đổi nếu có..."
+                  className="h-full w-full bg-transparent px-3.5 text-sm text-slate-800 outline-none"
+                />
+                <span className="flex h-full items-center border-l border-slate-200 bg-white px-3">
+                  <Send className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <label className="mb-2 block text-sm font-bold text-slate-800">
-              Trạng thái
-            </label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(Number(e.target.value) === 0 ? 0 : 1)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
-            >
-              <option value={1}>Hoàn thiện</option>
-              <option value={0}>Bản Nháp</option>
-            </select>
+            <div className="lg:col-span-5">
+              <label className="nz-text-gradient mb-2.5 inline-block text-base font-bold">
+                Trạng thái
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(Number(e.target.value) === 0 ? 0 : 1)}
+                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
+              >
+                <option value={1}>Hoàn thiện</option>
+                <option value={0}>Bản Nháp</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -421,7 +425,7 @@ export function ScopeWorkspaceShell({
           <button
             type="submit"
             disabled={submitting || !canSubmit}
-            className="nz-btn-green flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+            className="nz-btn-green flex h-12 w-full items-center justify-center rounded-xl border border-slate-300 text-sm font-bold shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? "Đang tính toán & lưu dữ liệu..."

@@ -32,7 +32,60 @@
   }
 
   .nz-card-total {
-    background: linear-gradient(135deg, #079e7a 0%, #5fb13a 100%);
+    background: linear-gradient(90deg, #079e7a 0%, #5fb13a 100%);
+  }
+
+  .nz-text-gradient {
+    background: linear-gradient(90deg, #079e7a 0%, #5fb13a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .nz-cloud-badge {
+    width: 180px;
+    height: 121px;
+    background: url("/images/union.png") no-repeat center / 100% 100%;
+  }
+
+  .nz-surface-translucent {
+    border: 1px solid #dedede;
+    background-color: rgba(255, 255, 255, 0.78);
+  }
+
+  .nz-select-pill {
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(14, 37, 60, 0.1);
+    background-color: #ffffff;
+    color: #0e253c;
+  }
+
+  .nz-btn-excel {
+    border: 1px solid #079e7a;
+    background-color: #ffffff;
+    color: #0e253c;
+    border-radius: 12px;
+    @apply font-medium shadow-sm transition hover:bg-emerald-50;
+  }
+
+  .nz-btn-danger {
+    background-color: #f5222d;
+    color: #ffffff;
+    border-radius: 12px;
+    @apply font-semibold shadow-sm transition hover:bg-rose-600;
+  }
+
+  .nz-upload-box {
+    border: 1px dashed rgba(14, 37, 60, 0.3);
+    background-color: #f3f4f6;
+    border-radius: 12px;
+  }
+
+  .nz-upload-box-active {
+    border: 1px dashed #079e7a;
+    background-color: #f6fffa;
+    border-radius: 12px;
   }
 
   .nz-bg-dashboard {
@@ -61,6 +114,9 @@
 
   html.dark-theme main .bg-white,
   html.dark-theme main .bg-white\/95,
+  html.dark-theme main .bg-white\/75,
+  html.dark-theme main .nz-surface-translucent,
+  html.dark-theme main .nz-upload-box,
   html.dark-theme main .bg-slate-50,
   html.dark-theme main .bg-slate-50\/60,
   html.dark-theme main .bg-slate-50\/70 {

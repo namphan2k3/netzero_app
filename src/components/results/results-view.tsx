@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FileSpreadsheet, FileText, X } from "lucide-react";
+import { Calendar, ChevronDown, FileSpreadsheet, FileText, XCircle } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import { formatViNumber } from "@/lib/format";
 
@@ -172,73 +172,82 @@ export function ResultsView({ description }: { description?: string }) {
           </p>
         </div>
 
-        {/* Right: Green Gradient Total Card with 3 white filter pills */}
-        <div className="nz-card-total relative overflow-hidden rounded-2xl p-5 text-white shadow-sm lg:col-span-6">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 220 120"
-            className="pointer-events-none absolute -right-4 -top-2 h-32 w-48 opacity-15"
-            fill="currentColor"
-          >
-            <path d="M58 106h118a32 32 0 0 0 5-63.6A46 46 0 0 0 92 28a38 38 0 0 0-34 22.8A28 28 0 0 0 58 106Z" />
-          </svg>
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-medium text-white/90">
+        {/* Right: 1:1 Legacy Green Cloud Card with 3 white rounded-[12px] filter pills */}
+        <div className="nz-card-total rounded-2xl px-6 py-7 text-white shadow-sm lg:col-span-6">
+          <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
+            <div className="flex flex-1 flex-col items-center">
+              <p className="mb-1.5 text-center text-base font-bold text-white">
                 Tổng lượng khí thải
               </p>
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
+              <div className="nz-cloud-badge flex flex-col items-center justify-end pb-4 pt-12">
+                <div className="text-center text-2xl font-bold leading-none tracking-[0.04em] text-white tabular-nums">
                   {formatViNumber(results?.totalEmissions ?? 0, 2)}
-                </span>
-                <span className="text-sm font-semibold text-white/95">
-                  tấn CO₂e
-                </span>
+                </div>
+                <p className="mt-1.5 text-center text-[15px] font-medium leading-none text-white">
+                  tấn CO<sub className="bottom-0">2</sub>e
+                </p>
               </div>
             </div>
 
-            <div className="flex w-full flex-col gap-2 sm:w-48 sm:shrink-0">
-              <select
-                aria-label="Lọc năm"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                className="h-9 w-full rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
-              >
-                <option value="">Các năm</option>
-                {(results?.availableYears ?? []).map((y) => (
-                  <option key={y} value={String(y)}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-[168px]">
+              <div className="relative">
+                <select
+                  aria-label="Lọc năm"
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  className="nz-select-pill w-full appearance-none pl-4 pr-9 text-center text-sm font-medium shadow-sm outline-none [text-align-last:center] focus:ring-2 focus:ring-white/60"
+                >
+                  <option value="">Các năm</option>
+                  {(results?.availableYears ?? []).map((y) => (
+                    <option key={y} value={String(y)}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+                <Calendar
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+                  aria-hidden="true"
+                />
+              </div>
 
-              <select
-                aria-label="Lọc cơ sở"
-                value={companyId}
-                onChange={(e) => setCompanyId(e.target.value)}
-                className="h-9 w-full truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
-              >
-                {companies.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Lọc cơ sở"
+                  value={companyId}
+                  onChange={(e) => setCompanyId(e.target.value)}
+                  className="nz-select-pill w-full appearance-none truncate pl-4 pr-9 text-center text-sm font-medium shadow-sm outline-none [text-align-last:center] focus:ring-2 focus:ring-white/60"
+                >
+                  {companies.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+                  aria-hidden="true"
+                />
+              </div>
 
-              <select
-                aria-label="Lọc nguồn phát thải"
-                value={scopeId}
-                onChange={(e) => setScopeId(e.target.value)}
-                className="h-9 w-full truncate rounded-full border border-white/30 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm outline-none"
-              >
-                <option value="">Tất cả nguồn</option>
-                {(results?.filterScopes ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Lọc nguồn phát thải"
+                  value={scopeId}
+                  onChange={(e) => setScopeId(e.target.value)}
+                  className="nz-select-pill w-full appearance-none truncate pl-4 pr-9 text-center text-sm font-medium shadow-sm outline-none [text-align-last:center] focus:ring-2 focus:ring-white/60"
+                >
+                  <option value="">Tất cả nguồn</option>
+                  {(results?.filterScopes ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -246,13 +255,13 @@ export function ResultsView({ description }: { description?: string }) {
 
       {/* Main Grouped Summary Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        {/* Toolbar with 3 pill buttons */}
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5">
+        {/* Toolbar with 3 rounded-[12px] buttons matching result.css */}
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportClick("pdf")}
-            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm shadow-sm disabled:cursor-wait disabled:opacity-65"
+            className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm shadow-sm disabled:cursor-wait disabled:opacity-65"
           >
             <FileText className="h-4 w-4" />
             {exporting === "pdf" ? "Đang xuất PDF..." : "Xuất báo cáo tổng"}
@@ -261,7 +270,7 @@ export function ResultsView({ description }: { description?: string }) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportClick("xlsx")}
-            className="nz-btn-green inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm shadow-sm disabled:cursor-wait disabled:opacity-65"
+            className="nz-btn-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm shadow-sm disabled:cursor-wait disabled:opacity-65"
           >
             <FileSpreadsheet className="h-4 w-4" />
             {exporting === "xlsx"
@@ -275,10 +284,10 @@ export function ResultsView({ description }: { description?: string }) {
               setCompanyId(defaultCompanyId);
               setScopeId("");
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-600"
+            className="nz-btn-danger inline-flex items-center gap-2 px-4 py-2 text-sm"
           >
-            <X className="h-4 w-4" />
-            Xóa tất cả bộ lọc
+            <span>Xóa tất cả bộ lọc</span>
+            <XCircle className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 

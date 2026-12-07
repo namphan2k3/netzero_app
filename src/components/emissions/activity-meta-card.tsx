@@ -104,9 +104,9 @@ export function ActivityMetaCard({
     (documentPath ? documentPath.split("/").pop() ?? "Tài liệu đính kèm" : null);
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="border-b border-slate-100 pb-3">
-        <h2 className="text-base font-bold text-brand-primary">
+    <div className="nz-surface-translucent flex h-full flex-col rounded-2xl p-5 shadow-sm">
+      <div className="border-b border-slate-200 pb-3.5">
+        <h2 className="nz-text-gradient text-base font-bold">
           Thông tin dữ liệu hoạt động
         </h2>
       </div>
@@ -182,10 +182,10 @@ export function ActivityMetaCard({
               setDragOver(false);
               if (!disabled) void handleFile(e.dataTransfer.files?.[0]);
             }}
-            className={`flex flex-1 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
+            className={`flex min-h-[260px] flex-1 flex-col items-center justify-center px-4 py-6 text-center transition ${
               dragOver
-                ? "border-brand-primary bg-emerald-50/70"
-                : "border-slate-300 bg-slate-50/70 hover:border-brand-primary/70"
+                ? "nz-upload-box-active"
+                : "nz-upload-box hover:border-brand-primary/70"
             } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
           >
             <input

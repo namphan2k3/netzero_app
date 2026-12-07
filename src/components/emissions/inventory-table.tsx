@@ -191,17 +191,17 @@ export function InventoryTable({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-base font-bold text-slate-900">Bảng kiểm kê</h2>
+          <h2 className="nz-text-gradient text-base font-bold">Bảng kiểm kê</h2>
           {canBulkDelete && selectedIds.length > 0 ? (
             <button
               type="button"
               onClick={() =>
                 setConfirmTarget({ mode: "bulk", ids: selectedIds })
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+              className="nz-btn-danger inline-flex items-center gap-1.5 px-4 py-2 text-xs"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Xóa đã chọn ({selectedIds.length})
@@ -213,10 +213,10 @@ export function InventoryTable({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-600"
+            className="nz-btn-danger inline-flex items-center gap-1.5 px-4 py-2 text-xs"
           >
+            <span>Xóa tất cả bộ lọc</span>
             <X className="h-3.5 w-3.5" />
-            Xóa tất cả bộ lọc
           </button>
         ) : null}
       </div>
