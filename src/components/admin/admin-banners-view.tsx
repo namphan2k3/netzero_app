@@ -176,16 +176,16 @@ export function AdminBannersView() {
                       {startIdx + idx + 1}
                     </td>
                     <td className="px-3 py-2.5 font-medium text-slate-800">{b.name}</td>
-                    <td className="px-3 py-2.5 text-center">
+                    <td className="min-w-[160px] px-3 py-2.5 text-center">
                       {b.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={resolvePublicAssetUrl(b.image_url)}
                           alt={b.alt ?? b.name}
-                          className="mx-auto h-16 w-36 rounded border border-slate-200 object-cover"
+                          className="mx-auto h-16 w-36 min-w-[144px] shrink-0 rounded border border-slate-200 object-cover"
                         />
                       ) : (
-                        <div className="mx-auto flex h-16 w-36 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
+                        <div className="mx-auto flex h-16 w-36 min-w-[144px] shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
                           <ImageIcon className="h-4 w-4" />
                         </div>
                       )}

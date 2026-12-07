@@ -280,7 +280,11 @@ export function AdminSettingsEditView({
                   <img
                     src={resolvePublicAssetUrl(logo.value)}
                     alt={logo.label}
-                    className="h-14 w-auto rounded border border-slate-200 bg-slate-50 p-1 object-contain"
+                    className={`h-14 w-auto rounded border border-slate-200 p-1.5 object-contain ${
+                      logo.key === "logo_app_url" || logo.value.includes("white")
+                        ? "bg-slate-800"
+                        : "bg-slate-50"
+                    }`}
                   />
                 )}
               </div>

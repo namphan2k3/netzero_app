@@ -111,3 +111,18 @@
 - **Khác biệt giao diện Admin có chủ đích:** Bản cũ dùng template Bootstrap 3 (Metronic 4 + Gentelella cũ) hay vỡ bảng trên màn hình nhỏ và phát sinh 6 lỗi Console JS. Bản mới giữ nguyên 1:1 cấu trúc cây menu, danh mục và nghiệp vụ nhưng chuẩn hóa bằng Tailwind responsive (0 lỗi Console, 0 cuộn ngang Mobile).
 - **8 Controller thừa (code chết) của bản Laravel cũ không cần migrate:** `ContactsController`, `IntroducesController`, `HomesController`, `FixedSourcesController`, `ExcelsController`, `CategoriesController`, `CtasController`, `ReasonsController` (đã xác minh không có route trong `routes/web.php` và không gắn trong sidebar bản cũ).
 - **Email SMTP thật:** Hệ thống đang để `MAIL_MODE=mock` an toàn ở môi trường dev/staging do mật khẩu ứng dụng Gmail cũ đã hết hạn (`535 BadCredentials`). Khi CIC cấp tài khoản SMTP mới trên Production Viettel, chỉ cần cấu hình `MAIL_MODE=smtp` cùng `SMTP_HOST/PORT/USER/PASS` trong `.env.production`.
+
+---
+
+## 7. Đợt kiểm thử đối chiếu toàn bộ menu trên DB thật (`DATA_SOURCE=db`, `2026-12-07`)
+
+Đã khởi chạy Docker Supabase self-host (`cic_netzero` schema), áp dụng migration `0009_parity_columns.sql`, nạp toàn bộ dữ liệu thật từ dump sản xuất (`supabase/backups/prod-seed.sql`, gitignored), và dùng 3 Browser Subagent chạy song song đối chiếu trực tiếp toàn bộ menu trên `http://localhost:3010` (`DATA_SOURCE=db`):
+
+| Phân hệ | Số module kiểm tra | Kết quả | Điểm xác nhận chính |
+|---|---|---|---|
+| **Admin GHG Catalogs** | 8/8 | **PASS** | `Welcome, admin` + modal `Đổi mật khẩu`; `gases` đúng thứ tự `AR6` #1 / `AR5` #2 và 6 khí mặc định chỉ có `Sửa`; `processes` 8 dòng mặc định 0 nút `Xóa` & đúng 6 cột; `emissions` (`Bình chữa cháy CO₂` 0 nút, `Môi chất lạnh` dẫn thẳng `/admin/leakages/[id]/edit`, XLNT có `Hệ số RR`); `steels` ẩn `Thêm giai đoạn` & ẩn `Xóa` dòng con; `scopes?id=1,2,3,12` giữ readonly `Tên nguồn *`. |
+| **Admin CMS, Khách hàng, Người dùng & Cài đặt** | 10/10 | **PASS** | 29 khách hàng thật (`HostingViet`, 3 xanh `Cho phép` / 26 đỏ `Không cho phép`) + xuất Excel HTTP 200; 3 quản trị viên thật (`admin`, `Thu Vu / Marketing`, `Nguyễn Hoàng Hà / Nguyenhoangha`); Banner/Tin tức/Hướng dẫn/Chính sách/Meta SERP/Redirect/Sitemap XML hoạt động đủ; `/admin/info` layout 2 cột, logo xanh lá rõ nét, nút `Sửa thông tin` mở form 30 trường; đã tinh chỉnh `download` attribute cho nút `Tải danh sách`, chống co thumbnail bảng banner/bài viết (`min-w-[112px]/[144px]`), và nền tối `bg-slate-800` cho preview logo trắng. |
+| **Customer SaaS (Tài khoản thật `HostingViet`)** | 15/15 | **PASS** | Login/Register/Forgot + Google/Facebook OAuth routes + 2 banner + Zalo icon; Dashboard KPI thật (`1.199.280,76 tấn CO2e`) + 3 biểu đồ; Phạm vi 1 (Cố định, Di động, Rò rỉ MCL/PCCC/XLNT, QTSX xi măng/thép/than), Phạm vi 2 (Điện, Hơi `η/lò` trống mặc định), Cây xanh (`Gỗ cứng`/`Lá kim`, không checkbox), Kết quả phát thải (PDF + Excel HTTP 200), Tin tức/Hướng dẫn (0 ảnh vỡ), Hồ sơ/Công ty/Tài khoản con (mở quyền `can_create_accounts`). |
+
+- **Lỗi HTTP 4xx/5xx / Console Error / Broken Images:** **0** trên toàn bộ 33 luồng kiểm tra live.
+

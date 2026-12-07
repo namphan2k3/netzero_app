@@ -165,6 +165,7 @@ export function AdminCustomersView() {
           </Link>
           <a
             href="/api/admin/customers/export"
+            download
             className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
           >
             <Download className="h-4 w-4" />
