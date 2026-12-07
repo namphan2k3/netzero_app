@@ -9,9 +9,15 @@ import { sanitizeArticleHtml } from "@/features/articles/sanitize";
 import { articlesService } from "@/features/articles/service";
 import { buildArticleHref, buildArticleSlug } from "@/lib/article-url";
 import { requireCustomerSession } from "@/lib/auth/tenant-guard";
+import { buildArticleJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { getPublicSiteBranding } from "@/lib/public-site-settings";
 import { getSaasShellContext } from "@/lib/saas-shell-data";
-import { buildPageMetadata, stripHtmlToMetaDescription } from "@/lib/seo";
+import {
+  buildPageMetadata,
+  clampMetaDescription,
+  resolveCanonicalBaseUrl,
+  stripHtmlToMetaDescription,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +30,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const found = await articlesService.getBySlugOrLegacy(params.slug);
   const title = found?.seo_title?.trim() || found?.title || "Chi tiết bài viết";
-  const description =
+  const rawDescription =
     found?.seo_description?.trim() ||
     found?.summary?.trim() ||
     stripHtmlToMetaDescription(found?.content) ||
     "Chi tiết tin tức, hướng dẫn tính toán khí nhà kính và chính sách sử dụng Net Zero.";
+  const description = clampMetaDescription(rawDescription, 170);
 
   return buildPageMetadata({
     path: found ? buildArticleHref(found) : `/bai-viet/${params.slug}`,
@@ -47,6 +54,8 @@ export default async function ArticleDetailPage({
   params: { slug: string };
 }) {
   const article = await articlesService.getBySlugOrLegacy(params.slug);
+  const baseUrl = resolveCanonicalBaseUrl();
+
   if (article) {
     const canonicalSlug = buildArticleSlug(article);
     const decodedSlug = decodeURIComponent(params.slug).trim();
@@ -59,8 +68,31 @@ export default async function ArticleDetailPage({
       if (!session) {
         const branding = await getPublicSiteBranding();
         const safeHtml = sanitizeArticleHtml(article.content);
+        const articleDesc = clampMetaDescription(
+          article.seo_description?.trim() ||
+            article.summary?.trim() ||
+            stripHtmlToMetaDescription(article.content) ||
+            article.title,
+          170,
+        );
+        const jsonLd = buildArticleJsonLd({
+          title: article.title,
+          description: articleDesc,
+          canonicalUrl: `${baseUrl}${buildArticleHref(article)}`,
+          imageUrl: article.image_url,
+          datePublished: article.created_at,
+          dateModified: article.updated_at,
+          categoryLabel: "Chính sách",
+          organizationName: branding.organization,
+          baseUrl,
+        });
+
         return (
           <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+            />
             <div className="mx-auto max-w-4xl space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Link
@@ -132,8 +164,29 @@ export default async function ArticleDetailPage({
     unreadCount: detail.unreadCount,
   };
 
+  const jsonLd = buildArticleJsonLd({
+    title: detail.article.title,
+    description: clampMetaDescription(
+      detail.article.summary?.trim() ||
+        stripHtmlToMetaDescription(detail.article.contentHtml) ||
+        detail.article.title,
+      170,
+    ),
+    canonicalUrl: `${baseUrl}${buildArticleHref(detail.article)}`,
+    imageUrl: detail.article.imageUrl,
+    datePublished: detail.article.createdAt,
+    dateModified: article?.updated_at ?? detail.article.createdAt,
+    categoryLabel: detail.article.categoryLabel,
+    organizationName: shell.branding.organization,
+    baseUrl,
+  });
+
   return (
     <SaasShell context={updatedShell}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <ArticleDetailView
         article={detail.article}
         unreadCount={detail.unreadCount}

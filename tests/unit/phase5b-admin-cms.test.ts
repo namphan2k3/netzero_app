@@ -151,7 +151,7 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
       expect((await adminUsersGet()).status).toBe(403);
       expect((await settingsGet()).status).toBe(403);
       expect(
-        (await adminSitemapsGet(new Request("http://localhost/api/admin/sitemaps"))).status,
+        (await adminSitemapsGet()).status,
       ).toBe(403);
 
       // 2. Role `staff`: allowed on settings & customer status toggle, blocked (403) on admin users & customer create/delete
@@ -351,7 +351,7 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
         .status,
     ).toBe(200);
 
-    // Article CRUD + Sitemap verification
+    // Article CRUD + Sitemap verification (gated news excluded; public term included)
     const aPost = await articlesPost(
       new Request("http://localhost/api/admin/articles", {
         method: "POST",
@@ -370,17 +370,39 @@ describe("Phase 5B Admin Customers, Admin Users RBAC, CMS, Media, Sitemap & Sett
       .item;
     expect(artItem.content).not.toContain("<script>");
 
-    // Public /sitemap.xml includes the new article
-    const smRes = await publicSitemapGet(
-      new Request("http://localhost:3010/sitemap.xml"),
+    const termPost = await articlesPost(
+      new Request("http://localhost/api/admin/articles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          article_type: "term",
+          title: "Chính sách kiểm thử 5B",
+          content: "<p>Điều khoản công khai</p>",
+          status: 1,
+        }),
+      }),
     );
+    expect(termPost.status).toBe(201);
+    const termItem = ((await termPost.json()) as { item: { id: string; slug: string } }).item;
+
+    // Public /sitemap.xml includes public term article and excludes auth-gated news
+    const smRes = await publicSitemapGet();
     expect(smRes.status).toBe(200);
     const smXml = await smRes.text();
     expect(smXml).toContain("<urlset");
-    expect(smXml).toContain(`/bai-viet/${artItem.slug}`);
+    expect(smXml).toContain(`/bai-viet/${termItem.slug}`);
+    expect(smXml).not.toContain(`/bai-viet/${artItem.slug}`);
 
     expect(
-      (await adminSitemapsGet(new Request("http://localhost/api/admin/sitemaps"))).status,
+      (
+        await articleDelete(new Request(`http://localhost/api/admin/articles/${termItem.id}`), {
+          params: { id: termItem.id },
+        })
+      ).status,
+    ).toBe(200);
+
+    expect(
+      (await adminSitemapsGet()).status,
     ).toBe(200);
     expect(
       (

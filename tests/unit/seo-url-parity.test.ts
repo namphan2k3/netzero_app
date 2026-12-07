@@ -6,8 +6,15 @@ import robots from "@/app/robots";
 import { GET as sitemapGet } from "@/app/sitemap.xml/route";
 import { buildArticleHref, buildArticleSlug } from "@/lib/article-url";
 import {
+  buildArticleJsonLd,
+  buildSiteJsonLd,
+  serializeJsonLd,
+} from "@/lib/json-ld";
+import { getPublicSiteBranding } from "@/lib/public-site-settings";
+import {
   buildPageMetadata,
   buildRobotsDirective,
+  clampMetaDescription,
   hasNonEmptyQuery,
   LEGACY_INDEX_ROBOTS,
   NOINDEX_ROBOTS,
@@ -69,11 +76,19 @@ describe("SEO & URL Legacy Parity", () => {
     expect(hasNonEmptyQuery({ next: "/ket-qua-phat-thai" })).toBe(true);
   });
 
-  it("extracts plain meta description from HTML and resolves legacy static aliases", () => {
+  it("clamps long descriptions cleanly and resolves legacy static aliases", () => {
     const desc = stripHtmlToMetaDescription(
       "<p>Kiểm kê <strong>khí nhà kính</strong>&nbsp;ISO 14064-1.</p>",
     );
     expect(desc).toBe("Kiểm kê khí nhà kính ISO 14064-1.");
+
+    const longText = "Doanh nghiệp ".repeat(30).trim();
+    const clamped = clampMetaDescription(longText, 170);
+    expect(clamped.length).toBeLessThanOrEqual(170);
+    expect(clamped.endsWith("...")).toBe(true);
+
+    const shortOk = "Truy cập hệ thống Net Zero để quản lý phát thải.";
+    expect(clampMetaDescription(shortOk, 170)).toBe(shortOk);
 
     expect(resolveLegacyStaticAlias("/login")).toBe("/admin/login");
     expect(
@@ -85,7 +100,7 @@ describe("SEO & URL Legacy Parity", () => {
     expect(resolveLegacyStaticAlias("/tin-tuc")).toBeNull();
   });
 
-  it("builds complete page Metadata (canonical, hreflang, OG, Twitter, robots, icons)", async () => {
+  it("builds complete page Metadata (canonical, hreflang, clean og:site_name, Twitter, robots, icons)", async () => {
     const meta = await buildPageMetadata({
       path: "/customer/login",
       title: (siteName) => `Đăng Nhập Hệ Thống Tính Toán Phát Thải | ${siteName}`,
@@ -98,6 +113,8 @@ describe("SEO & URL Legacy Parity", () => {
     expect(meta.alternates?.languages?.vi).toBe(`${baseUrl}/customer/login`);
     expect(meta.robots).toBe(LEGACY_INDEX_ROBOTS);
     expect(meta.openGraph?.url).toBe(`${baseUrl}/customer/login`);
+    expect(meta.openGraph?.siteName).toBeTruthy();
+    expect(meta.openGraph?.siteName).not.toContain("Đăng Nhập");
     expect((meta.twitter as { card?: string } | undefined)?.card).toBe(
       "summary_large_image",
     );
@@ -112,16 +129,35 @@ describe("SEO & URL Legacy Parity", () => {
     expect(metaWithQuery.robots).toBe(NOINDEX_ROBOTS);
   });
 
-  it("generates robots.txt rules and public sitemap.xml entries", async () => {
+  it("generates robots.txt, clean public-only sitemap.xml, and XSS-safe JSON-LD", async () => {
     const robotsCfg = await robots();
-    expect(robotsCfg.sitemap).toContain("/sitemap.xml");
+    expect(robotsCfg.sitemap).toBe("https://app.netzero2050.vn/sitemap.xml");
     expect(Array.isArray(robotsCfg.rules)).toBe(true);
 
-    const res = await sitemapGet(new Request("http://localhost:3010/sitemap.xml"));
+    const res = await sitemapGet();
     expect(res.status).toBe(200);
     const xml = await res.text();
-    expect(xml).toContain("/customer/login");
-    expect(xml).toContain("/customer/register");
-    expect(xml).toContain("<urlset");
+    expect(xml).toContain("https://app.netzero2050.vn/customer/login");
+    expect(xml).toContain("https://app.netzero2050.vn/customer/register");
+    expect(xml).not.toContain("https://app.netzero2050.vn/tin-tuc");
+    expect(xml).not.toContain("<loc>https://app.netzero2050.vn/</loc>");
+
+    const branding = await getPublicSiteBranding();
+    const siteLd = buildSiteJsonLd(branding, "https://app.netzero2050.vn");
+    expect(siteLd["@context"]).toBe("https://schema.org");
+
+    const artLd = buildArticleJsonLd({
+      title: "Test <script>alert(1)</script>",
+      description: "Desc",
+      canonicalUrl: "https://app.netzero2050.vn/bai-viet/test",
+      datePublished: "2026-01-01T00:00:00Z",
+      dateModified: "2026-01-01T00:00:00Z",
+      categoryLabel: "Chính sách",
+      organizationName: branding.organization,
+      baseUrl: "https://app.netzero2050.vn",
+    });
+    const serialized = serializeJsonLd(artLd);
+    expect(serialized).not.toContain("<script>");
+    expect(serialized).toContain("\\u003cscript>");
   });
 });

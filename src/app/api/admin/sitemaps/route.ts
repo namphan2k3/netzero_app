@@ -9,8 +9,8 @@ import {
 import { handleApiError } from "@/lib/api-response";
 import { buildArticleHref } from "@/lib/article-url";
 import { requireAdminSession } from "@/lib/auth/tenant-guard";
-import { env } from "@/lib/env";
 import { createRequestId } from "@/lib/logger";
+import { resolveCanonicalBaseUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,51 +22,32 @@ export interface SitemapEntry {
   priority: string;
 }
 
-function resolveBaseUrl(request?: Request): string {
-  const configuredBase = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
-  if (!request) return configuredBase;
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const proto = request.headers.get("x-forwarded-proto") ?? "http";
-  if (host && configuredBase.includes("localhost:3000")) {
-    return `${proto}://${host}`;
-  }
-  return configuredBase;
-}
-
-export async function GET(request: Request) {
+export async function GET() {
   const requestId = createRequestId();
   try {
     await requireAdminSession(["admin"]);
-    const baseUrl = resolveBaseUrl(request);
-    const [uploaded, articles, pages] = await Promise.all([
+    const baseUrl = resolveCanonicalBaseUrl();
+    const [uploaded, terms, pages] = await Promise.all([
       getUploadedSitemap(),
-      articlesService.listPublished(),
+      articlesService.listPublished({ articleType: "term" }),
       cmsService.listPages(),
     ]);
 
     const now = new Date().toISOString();
     const entries: SitemapEntry[] = [
       {
-        url: `${baseUrl}/`,
-        label: "Trang chủ CIC NetZero 2050",
-        group: "core",
-        lastModified: now,
-        priority: "1.0",
-      },
-      {
         url: `${baseUrl}/customer/login`,
         label: "Đăng nhập tài khoản",
         group: "core",
         lastModified: now,
-        priority: "0.9",
+        priority: "1.0",
       },
       {
         url: `${baseUrl}/customer/register`,
         label: "Đăng ký tài khoản",
         group: "core",
         lastModified: now,
-        priority: "0.8",
+        priority: "0.9",
       },
       {
         url: `${baseUrl}/customer/forget-password`,
@@ -74,13 +55,6 @@ export async function GET(request: Request) {
         group: "core",
         lastModified: now,
         priority: "0.5",
-      },
-      {
-        url: `${baseUrl}/tin-tuc`,
-        label: "Danh sách Tin tức & Bài viết",
-        group: "core",
-        lastModified: now,
-        priority: "0.9",
       },
       ...pages
         .filter((p) => p.status === 1)
@@ -91,12 +65,12 @@ export async function GET(request: Request) {
           lastModified: p.updated_at,
           priority: "0.8",
         })),
-      ...articles.map((a) => ({
+      ...terms.map((a) => ({
         url: `${baseUrl}${buildArticleHref(a)}`,
         label: a.title,
         group: a.article_type,
         lastModified: a.updated_at,
-        priority: a.article_type === "news" ? "0.7" : "0.6",
+        priority: "0.7",
       })),
     ];
 
@@ -126,7 +100,7 @@ export async function POST(request: Request) {
   try {
     const { adminId } = await requireAdminSession(["admin"]);
     const contentType = request?.headers.get("content-type") ?? "";
-    const baseUrl = resolveBaseUrl(request);
+    const baseUrl = resolveCanonicalBaseUrl();
 
     if (request && contentType.includes("multipart/form-data")) {
       const formData = await request.formData();

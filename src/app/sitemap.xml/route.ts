@@ -2,7 +2,7 @@ import { articlesService } from "@/features/articles/service";
 import { cmsService } from "@/features/cms/service";
 import { getUploadedSitemap } from "@/features/cms/sitemap-store";
 import { buildArticleHref } from "@/lib/article-url";
-import { env } from "@/lib/env";
+import { resolveCanonicalBaseUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   const uploaded = await getUploadedSitemap();
   if (uploaded.exists && uploaded.xml) {
     return new Response(uploaded.xml, {
@@ -27,27 +27,18 @@ export async function GET(request: Request) {
     });
   }
 
-  const configuredBase = env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
-  let baseUrl = configuredBase;
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const proto = request.headers.get("x-forwarded-proto") ?? "http";
-  if (host && configuredBase.includes("localhost:3000")) {
-    baseUrl = `${proto}://${host}`;
-  }
+  const baseUrl = resolveCanonicalBaseUrl();
 
-  const [articles, pages] = await Promise.all([
-    articlesService.listPublished(),
+  const [terms, pages] = await Promise.all([
+    articlesService.listPublished({ articleType: "term" }),
     cmsService.listPages(),
   ]);
 
   const now = new Date().toISOString();
   const urls: Array<{ loc: string; lastmod: string; priority: string }> = [
-    { loc: `${baseUrl}/`, lastmod: now, priority: "1.0" },
-    { loc: `${baseUrl}/customer/login`, lastmod: now, priority: "0.9" },
-    { loc: `${baseUrl}/customer/register`, lastmod: now, priority: "0.8" },
+    { loc: `${baseUrl}/customer/login`, lastmod: now, priority: "1.0" },
+    { loc: `${baseUrl}/customer/register`, lastmod: now, priority: "0.9" },
     { loc: `${baseUrl}/customer/forget-password`, lastmod: now, priority: "0.5" },
-    { loc: `${baseUrl}/tin-tuc`, lastmod: now, priority: "0.9" },
     ...pages
       .filter((p) => p.status === 1)
       .map((p) => ({
@@ -55,10 +46,10 @@ export async function GET(request: Request) {
         lastmod: p.updated_at,
         priority: "0.8",
       })),
-    ...articles.map((a) => ({
+    ...terms.map((a) => ({
       loc: `${baseUrl}${buildArticleHref(a)}`,
       lastmod: a.updated_at,
-      priority: a.article_type === "news" ? "0.7" : "0.6",
+      priority: "0.7",
     })),
   ];
 

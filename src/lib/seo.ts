@@ -26,7 +26,7 @@ export function resolveCanonicalBaseUrl(): string {
  */
 export function stripHtmlToMetaDescription(
   html: string | null | undefined,
-  maxLen = 160,
+  maxLen = 170,
 ): string {
   if (!html) return "";
   const plain = html
@@ -41,8 +41,24 @@ export function stripHtmlToMetaDescription(
     .replace(/&#39;/gi, "'")
     .replace(/\s+/g, " ")
     .trim();
-  if (plain.length <= maxLen) return plain;
-  return `${plain.slice(0, Math.max(0, maxLen - 3)).trim()}...`;
+  return clampMetaDescription(plain, maxLen);
+}
+
+/**
+ * Cắt gọn mô tả meta theo ranh giới từ (mặc định 170 ký tự) để tránh quá dài trên SERP.
+ */
+export function clampMetaDescription(
+  raw: string | null | undefined,
+  maxLen = 170,
+): string {
+  if (!raw) return "";
+  const clean = raw.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const budget = Math.max(0, maxLen - 3);
+  const sliced = clean.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const boundary = lastSpace > Math.floor(budget * 0.6) ? sliced.slice(0, lastSpace) : sliced;
+  return `${boundary.trim()}...`;
 }
 
 /**
@@ -116,7 +132,7 @@ export async function buildPageMetadata(
     : { title: rawTitle, description: rawDesc };
 
   const finalTitle = resolvedSeo.title.trim() || rawTitle;
-  const finalDesc = resolvedSeo.description.trim() || rawDesc;
+  const finalDesc = clampMetaDescription(resolvedSeo.description.trim() || rawDesc, 170);
 
   const baseUrl = resolveCanonicalBaseUrl();
   const normalizedPath =
@@ -149,7 +165,7 @@ export async function buildPageMetadata(
       },
     },
     openGraph: {
-      siteName: finalTitle,
+      siteName,
       type: opts.ogType ?? "website",
       locale: "vi_VN",
       title: finalTitle,

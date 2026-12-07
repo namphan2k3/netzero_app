@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { buildSiteJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { getPublicSiteBranding } from "@/lib/public-site-settings";
 import {
   buildRobotsDirective,
@@ -40,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: siteName }],
     robots: buildRobotsDirective({ setIndex: branding.setIndex }),
     openGraph: {
-      siteName: defaultTitle,
+      siteName,
       type: "website",
       locale: "vi_VN",
       title: defaultTitle,
@@ -60,10 +61,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const branding = await getPublicSiteBranding().catch(() => null);
+  const siteJsonLd = branding
+    ? buildSiteJsonLd(branding, resolveCanonicalBaseUrl())
+    : null;
+
   return (
     <html lang="vi" className={inter.variable}>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
+        {siteJsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteJsonLd) }}
+          />
+        ) : null}
         {children}
       </body>
     </html>
