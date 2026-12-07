@@ -102,12 +102,17 @@ export function AdminRichTextEditor({
       fonts.forEach((node) => {
         const span = document.createElement("span");
         span.style.fontSize = px;
+        const face = node.getAttribute("face");
+        const color = node.getAttribute("color");
+        if (face) span.style.fontFamily = face;
+        if (color) span.style.color = color;
         span.innerHTML = node.innerHTML;
         node.replaceWith(span);
       });
       syncFromDom();
+      saveSelection();
     } else {
-      insertHtmlSnippet(`<span style="font-size:${px}">&nbsp;</span>`);
+      insertHtmlSnippet(`<span style="font-size:${px}"></span>`);
     }
   }
 
@@ -119,6 +124,7 @@ export function AdminRichTextEditor({
     if (!editorRef.current) return;
     restoreSelection();
     document.execCommand("insertHTML", false, snippet);
+    saveSelection();
     syncFromDom();
   }
 
@@ -262,9 +268,10 @@ export function AdminRichTextEditor({
           data-placeholder={placeholder}
           onKeyUp={saveSelection}
           onMouseUp={saveSelection}
+          onBlur={saveSelection}
           onInput={syncFromDom}
           style={{ minHeight: maximized ? undefined : minHeight }}
-          className={`prose prose-sm max-w-none flex-1 overflow-y-auto p-3.5 text-sm text-slate-800 outline-none ${
+          className={`nz-rte-surface prose prose-sm max-w-none flex-1 overflow-y-auto p-3.5 text-sm text-slate-800 outline-none ${
             showBlocks ? "nz-rte-show-blocks" : ""
           }`}
         />
@@ -312,7 +319,7 @@ export function AdminRichTextEditor({
               </button>
             </div>
             <div
-              className="prose prose-sm max-w-none flex-1 overflow-y-auto p-6"
+              className="nz-rte-surface prose prose-sm max-w-none flex-1 overflow-y-auto p-6"
               dangerouslySetInnerHTML={{ __html: sanitizeEditorHtml(value) }}
             />
           </div>

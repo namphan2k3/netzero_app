@@ -32,12 +32,12 @@ interface EmissionChartsProps {
 }
 
 const COMPANY_BAR_COLORS = [
-  "#0284C7",
-  "#16A34A",
-  "#D97706",
-  "#7C3AED",
-  "#E11D48",
-  "#0D9488",
+  "#1890FF",
+  "#52C41A",
+  "#FAAD14",
+  "#FF4D4F",
+  "#722ED1",
+  "#13C2C2",
 ];
 
 function formatTooltipValue(value: unknown): string {
@@ -104,17 +104,19 @@ export function EmissionCharts({
               data={monthlyData}
               margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <CartesianGrid vertical={false} stroke="#CCCCCC" />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 12, fill: "#475569" }}
-                axisLine={{ stroke: "#CBD5E1" }}
+                tick={{ fontSize: 12, fill: "#0E253C" }}
+                axisLine={{ stroke: "#CCCCCC" }}
+                tickLine={false}
               />
               <YAxis
-                width={96}
-                tickFormatter={(v: number) => formatViNumber(v, 0)}
-                tick={{ fontSize: 12, fill: "#475569" }}
-                axisLine={{ stroke: "#CBD5E1" }}
+                width={108}
+                tickFormatter={(v: number) => formatViNumber(v, 2)}
+                tick={{ fontSize: 12, fill: "#0E253C" }}
+                axisLine={false}
+                tickLine={false}
               />
               <Tooltip
                 formatter={(val) => [formatTooltipValue(val), "Tổng phát thải"]}
@@ -131,9 +133,9 @@ export function EmissionCharts({
               <Bar
                 dataKey="total"
                 name="Phát thải (tấn CO2e)"
-                fill="#10B981"
+                fill="#00CC00"
                 radius={[4, 4, 0, 0]}
-                maxBarSize={32}
+                maxBarSize={22}
                 isAnimationActive={false}
               >
                 <LabelList
@@ -167,17 +169,19 @@ export function EmissionCharts({
                 data={yearlyData}
                 margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid vertical={false} stroke="#E0E0E0" />
                 <XAxis
                   dataKey="year"
-                  tick={{ fontSize: 12, fill: "#475569" }}
-                  axisLine={{ stroke: "#CBD5E1" }}
+                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  axisLine={{ stroke: "#CCCCCC" }}
+                  tickLine={false}
                 />
                 <YAxis
-                  width={96}
+                  width={104}
                   tickFormatter={(v: number) => formatViNumber(v, 0)}
-                  tick={{ fontSize: 12, fill: "#475569" }}
-                  axisLine={{ stroke: "#CBD5E1" }}
+                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
                 <Tooltip
                   formatter={(val, name) => [
@@ -234,17 +238,19 @@ export function EmissionCharts({
                 data={yearlyData}
                 margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid vertical={false} stroke="#E0E0E0" />
                 <XAxis
                   dataKey="year"
-                  tick={{ fontSize: 12, fill: "#475569" }}
-                  axisLine={{ stroke: "#CBD5E1" }}
+                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  axisLine={{ stroke: "#CCCCCC" }}
+                  tickLine={false}
                 />
                 <YAxis
-                  width={96}
+                  width={104}
                   tickFormatter={(v: number) => formatViNumber(v, 0)}
-                  tick={{ fontSize: 12, fill: "#475569" }}
-                  axisLine={{ stroke: "#CBD5E1" }}
+                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
                 <Tooltip
                   formatter={(val, name) => [

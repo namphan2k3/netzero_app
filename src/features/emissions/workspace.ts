@@ -160,9 +160,7 @@ export function buildScopeWorkspaceData(params: {
     return true;
   });
 
-  const totalTco2e = round3(
-    filtered.reduce((acc, r) => acc + r.result, 0),
-  );
+  const totalTco2e = filtered.reduce((acc, r) => acc + r.result, 0);
 
   const totalCount = filtered.length;
   const safeSize = Math.min(Math.max(pageSize, 1), 50);

@@ -130,12 +130,24 @@ export function aggregateResultsSummary(params: {
       });
     }
     if (items.length > 0) {
+      const scopeOrder = new Map(childScopes.map((s, idx) => [s.slug, idx]));
+      items.sort((a, b) => {
+        const sa = scopeOrder.get(a.scopeSlug) ?? 999;
+        const sb = scopeOrder.get(b.scopeSlug) ?? 999;
+        if (sa !== sb) return sa - sb;
+        const ea = emissionById.get(a.emissionId);
+        const eb = emissionById.get(b.emissionId);
+        return (
+          (ea?.sort ?? 999) - (eb?.sort ?? 999) ||
+          (ea?.legacy_id ?? 999999) - (eb?.legacy_id ?? 999999)
+        );
+      });
       groups.push({
         parentScopeId: parent.id,
         parentScopeName: parent.name,
         parentScopeSlug: parent.slug,
         subtotalTco2e: round3(subtotal),
-        items: items.sort((a, b) => b.totalTco2e - a.totalTco2e),
+        items,
       });
     }
   }

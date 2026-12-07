@@ -184,15 +184,21 @@ export function DashboardView({
           <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 pt-2 text-caption-pill">
             <div>
               <p className="font-semibold text-white">Phạm vi 1</p>
-              <div className="mt-1.5 h-1 w-full rounded-full bg-white/75" />
+              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
+                <div className="h-full w-1/4 rounded-full bg-brand-navy" />
+              </div>
             </div>
             <div>
               <p className="font-semibold text-white">Phạm vi 2</p>
-              <div className="mt-1.5 h-1 w-full rounded-full bg-white/50" />
+              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
+                <div className="h-full w-1/4 rounded-full bg-brand-navy" />
+              </div>
             </div>
             <div>
               <p className="font-semibold text-white">Phạm vi 3</p>
-              <div className="mt-1.5 h-1 w-full rounded-full bg-white/30" />
+              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white">
+                <div className="h-full w-1/4 rounded-full bg-brand-navy" />
+              </div>
             </div>
           </div>
         </article>

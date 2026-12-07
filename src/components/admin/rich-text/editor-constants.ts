@@ -151,6 +151,7 @@ export function sanitizeEditorHtml(raw: string): string {
       },
     )
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\b(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"')
     .replace(/javascript:/gi, "");
 }
 
@@ -164,8 +165,8 @@ export function buildTableHtml(opts: {
   const rows = Math.max(1, Math.min(20, opts.rows));
   const cols = Math.max(1, Math.min(10, opts.cols));
   const cellStyle = opts.withBorder
-    ? "border:1px solid #cbd5e1;padding:6px 10px"
-    : "padding:6px 10px";
+    ? "border:1px solid #cbd5e1;padding:6px 10px;color:#0f172a"
+    : "padding:6px 10px;color:#0f172a";
   const tableStyle = `${opts.fullWidth ? "width:100%;" : ""}border-collapse:collapse;margin:10px 0`;
 
   let thead = "";

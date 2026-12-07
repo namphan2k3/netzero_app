@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileSpreadsheet, FileText, X } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
-import { formatVnNumber } from "@/components/emissions/types";
+import { formatViNumber } from "@/lib/format";
 
 const DEFAULT_RESULT_DESCRIPTION =
   "Đây là bảng tương tác cho phép theo dõi và phân tích dữ liệu kiểm kê khí nhà kính (GHG) của doanh nghiệp bạn. Người dùng có thể lọc kết quả theo năm báo cáo và cơ sở phát thải để thực hiện phân tích chi tiết. Dữ liệu được trình bày tuân thủ các tiêu chuẩn quốc tế như ISO 14064 và Giao thức GHG, nhằm đảm bảo tính chính xác và đáp ứng yêu cầu trong công tác lập báo cáo phát thải.";
@@ -158,9 +158,6 @@ export function ResultsView({ description }: { description?: string }) {
   }
 
   const defaultCompanyId = companies[0]?.id ?? "";
-  const hasFilters = Boolean(
-    year || scopeId || (companyId && companyId !== defaultCompanyId),
-  );
 
   return (
     <div className="space-y-6">
@@ -193,7 +190,7 @@ export function ResultsView({ description }: { description?: string }) {
               </p>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                 <span className="break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-3xl">
-                  {formatVnNumber(results?.totalEmissions ?? 0, 2)}
+                  {formatViNumber(results?.totalEmissions ?? 0, 2)}
                 </span>
                 <span className="text-sm font-semibold text-white/95">
                   tấn CO₂e
@@ -273,13 +270,12 @@ export function ResultsView({ description }: { description?: string }) {
           </button>
           <button
             type="button"
-            disabled={!hasFilters}
             onClick={() => {
               setYear("");
               setCompanyId(defaultCompanyId);
               setScopeId("");
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-600"
           >
             <X className="h-4 w-4" />
             Xóa tất cả bộ lọc
@@ -332,10 +328,10 @@ export function ResultsView({ description }: { description?: string }) {
                             {item.activityName}
                           </td>
                           <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900">
-                            {formatVnNumber(item.totalTco2e, 2)}
+                            {formatViNumber(item.totalTco2e, 2)}
                           </td>
                           <td className="px-4 py-3.5 text-right tabular-nums text-slate-600">
-                            {formatVnNumber(item.percentage, 2)}%
+                            {formatViNumber(item.percentage, 2)}%
                           </td>
                         </tr>
                       )),
@@ -348,7 +344,7 @@ export function ResultsView({ description }: { description?: string }) {
                       TỔNG LƯỢNG PHÁT THẢI
                     </td>
                     <td className="px-4 py-3.5 text-right text-base tabular-nums text-slate-900">
-                      {formatVnNumber(results?.totalEmissions ?? 0, 2)}
+                      {formatViNumber(results?.totalEmissions ?? 0, 2)}
                     </td>
                     <td className="px-4 py-3.5 text-right tabular-nums text-slate-900">
                       100%
@@ -359,7 +355,7 @@ export function ResultsView({ description }: { description?: string }) {
                       HẤP THỤ TỪ CÂY XANH
                     </td>
                     <td className="px-4 py-3.5 text-right text-base tabular-nums text-slate-900">
-                      {formatVnNumber(results?.greenAbsorption ?? 0, 2)}
+                      {formatViNumber(results?.greenAbsorption ?? 0, 2)}
                     </td>
                     <td className="px-4 py-3.5" />
                   </tr>
@@ -393,10 +389,10 @@ export function ResultsView({ description }: { description?: string }) {
                           </span>
                           <div className="text-right">
                             <p className="font-bold tabular-nums text-slate-900">
-                              {formatVnNumber(item.totalTco2e, 2)}
+                              {formatViNumber(item.totalTco2e, 2)}
                             </p>
                             <p className="text-xs text-slate-500">
-                              {formatVnNumber(item.percentage, 2)}%
+                              {formatViNumber(item.percentage, 2)}%
                             </p>
                           </div>
                         </div>
@@ -410,13 +406,13 @@ export function ResultsView({ description }: { description?: string }) {
                 <div className="flex items-center justify-between text-sm font-bold text-slate-900">
                   <span>TỔNG LƯỢNG PHÁT THẢI</span>
                   <span className="tabular-nums text-brand-primary">
-                    {formatVnNumber(results?.totalEmissions ?? 0, 2)} t CO₂e
+                    {formatViNumber(results?.totalEmissions ?? 0, 2)} t CO₂e
                   </span>
                 </div>
                 <div className="mt-2 flex items-center justify-between border-t border-emerald-200 pt-2 text-sm font-bold text-emerald-800">
                   <span>HẤP THỤ TỪ CÂY XANH</span>
                   <span className="tabular-nums">
-                    {formatVnNumber(results?.greenAbsorption ?? 0, 2)} t CO₂e
+                    {formatViNumber(results?.greenAbsorption ?? 0, 2)} t CO₂e
                   </span>
                 </div>
               </div>

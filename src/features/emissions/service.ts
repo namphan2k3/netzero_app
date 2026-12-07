@@ -366,11 +366,12 @@ export const emissionsService = {
         ? [params.chartCompanyId]
         : params.companyIds;
 
-    const [monthlySeries, byScope, allRecords, masterBundle] =
+    const [monthlySeries, byScope, allConfirmedRecords, allActivityRecords, masterBundle] =
       await Promise.all([
         getEmissionRepo().getMonthlySummary(chartCompanyIds, params.year),
         getEmissionRepo().getScopeSummary(params.companyIds, params.year),
         getEmissionRepo().list({ companyIds: params.companyIds, status: 1 }),
+        getEmissionRepo().list({ companyIds: params.companyIds }),
         masterDataService.getMasterBundle(),
       ]);
 
@@ -387,15 +388,10 @@ export const emissionsService = {
     const prevScope2 = round3(scope2Row?.previousYearTotal ?? 0);
     const prevScope3 = round3(scope3Row?.previousYearTotal ?? 0);
 
-    const yearSet = new Set<number>([
-      currentYear,
-      currentYear - 1,
-      currentYear - 2,
-      params.year,
-    ]);
+    const yearSet = new Set<number>();
     const yearlyMap = new Map<number, Record<string, number>>();
 
-    for (const r of allRecords) {
+    for (const r of allConfirmedRecords) {
       if (!r.end_date || !r.company_id) continue;
       const y = Number(r.end_date.slice(0, 4));
       if (!Number.isFinite(y) || y < 2015 || y > 2100) continue;
@@ -406,6 +402,9 @@ export const emissionsService = {
       yearlyMap.set(y, bucket);
     }
 
+    if (yearSet.size === 0) {
+      yearSet.add(params.year || currentYear);
+    }
     const availableYears = Array.from(yearSet).sort((a, b) => b - a);
 
     const chartYears = Array.from(yearlyMap.keys()).sort((a, b) => a - b);
@@ -420,9 +419,10 @@ export const emissionsService = {
       return { year: y, totalsByCompany };
     });
 
+    // 1:1 HomeController::getHistoriesByCompany — includes all company records (completed & draft) newest first
     const filteredActivities = params.activityCompanyId
-      ? allRecords.filter((r) => r.company_id === params.activityCompanyId)
-      : allRecords;
+      ? allActivityRecords.filter((r) => r.company_id === params.activityCompanyId)
+      : allActivityRecords;
 
     const total = filteredActivities.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
