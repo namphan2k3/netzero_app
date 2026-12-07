@@ -162,6 +162,24 @@ export function resolvePublicAssetUrl(raw: string | null | undefined): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
 
+  if (trimmed.startsWith("/media/")) {
+    return trimmed;
+  }
+
+  if (/^storage:cic-netzero-public\/(.+)$/i.test(trimmed)) {
+    const match = trimmed.match(/^storage:cic-netzero-public\/(.+)$/i);
+    if (match?.[1]) {
+      return `/media/cic-netzero-public/${match[1].replace(/^\/+/, "")}`;
+    }
+  }
+
+  const supabaseStorageMatch = trimmed.match(
+    /^https?:\/\/[^/]+\/storage\/v1\/object\/public\/(cic-netzero-public\/.+)$/i,
+  );
+  if (supabaseStorageMatch?.[1]) {
+    return `/media/${supabaseStorageMatch[1].replace(/^\/+/, "")}`;
+  }
+
   const legacyHostMatch = trimmed.match(
     /^https?:\/\/(?:app\.netzero2050\.vn|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(?:public\/)?(images\/.+)$/i,
   );

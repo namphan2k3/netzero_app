@@ -3,6 +3,12 @@ import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { getCmsRepo } from "@/lib/repo-factory";
 import { revalidateNetZeroPaths } from "@/lib/revalidate-public-paths";
+import {
+  buildPublicMediaRouteUrl,
+  PUBLIC_MEDIA_BUCKET,
+  removePublicMediaFallback,
+  savePublicMediaFallback,
+} from "@/lib/storage/public-media";
 import { getSupabaseClient } from "@/lib/supabase";
 import {
   bannerUpsertSchema,
@@ -21,7 +27,6 @@ import {
   type SiteSettingsUpdateInput,
 } from "./schema";
 
-const PUBLIC_MEDIA_BUCKET = "cic-netzero-public";
 const MAX_MEDIA_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_MIMES = new Set([
   "image/jpeg",
@@ -281,20 +286,43 @@ export const cmsService = {
 
     let publicUrl: string;
     if (env.DATA_SOURCE === "db") {
-      const supabase = getSupabaseClient();
-      const { error } = await supabase.storage
-        .from(PUBLIC_MEDIA_BUCKET)
-        .upload(objectPath, params.buffer, {
-          contentType: params.mimeType,
-          upsert: false,
+      publicUrl = buildPublicMediaRouteUrl(objectPath, PUBLIC_MEDIA_BUCKET);
+      let uploadedToRemote = false;
+      try {
+        const supabase = getSupabaseClient();
+        const { error } = await supabase.storage
+          .from(PUBLIC_MEDIA_BUCKET)
+          .upload(objectPath, params.buffer, {
+            contentType: params.mimeType,
+            upsert: false,
+          });
+        if (!error) {
+          uploadedToRemote = true;
+        } else {
+          logger.warn("Supabase public media upload failed; using local fallback", {
+            module: "cms.media",
+            action: "upload",
+            requestId: params.requestId,
+            actorId: params.actorId,
+            meta: { reason: error.message, objectPath },
+          });
+        }
+      } catch (err) {
+        logger.warn("Supabase public storage unreachable; using local fallback", {
+          module: "cms.media",
+          action: "upload",
+          requestId: params.requestId,
+          actorId: params.actorId,
+          meta: {
+            reason: err instanceof Error ? err.message : String(err),
+            objectPath,
+          },
         });
-      if (error) {
-        throw new Error(`Tải ảnh lên Storage thất bại: ${error.message}`);
       }
-      const { data: urlData } = supabase.storage
-        .from(PUBLIC_MEDIA_BUCKET)
-        .getPublicUrl(objectPath);
-      publicUrl = urlData.publicUrl;
+
+      if (!uploadedToRemote) {
+        await savePublicMediaFallback(objectPath, params.buffer);
+      }
     } else {
       publicUrl = `data:${params.mimeType};base64,${params.buffer.toString("base64")}`;
     }
@@ -328,8 +356,9 @@ export const cmsService = {
         const supabase = getSupabaseClient();
         await supabase.storage.from(asset.bucket).remove([asset.object_path]);
       } catch {
-        // Proceed with DB metadata deletion even if storage object was already removed
+        // Proceed with local fallback cleanup & DB deletion even if Storage was offline
       }
+      await removePublicMediaFallback(asset.object_path);
     }
     return getCmsRepo().deleteMedia(params.id);
   },

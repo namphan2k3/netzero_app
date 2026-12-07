@@ -9,8 +9,9 @@ export function resolveSafePublicImageUrl(rawUrl: string | null): string | null 
   if (/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/i.test(trimmed)) {
     return trimmed;
   }
-  if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/storage\/v1\/object\/public\//i.test(trimmed)) {
-    return trimmed;
+  const normalizedStorageUrl = resolvePublicAssetUrl(trimmed);
+  if (normalizedStorageUrl.startsWith("/media/cic-netzero-public/")) {
+    return normalizedStorageUrl;
   }
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/images\/default-image\.jpg$/i.test(trimmed)) {
     const defFull = path.join(process.cwd(), "public", "images", "default-image.jpg");
@@ -18,7 +19,7 @@ export function resolveSafePublicImageUrl(rawUrl: string | null): string | null 
   }
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1)/i.test(trimmed)) return null;
 
-  const resolved = resolvePublicAssetUrl(trimmed);
+  const resolved = normalizedStorageUrl;
   if (!resolved) return null;
   if (/^https?:\/\//i.test(resolved)) return resolved;
 

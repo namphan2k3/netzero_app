@@ -20,6 +20,7 @@ const PUBLIC_PREFIXES = [
   "/favicon.ico",
   "/icon.svg",
   "/images/",
+  "/media/",
   "/robots.txt",
   "/sitemap.xml",
 ];

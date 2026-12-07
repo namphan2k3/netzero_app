@@ -20,6 +20,8 @@
     "db:seed:check": "vitest run tests/unit/seed.test.ts",
     "db:backup": "node scripts/backup-restore-db.mjs backup",
     "db:restore": "node scripts/backup-restore-db.mjs restore",
+    "storage:sync": "node scripts/sync-storage-to-supabase.mjs",
+    "storage:sync:dry": "node scripts/sync-storage-to-supabase.mjs --dry-run",
     "ci:gate": "npm run security:secrets && npm run security:audit && npm run typecheck && npm run lint && npm test && npm run db:seed:check && npm run test:smoke"
   },
   "dependencies": {

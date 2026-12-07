@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Image as ImageIcon, Trash2, Upload, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { resolvePublicAssetUrl } from "@/lib/format";
 
 export interface MediaAssetItem {
   id: string;
@@ -195,7 +196,7 @@ export function MediaPickerModal({
                     {item.public_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={item.public_url}
+                        src={resolvePublicAssetUrl(item.public_url)}
                         alt={item.alt ?? item.object_path}
                         className="h-full w-full object-cover"
                       />
@@ -216,7 +217,10 @@ export function MediaPickerModal({
                           <button
                             type="button"
                             onClick={() => {
-                              onSelect(item.public_url!, item.alt ?? undefined);
+                              onSelect(
+                                resolvePublicAssetUrl(item.public_url),
+                                item.alt ?? undefined,
+                              );
                               onClose();
                             }}
                             className="inline-flex items-center gap-0.5 rounded-lg bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
