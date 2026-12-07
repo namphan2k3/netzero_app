@@ -14,6 +14,7 @@ Dự án viết lại hệ thống kiểm kê khí nhà kính **CIC NetZero (`ap
 | [docs/11-nhat-ky-update-production.md](./11-nhat-ky-update-production.md) | Nhật ký thay đổi DB, Env, Auth và vận hành Production |
 | [docs/12-bao-cao-kiem-thu-va-doi-chieu.md](./12-bao-cao-kiem-thu-va-doi-chieu.md) | **Báo cáo Kiểm thử E2E & Đối chiếu 1:1** toàn hệ thống |
 | [docs/13-luu-tru-file-va-chuyen-supabase-production.md](./13-luu-tru-file-va-chuyen-supabase-production.md) | **Lưu trữ File, Hình ảnh & Quy trình chuyển sang Supabase Production mới** |
+| [docs/14-huong-dan-devops-setup-db-migrate-va-deploy.md](./14-huong-dan-devops-setup-db-migrate-va-deploy.md) | **Runbook DevOps: Setup DB, Biến môi trường, Migration (`0001`–`0010`) & Bảo toàn Dữ liệu** |
 
 ## 2. Chạy nhanh ở máy local
 ```bash

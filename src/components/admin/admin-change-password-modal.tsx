@@ -13,11 +13,20 @@ export function AdminChangePasswordModal({
   onClose,
 }: AdminChangePasswordModalProps) {
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   if (!open) return null;
+
+  function handleClose() {
+    setNewPassword("");
+    setConfirmPassword("");
+    setError(null);
+    setSuccess(null);
+    onClose();
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -25,6 +34,10 @@ export function AdminChangePasswordModal({
     setSuccess(null);
     if (newPassword.length < 6) {
       setError("Mật khẩu mới phải có tối thiểu 6 ký tự.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Mật khẩu xác nhận không khớp.");
       return;
     }
     setSaving(true);
@@ -44,6 +57,7 @@ export function AdminChangePasswordModal({
         return;
       }
       setNewPassword("");
+      setConfirmPassword("");
       setSuccess(json.message ?? "Cập nhật mật khẩu thành công.");
     } finally {
       setSaving(false);
@@ -65,7 +79,7 @@ export function AdminChangePasswordModal({
           <button
             type="button"
             aria-label="Đóng"
-            onClick={onClose}
+            onClick={handleClose}
             className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
@@ -103,6 +117,25 @@ export function AdminChangePasswordModal({
             />
           </div>
 
+          <div>
+            <label
+              htmlFor="admin-quick-confirm-pw"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Xác nhận mật khẩu mới <span className="text-rose-600">*</span>
+            </label>
+            <input
+              id="admin-quick-confirm-pw"
+              type="password"
+              required
+              minLength={6}
+              placeholder="********"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-admin-green"
+            />
+          </div>
+
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
             <button
               type="submit"
@@ -113,7 +146,7 @@ export function AdminChangePasswordModal({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="rounded border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               Đóng

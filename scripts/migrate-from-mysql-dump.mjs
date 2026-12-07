@@ -43,7 +43,9 @@ function parseArgs(argv) {
   let writeMocks = true;
 
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--dump" && argv[i + 1]) dumpPath = path.resolve(argv[++i]);
+    if ((argv[i] === "--dump" || argv[i] === "--input") && argv[i + 1]) {
+      dumpPath = path.resolve(argv[++i]);
+    }
     else if (argv[i] === "--include-pii") includePii = true;
     else if (argv[i] === "--sql-out" && argv[i + 1]) sqlOut = path.resolve(argv[++i]);
     else if (argv[i] === "--no-mocks") writeMocks = false;
@@ -737,6 +739,7 @@ function run() {
     "-- ============================================================================",
     "BEGIN;",
     "SET LOCAL search_path = cic_netzero, public;",
+    "SET LOCAL cic_netzero.preserve_updated_at = 'on';",
     "",
     buildUpsertSql("admin_profiles", Object.keys(adminProfiles[0] ?? {}), adminProfiles, "legacy_id"),
     buildUpsertSql("customer_profiles", Object.keys(customerProfiles[0] ?? {}), customerProfiles, "legacy_id"),

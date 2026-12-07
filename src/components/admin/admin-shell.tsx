@@ -139,7 +139,7 @@ export function AdminWorkspaceShell({
               title={item.label}
               className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-caption-pill font-medium transition ${
                 isOpen || groupActive
-                  ? "bg-admin-green font-semibold text-white shadow-sm"
+                  ? "border-r-4 border-admin-green-accent bg-admin-green font-medium text-white shadow-sm"
                   : "text-slate-700 hover:bg-admin-bg/70 hover:text-slate-900"
               }`}
             >
@@ -170,14 +170,14 @@ export function AdminWorkspaceShell({
                       onClick={() => setMobileOpen(false)}
                       className={`relative flex items-center gap-2 px-2 py-1.5 text-xs transition ${
                         active
-                          ? "border-r-4 border-admin-green bg-admin-bg font-semibold text-admin-green-dark"
-                          : "text-slate-600 hover:bg-admin-bg/70 hover:text-slate-900"
+                          ? "font-semibold text-slate-900"
+                          : "text-admin-ink hover:text-slate-900"
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                          active ? "bg-admin-green" : "bg-slate-400"
+                          active ? "bg-slate-600" : "bg-slate-400"
                         }`}
                       />
                       <span className="whitespace-nowrap">{child.label}</span>

@@ -2,6 +2,7 @@
 
 > [!IMPORTANT]
 > Tài liệu này giải thích rõ cách hệ thống đang lưu 6 loại tệp tin và **quy trình 4 bước bắt buộc** khi chuyển sang một dự án **Supabase Production** mới để giữ nguyên **100% hình ảnh, minh chứng và cấu hình SEO** (không bị gãy link).
+> Xem thêm Runbook tổng hợp cho DevOps về cấu hình DB, biến môi trường và chạy migration tại [docs/14-huong-dan-devops-setup-db-migrate-va-deploy.md](./14-huong-dan-devops-setup-db-migrate-va-deploy.md).
 
 ---
 
@@ -38,7 +39,7 @@ Cập nhật `.env.production` (hoặc cấu hình Environment Variables trên h
 ```bash
 npm run db:migrate
 ```
-*(Lệnh sẽ chạy tuần tự `supabase/migrations/0001` → `0009`, trong đó `0006_rls_and_storage.sql` tạo sẵn 2 bucket `cic-netzero-public` và `cic-netzero-private-docs` cùng các RLS policy bảo mật.)*
+*(Lệnh sẽ chạy tuần tự `supabase/migrations/0001` → `0010`, trong đó `0006_rls_and_storage.sql` tạo sẵn 2 bucket `cic-netzero-public` và `cic-netzero-private-docs` cùng các RLS policy bảo mật, còn `0010_preserve_explicit_updated_at.sql` bảo toàn timestamp gốc khi import/restore.)*
 
 ### Bước 3 — Backup từ DB cũ & Restore sang DB Production mới
 ```bash

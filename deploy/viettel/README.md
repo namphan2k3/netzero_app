@@ -4,6 +4,9 @@ Tài liệu vận hành chính thức cho việc đưa `cic-netzero-web` (Next.j
 
 ---
 
+> [!TIP]
+> Xem thêm tài liệu tổng hợp đầy đủ về setup `.env`, quy tắc bảo toàn dữ liệu UTF-8 / timestamp khi chạy migration tại [docs/14-huong-dan-devops-setup-db-migrate-va-deploy.md](../../docs/14-huong-dan-devops-setup-db-migrate-va-deploy.md).
+
 ## 1. Quy hoạch Tài nguyên Cô lập trên VM Viettel (`171.244.61.130`)
 
 | Thành phần | Giá trị dành riêng cho NetZero | Cô lập |
@@ -74,17 +77,17 @@ Tài liệu vận hành chính thức cho việc đưa `cic-netzero-web` (Next.j
 
 ### Bước 3.2 – Đồng bộ Dữ liệu Cuối cùng từ HostingViet & Triển khai Cutover
 1. **Bảo trì ngắn (`15–30 phút`) trên HostingViet:** Xuất bản dump MySQL cuối cùng (`netzerlwfeoj_db_cutover.sql`) và nén thư mục tệp minh chứng/media đang hoạt động.
-2. **Chuyển đổi dữ liệu thật (chứa PII) cục bộ & nạp vào `cic_netzero`:**
+2. **Chuyển đổi dữ liệu thật (chứa PII) cục bộ & nạp vào `cic_netzero` (bảo toàn UTF-8 & `updated_at` gốc):**
    ```bash
    # Tuyệt đối không commit tệp prod-seed.sql lên Git (đã chặn bởi .gitignore)
    node scripts/migrate-from-mysql-dump.mjs \
-     --input /secure/tmp/netzerlwfeoj_db_cutover.sql \
+     --dump /secure/tmp/netzerlwfeoj_db_cutover.sql \
      --include-pii --no-mocks \
      --sql-out supabase/backups/prod-seed.sql
 
    set -a && source /opt/cic-web-netzero-config/.env.production && set +a
    npm run db:migrate
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/backups/prod-seed.sql
+   node scripts/migrate-db.mjs --seed-file=supabase/backups/prod-seed.sql
    rm -f supabase/backups/prod-seed.sql
    ```
 3. **Cài `systemd`, phát hành release đầu tiên & bật Apache SSL:**

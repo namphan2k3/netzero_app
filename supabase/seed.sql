@@ -5,6 +5,7 @@
 -- ============================================================================
 BEGIN;
 SET LOCAL search_path = cic_netzero, public;
+SET LOCAL cic_netzero.preserve_updated_at = 'on';
 
 -- Table: cic_netzero.admin_profiles (6 rows)
 INSERT INTO cic_netzero.admin_profiles (id, legacy_id, username, full_name, email, phone_number, role, avatar_url, intro, status, deleted_at, created_at, updated_at) VALUES ('e80362a6-df5d-419c-9f32-b731a2b85109', 1, 'admin_1', 'Quản trị viên #1', 'admin-1@mock.netzero.local', NULL, 'admin', 'images/uploads/users/user_1744192340', '<p><strong>Th&ocirc;ng tin t&aacute;c giả</strong></p>

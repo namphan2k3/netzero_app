@@ -1,9 +1,11 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { articlesService } from "@/features/articles/service";
 import { companiesService } from "@/features/companies/service";
+import { emissionsService } from "@/features/emissions/service";
 import { buildArticleHref } from "@/lib/article-url";
 import {
+  assertCompanyPermission,
   AuthGuardError,
   requireCustomerSession,
 } from "@/lib/auth/tenant-guard";
@@ -11,6 +13,7 @@ import {
   getPublicSiteBranding,
   type PublicSiteBranding,
 } from "@/lib/public-site-settings";
+import { isValidUuid } from "@/lib/types";
 
 export interface SaasShellUser {
   id: string;
@@ -119,6 +122,31 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
   } catch (err) {
     if (err instanceof AuthGuardError) {
       redirect("/customer/login");
+    }
+    throw err;
+  }
+}
+
+export async function assertEditableScopeRecord(params: {
+  customerId: string;
+  recordId: string;
+}): Promise<void> {
+  if (!isValidUuid(params.recordId)) {
+    notFound();
+  }
+  const found = await emissionsService.getById(params.recordId);
+  if (!found || !found.record.company_id) {
+    notFound();
+  }
+  try {
+    await assertCompanyPermission(
+      params.customerId,
+      found.record.company_id,
+      "view",
+    );
+  } catch (err) {
+    if (err instanceof AuthGuardError) {
+      notFound();
     }
     throw err;
   }

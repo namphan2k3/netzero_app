@@ -9,20 +9,20 @@ import type { BannerEntity } from "@/features/cms/schema";
 import { resolvePublicAssetUrl } from "@/lib/format";
 
 const BANNER_TYPE_META: Record<number, { label: string; cls: string }> = {
-  1: { label: "Banner chính", cls: "bg-sky-600 text-white" },
+  1: { label: "Banner chính", cls: "bg-admin-primary text-white" },
   2: { label: "Banner dịch vụ", cls: "bg-admin-green text-white" },
   3: { label: "Banner khuyến mãi", cls: "bg-amber-500 text-white" },
-  4: { label: "Banner form", cls: "bg-rose-600 text-white" },
+  4: { label: "Banner form", cls: "bg-admin-danger text-white" },
 };
 
-function formatDateTime(raw: string): string {
+function splitDateTime(raw: string): { time: string; date: string } {
   const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw;
+  if (Number.isNaN(d.getTime())) return { time: raw, date: "" };
   const hh = String(d.getHours()).padStart(2, "0");
   const mm = String(d.getMinutes()).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   const mo = String(d.getMonth() + 1).padStart(2, "0");
-  return `${hh}:${mm} ${dd}/${mo}/${d.getFullYear()}`;
+  return { time: `${hh}:${mm}`, date: `${dd}/${mo}/${d.getFullYear()}` };
 }
 
 export function AdminBannersView() {
@@ -94,30 +94,30 @@ export function AdminBannersView() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-center text-2xl font-medium text-slate-700">
+    <div className="space-y-3">
+      <h1 className="text-center text-2xl font-normal text-admin-ink">
         Quản lý banner
       </h1>
 
       <div>
         <Link
           href="/admin/banners/create"
-          className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+          className="nz-btn-green inline-flex min-w-[185px] items-center justify-center gap-1.5 rounded-[3px] px-5 py-2 text-[13px] font-medium"
         >
           <Plus className="h-4 w-4" />
           Thêm banner
         </Link>
       </div>
 
-      <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 border-b border-admin-divider pb-3">
-          <h2 className="text-base font-semibold text-slate-700">
+      <section className="rounded border border-admin-divider bg-white p-4 shadow-none">
+        <div className="mb-3 border-b border-admin-divider pb-2.5">
+          <h2 className="text-[17px] font-normal text-admin-ink">
             Danh sách banner
           </h2>
         </div>
 
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-admin-ink">
+          <div className="flex items-center gap-1.5">
             <span>Show</span>
             <select
               aria-label="Số dòng mỗi trang"
@@ -126,7 +126,7 @@ export function AdminBannersView() {
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="h-8 rounded border border-slate-300 bg-white px-2 text-sm"
+              className="h-7 rounded border border-slate-300 bg-white px-2 text-[13px]"
             >
               <option value={15}>15</option>
               <option value={25}>25</option>
@@ -135,7 +135,7 @@ export function AdminBannersView() {
             </select>
             <span>entries</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label htmlFor="banners-search">Search:</label>
             <input
               id="banners-search"
@@ -145,7 +145,7 @@ export function AdminBannersView() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="h-8 w-52 rounded border border-slate-300 bg-white px-2.5 text-sm outline-none focus:border-admin-green"
+              className="h-7 w-48 rounded border border-slate-300 bg-white px-2 text-[13px] outline-none focus:border-admin-green"
             />
           </div>
         </div>
@@ -154,111 +154,119 @@ export function AdminBannersView() {
           <div className="h-48 animate-pulse rounded bg-slate-100" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full table-auto border-collapse text-sm">
+            <table className="w-full table-auto border-collapse text-[13px]">
               <thead>
-                <tr className="bg-emerald-600 text-white">
-                  <th className="w-12 px-3 py-3 text-center font-semibold">STT</th>
-                  <th className="px-3 py-3 text-center font-semibold">Tên banner</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Hình ảnh</th>
-                  <th className="px-3 py-3 text-center font-semibold">Link</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Loại banner</th>
-                  <th className="w-20 px-3 py-3 text-center font-semibold">Sắp xếp</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Thêm lúc</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Cập nhật</th>
-                  <th className="w-28 px-3 py-3 text-center font-semibold">Trạng thái</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Hành động</th>
+                <tr className="bg-admin-green text-white">
+                  <th className="w-[5%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">STT</th>
+                  <th className="w-[15%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Tên banner</th>
+                  <th className="w-[14%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Hình ảnh</th>
+                  <th className="w-[17%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Link</th>
+                  <th className="w-[13%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Loại banner</th>
+                  <th className="w-[8%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Sắp xếp</th>
+                  <th className="w-[9%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Thêm lúc</th>
+                  <th className="w-[9%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Cập nhật</th>
+                  <th className="w-[5%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Trạng thái</th>
+                  <th className="w-[5%] whitespace-nowrap px-2.5 py-2 text-center font-semibold">Hành động</th>
                 </tr>
               </thead>
               <tbody>
-                {pagedItems.map((b, idx) => (
-                  <tr key={b.id} className="hover:bg-admin-bg/80">
-                    <td className="px-3 py-2.5 text-center text-slate-600">
-                      {startIdx + idx + 1}
-                    </td>
-                    <td className="px-3 py-2.5 font-medium text-slate-800">{b.name}</td>
-                    <td className="min-w-[160px] px-3 py-2.5 text-center">
-                      {b.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={resolvePublicAssetUrl(b.image_url)}
-                          alt={b.alt ?? b.name}
-                          className="mx-auto h-16 w-36 min-w-[144px] shrink-0 rounded border border-slate-200 object-cover"
-                        />
-                      ) : (
-                        <div className="mx-auto flex h-16 w-36 min-w-[144px] shrink-0 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
-                          <ImageIcon className="h-4 w-4" />
-                        </div>
-                      )}
-                    </td>
-                    <td className="max-w-[180px] truncate px-3 py-2.5 text-xs text-sky-700">
-                      {b.link ? (
-                        <a href={b.link} target="_blank" rel="noreferrer" className="hover:underline">
-                          {b.link}
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {(() => {
-                        const t = BANNER_TYPE_META[b.banner_type] ?? {
-                          label: `Loại #${b.banner_type}`,
-                          cls: "bg-slate-600 text-white",
-                        };
-                        return (
-                          <span
-                            className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${t.cls}`}
+                {pagedItems.map((b, idx) => {
+                  const created = splitDateTime(b.created_at);
+                  const updated = splitDateTime(b.updated_at);
+                  return (
+                    <tr key={b.id} className="hover:bg-admin-bg/80">
+                      <td className="px-2.5 py-2 text-center text-admin-ink">
+                        {startIdx + idx + 1}
+                      </td>
+                      <td className="px-2.5 py-2 text-center font-normal text-admin-ink">
+                        {b.name}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {b.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={resolvePublicAssetUrl(b.image_url)}
+                            alt={b.alt ?? b.name}
+                            className="mx-auto h-auto max-h-20 w-full max-w-[130px] object-cover"
+                          />
+                        ) : (
+                          <div className="mx-auto flex h-14 w-[130px] items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
+                            <ImageIcon className="h-4 w-4" />
+                          </div>
+                        )}
+                      </td>
+                      <td className="break-words px-2.5 py-2 text-left text-admin-ink">
+                        {b.link ? (
+                          <a href={b.link} target="_blank" rel="noreferrer" className="hover:underline">
+                            {b.link}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="px-2.5 py-2 text-center">
+                        {(() => {
+                          const t = BANNER_TYPE_META[b.banner_type] ?? {
+                            label: `Loại #${b.banner_type}`,
+                            cls: "bg-slate-600 text-white",
+                          };
+                          return (
+                            <span
+                              className={`inline-flex whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium ${t.cls}`}
+                            >
+                              {t.label}
+                            </span>
+                          );
+                        })()}
+                      </td>
+                      <td className="px-2.5 py-2 text-center text-admin-ink">{b.sort}</td>
+                      <td className="whitespace-nowrap px-2.5 py-2 text-center text-[13px] leading-tight text-admin-ink">
+                        <div>{created.time}</div>
+                        {created.date && <div>{created.date}</div>}
+                      </td>
+                      <td className="whitespace-nowrap px-2.5 py-2 text-center text-[13px] leading-tight text-admin-ink">
+                        <div>{updated.time}</div>
+                        {updated.date && <div>{updated.date}</div>}
+                      </td>
+                      <td className="px-2.5 py-2 text-center">
+                        <span
+                          className={`inline-flex whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium ${
+                            b.status === 1
+                              ? "bg-admin-green text-white"
+                              : "bg-admin-danger text-white"
+                          }`}
+                        >
+                          {b.status === 1 ? "Hiển thị" : "Không hiển thị"}
+                        </span>
+                      </td>
+                      <td className="px-2.5 py-2">
+                        <div className="flex flex-col items-center gap-1.5">
+                          <Link
+                            href={`/admin/banners/${b.id}/edit`}
+                            className="inline-flex w-[96px] items-center justify-center gap-1.5 rounded-[3px] bg-admin-primary px-2.5 py-1.5 text-xs font-medium text-white hover:bg-admin-primary-hover"
                           >
-                            {t.label}
-                          </span>
-                        );
-                      })()}
-                    </td>
-                    <td className="px-3 py-2.5 text-center text-slate-700">{b.sort}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
-                      {formatDateTime(b.created_at)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
-                      {formatDateTime(b.updated_at)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      <span
-                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          b.status === 1
-                            ? "bg-admin-green text-white"
-                            : "bg-rose-600 text-white"
-                        }`}
-                      >
-                        {b.status === 1 ? "Hiển thị" : "Không hiển thị"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex flex-col items-center gap-1.5">
-                        <Link
-                          href={`/admin/banners/${b.id}/edit`}
-                          className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          Cập nhật
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeleting(b)}
-                          className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Xóa
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                            <Pencil className="h-3.5 w-3.5" />
+                            Cập nhật
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => setDeleting(b)}
+                            className="inline-flex w-[96px] items-center justify-center gap-1.5 rounded-[3px] bg-admin-danger px-2.5 py-1.5 text-xs font-medium text-white hover:bg-admin-danger-hover"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Xóa
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-admin-ink">
           <span>
             Showing {filtered.length === 0 ? 0 : startIdx + 1} to{" "}
             {Math.min(startIdx + pagedItems.length, filtered.length)} of{" "}
@@ -269,18 +277,18 @@ export function AdminBannersView() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-admin-pager px-3 py-1.5 text-admin-ink hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Previous
             </button>
-            <span className="border-x border-slate-300 bg-slate-200 px-3 py-1.5 font-semibold text-slate-700">
+            <span className="border-x border-slate-300 bg-admin-pager-active px-3 py-1.5 font-semibold text-slate-700">
               {safePage}
             </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="bg-slate-100 px-3 py-1.5 text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-admin-pager px-3 py-1.5 text-admin-ink hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Next
             </button>

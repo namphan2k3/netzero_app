@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { ScopeWorkspaceShell } from "@/components/emissions/scope-workspace-shell";
 import { SaasShell } from "@/components/layout/saas-shell";
-import { getSaasShellContext } from "@/lib/saas-shell-data";
+import {
+  assertEditableScopeRecord,
+  getSaasShellContext,
+} from "@/lib/saas-shell-data";
 import { buildScopePageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +30,10 @@ export default async function EditProductionProcessPage({
   params: { id: string };
 }) {
   const shell = await getSaasShellContext();
+  await assertEditableScopeRecord({
+    customerId: shell.user.id,
+    recordId: params.id,
+  });
   return (
     <SaasShell context={shell}>
       <ScopeWorkspaceShell

@@ -14,6 +14,7 @@ const EXPECTED_MIGRATIONS = [
   "0007_atomic_rpc_functions.sql",
   "0008_widen_numeric_and_detail_kinds.sql",
   "0009_parity_columns.sql",
+  "0010_preserve_explicit_updated_at.sql",
 ];
 
 function readAllMigrations(): Array<{ file: string; content: string }> {

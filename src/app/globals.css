@@ -206,6 +206,7 @@
   .admin-workspace {
     font-size: 13px;
     line-height: 1.45;
+    color: #73879c;
   }
 
   .admin-menu-heading {
@@ -250,8 +251,9 @@
 
   .admin-workspace table tbody td {
     font-size: 13px;
-    padding-top: 7px;
-    padding-bottom: 7px;
+    padding: 8px;
+    vertical-align: top;
+    color: #73879c;
     @apply border border-slate-200;
   }
 
@@ -303,8 +305,21 @@
     margin: 4px 0;
   }
 
+  .admin-workspace a.bg-sky-600,
+  .admin-workspace button.bg-sky-600 {
+    background-color: #337ab7;
+    border-radius: 3px;
+    @apply font-medium text-white;
+  }
+
+  .admin-workspace a.bg-sky-600:hover,
+  .admin-workspace button.bg-sky-600:hover {
+    background-color: #286090;
+  }
+
   .admin-workspace button.bg-rose-600 {
-    @apply rounded bg-admin-danger font-semibold text-white hover:bg-rose-700;
+    border-radius: 3px;
+    @apply bg-admin-danger font-medium text-white hover:bg-[#c9302c];
   }
 
   .admin-workspace table .bg-emerald-100 {

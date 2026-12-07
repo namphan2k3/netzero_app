@@ -16,6 +16,47 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BACKUP_DIR = path.join(ROOT_DIR, "supabase", "backups");
 
+function loadEnvFiles() {
+  for (const name of [".env.local", ".env.production", ".env"]) {
+    const filePath = path.join(ROOT_DIR, name);
+    if (!fs.existsSync(filePath)) continue;
+    const raw = fs.readFileSync(filePath, "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx <= 0) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (!(key in process.env) || !process.env[key]) {
+        process.env[key] = val;
+      }
+    }
+  }
+}
+
+const BACKUP_ORDER_BY = {
+  customer_profiles: "ORDER BY parent_customer_id NULLS FIRST, created_at ASC",
+  scopes: "ORDER BY parent_id NULLS FIRST, sort ASC, created_at ASC",
+  emissions: "ORDER BY parent_id NULLS FIRST, sort ASC, created_at ASC",
+  gases: "ORDER BY parent_id NULLS FIRST, sort ASC, created_at ASC",
+  steels: "ORDER BY parent_id NULLS FIRST, sort ASC, created_at ASC",
+};
+
+function sortRowsParentsFirst(rows) {
+  return rows.slice().sort((a, b) => {
+    const aHasParent = a.parent_id != null || a.parent_customer_id != null ? 1 : 0;
+    const bHasParent = b.parent_id != null || b.parent_customer_id != null ? 1 : 0;
+    return aHasParent - bHasParent;
+  });
+}
+
 const TABLES_IN_ORDER = [
   "admin_profiles",
   "customer_profiles",
@@ -53,7 +94,8 @@ async function backup(client) {
   };
 
   for (const tbl of TABLES_IN_ORDER) {
-    const res = await client.query(`SELECT * FROM cic_netzero.${tbl};`);
+    const orderClause = BACKUP_ORDER_BY[tbl] ?? "";
+    const res = await client.query(`SELECT * FROM cic_netzero.${tbl} ${orderClause};`);
     snapshot.tables[tbl] = res.rows;
   }
 
@@ -74,8 +116,10 @@ async function restore(client, fileArg) {
 
   await client.query("BEGIN");
   try {
+    await client.query("SET LOCAL search_path = cic_netzero, public;");
+    await client.query("SET LOCAL cic_netzero.preserve_updated_at = 'on';");
     for (const tbl of TABLES_IN_ORDER) {
-      const rows = snapshot.tables?.[tbl] ?? [];
+      const rows = sortRowsParentsFirst(snapshot.tables?.[tbl] ?? []);
       for (const row of rows) {
         const cols = Object.keys(row);
         if (!cols.length) continue;
@@ -96,6 +140,7 @@ async function restore(client, fileArg) {
 }
 
 async function run() {
+  loadEnvFiles();
   const [cmd, fileArg] = process.argv.slice(2);
   if (cmd !== "backup" && cmd !== "restore") {
     console.error("Usage: node scripts/backup-restore-db.mjs <backup|restore> [file]");

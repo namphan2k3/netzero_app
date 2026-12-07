@@ -52,6 +52,7 @@ function selectBundleRows(
 function sortRowsLikeLegacy(
   rows: Array<Record<string, unknown>>,
   resource: AdminCatalogResource,
+  fuelLegacyOrder?: Map<string, number>,
 ): Array<Record<string, unknown>> {
   return rows.slice().sort((a, b) => {
     if (resource === "green_trees") {
@@ -63,6 +64,13 @@ function sortRowsLikeLegacy(
     if (resource === "factors") {
       const fa = String(a.fuel_id ?? "");
       const fb = String(b.fuel_id ?? "");
+      const la = fa
+        ? (fuelLegacyOrder?.get(fa) ?? Number.MAX_SAFE_INTEGER)
+        : Number.MAX_SAFE_INTEGER;
+      const lb = fb
+        ? (fuelLegacyOrder?.get(fb) ?? Number.MAX_SAFE_INTEGER)
+        : Number.MAX_SAFE_INTEGER;
+      if (la !== lb) return la - lb;
       if (fa !== fb) return fa.localeCompare(fb);
     }
     const sa = Number(a.sort ?? 0);
@@ -125,7 +133,16 @@ export const adminCatalogsService = {
       }
     }
 
-    rows = sortRowsLikeLegacy(rows, params.resource);
+    const fuelLegacyOrder =
+      params.resource === "factors"
+        ? new Map(
+            bundle.fuels.map((f) => [
+              f.id,
+              f.legacy_id ?? Number.MAX_SAFE_INTEGER,
+            ]),
+          )
+        : undefined;
+    rows = sortRowsLikeLegacy(rows, params.resource, fuelLegacyOrder);
 
     return {
       resource: params.resource,
