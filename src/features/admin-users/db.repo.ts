@@ -50,7 +50,15 @@ export const dbAdminUserRepo: AdminUserRepository = {
       .is("deleted_at", null)
       .order("created_at", { ascending: true });
     if (error) throw new Error(translatePgError(error));
-    return z.array(adminProfileSchema).parse(data ?? []);
+    const roleRank: Record<string, number> = { admin: 1, staff: 2, user: 3 };
+    return z
+      .array(adminProfileSchema)
+      .parse(data ?? [])
+      .sort(
+        (a, b) =>
+          (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9) ||
+          a.created_at.localeCompare(b.created_at),
+      );
   },
 
   async create(input, actorId) {

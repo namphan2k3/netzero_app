@@ -92,18 +92,21 @@ export function AdminPagesView() {
         Quản lý trang
       </h1>
 
+      <div>
+        <Link
+          href="/admin/pages/create"
+          className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm trang
+        </Link>
+      </div>
+
       <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+        <div className="mb-4 border-b border-admin-divider pb-3">
           <h2 className="text-base font-semibold text-slate-700">
             Danh sách trang
           </h2>
-          <Link
-            href="/admin/pages/create"
-            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
-          >
-            <Plus className="h-4 w-4" />
-            Thêm trang
-          </Link>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -180,10 +183,10 @@ export function AdminPagesView() {
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           p.status === 1
                             ? "bg-admin-green text-white"
-                            : "bg-slate-200 text-slate-600"
+                            : "bg-rose-600 text-white"
                         }`}
                       >
                         {p.status === 1 ? "Hiển thị" : "Không hiển thị"}

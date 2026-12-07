@@ -31,7 +31,11 @@ const mediaStore: MediaAssetEntity[] = [];
 export const mockCmsRepo: CmsRepository = {
   async listBanners() {
     return [...bannersStore].sort(
-      (a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at),
+      (a, b) =>
+        a.banner_type - b.banner_type ||
+        a.sort - b.sort ||
+        (a.legacy_id ?? Number.MAX_SAFE_INTEGER) -
+          (b.legacy_id ?? Number.MAX_SAFE_INTEGER),
     );
   },
 
@@ -85,7 +89,7 @@ export const mockCmsRepo: CmsRepository = {
   async listPages() {
     return pagesStore
       .filter((p) => p.deleted_at === null)
-      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
   },
 
   async createPage(input) {
@@ -140,7 +144,10 @@ export const mockCmsRepo: CmsRepository = {
 
   async listRedirects() {
     return [...redirectsStore].sort(
-      (a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at),
+      (a, b) =>
+        a.sort - b.sort ||
+        (a.legacy_id ?? Number.MAX_SAFE_INTEGER) -
+          (b.legacy_id ?? Number.MAX_SAFE_INTEGER),
     );
   },
 

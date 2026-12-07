@@ -51,6 +51,7 @@ export default async function SubUsersPage() {
     <SaasShell context={shell}>
       <SubUsersManager
         isParent={shell.user.isParent}
+        canCreateAccounts={shell.user.canCreateAccounts}
         companies={shell.companies.map((c) => ({ id: c.id, name: c.name }))}
         initialItems={initialItems}
       />

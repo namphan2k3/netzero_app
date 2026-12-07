@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-07] Hậu Kiểm Sâu Bằng Chrome DevTools MCP: Sửa 4 Logo Lệch MD5, 12 Thứ Tự Sắp Xếp, Logic Ẩn/Hiện Nút, Bố Cục Panel Admin & `can_create_accounts`
+
+- **Sửa 4 Logo Bị Map Nhầm (xác minh theo MD5 file gốc) & Ảnh Avatar:**
+  - Sửa `src/lib/format.ts`: `images/uploads/logo/logo` → `/images/logo-app-green.png`, `logo-cic` → `/images/logo-cic-orange.png`, `logo-app` → `/images/logo-app-white.png`; sửa Footer khách hàng (`saas-shell.tsx`) dùng `/images/logo-cic.png` khớp `copy_right.blade.php` (hết lỗi logo trắng tàng hình trên nền trắng ở `/admin/info` và Footer).
+  - Sửa avatar Topbar & Hồ sơ (`saas-topbar.tsx`, `profile-form.tsx`) dùng `resolvePublicAssetUrl` + `/images/avatar.png`; đồng bộ thêm 9 ảnh `public/images/accounts/*` + `guild.png`.
+- **Sửa 12 Thứ Tự Sắp Xếp (`ORDER BY`) Chuẩn 1:1 Bản Gốc:**
+  - `gases`/`emissions`/`steels` (`admin-grouped-catalog-view.tsx`): Cha sắp theo `sort ASC, created_at DESC` (`AR6` #1, `AR5` #2); Con sắp theo `sort ASC, legacy_id ASC` (`CO2, CH4, N2O, CH4, HCFC-32, HCFC-22, HCFC-123...`).
+  - `factors` (`fuel_id ASC, sort ASC, created_at DESC`), `green_trees` (`legacy_id ASC`), `banners` (`banner_type ASC, sort ASC, legacy_id ASC`), `pages` (`created_at DESC`), `redirects` (`sort ASC, legacy_id ASC`), `users` (`role ASC`: Quản trị → Nhân viên → Cộng tác viên), dropdown `annuals` (`sort ASC`), Topbar `latestNews` (`sort ASC, created_at DESC`).
+- **Logic Ẩn/Hiện Nút, Quyền `can_create_accounts` & Bố Cục Admin Gentelella 1:1:**
+  - Ẩn nút `Xóa` & chặn API xóa trên các dòng `is_default === true` (sửa `/admin/processes` không hiện `Xóa` trên 8 dòng mặc định); mở rộng điều kiện `Hệ số RR` cho mọi con của `nguon-ro-ri`; ẩn `+ Thêm` khi `leakages` là `moi-chat-lanh`.
+  - Bổ sung `can_create_accounts: r.check == 1`, `full_name`, `phone_footer`, `address2` vào `scripts/migrate-from-mysql-dump.mjs`, tái tạo `supabase/seed.sql`, mocks và `supabase/backups/prod-seed.sql` (gitignored, chứa đầy đủ tài khoản thật `--include-pii` cho Docker Supabase); gắn kiểm tra `canCreateAccounts` vào `/tai-khoan/danh-sach-cong-ty`, `/tai-khoan/danh-sach-user` và `/admin/customers`.
+  - Đưa nút `+ Thêm ...` **ra ngoài panel căn trái** ngay dưới `<h1>` trên toàn bộ 16 màn hình danh sách Admin; gỡ `max-h-96 overflow-y-auto` cắt bảng con; đổi toàn bộ badge trạng thái tắt sang **đỏ**; bổ sung badge màu loại banner, icon `Sửa`/`Xóa` dòng con, `whitespace-nowrap`, thumbnail rộng hơn, gỡ 2 cột thừa trên `/admin/processes`, và bố cục 2 cột kèm nút `Sửa thông tin` màu xanh ở `/admin/info`.
+
+---
+
 ## [2026-12-04] Đồng Bộ 1:1 Toàn Bộ 13 File Excel Xuất Ra (Logo, 26 Cột A–Z, Độ Rộng Cột, Option) & Toàn Bộ Ảnh Tin Tức / Uploads
 
 - **Ảnh Tin tức, Nội dung CKEditor, Banner & Logo Công ty (35 tệp ảnh thật):**

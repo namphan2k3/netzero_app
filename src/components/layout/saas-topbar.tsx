@@ -13,6 +13,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import { resolvePublicAssetUrl } from "@/lib/format";
 import type {
   SaasShellGuideItem,
   SaasShellNewsItem,
@@ -25,12 +26,6 @@ interface SaasTopbarProps {
   guides: SaasShellGuideItem[];
   unreadCount: number;
   onToggleSidebar: () => void;
-}
-
-function getInitials(name: string): string {
-  const cleaned = name.trim();
-  if (!cleaned) return "N";
-  return cleaned[0]!.toUpperCase();
 }
 
 export function SaasTopbar({
@@ -406,20 +401,14 @@ export function SaasTopbar({
             }
             className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-slate-100"
           >
-            {user.avatarUrl ? (
-              <Image
-                src={user.avatarUrl}
-                alt={user.fullName}
-                width={34}
-                height={34}
-                unoptimized
-                className="h-8 w-8 rounded-full object-cover"
-              />
-            ) : (
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-700 text-caption-pill font-bold text-white">
-                {getInitials(user.fullName)}
-              </span>
-            )}
+            <Image
+              src={resolvePublicAssetUrl(user.avatarUrl) || "/images/avatar.png"}
+              alt={user.fullName}
+              width={34}
+              height={34}
+              unoptimized
+              className="h-8 w-8 rounded-full object-cover"
+            />
             <span className="hidden max-w-[150px] truncate text-body-sub font-semibold text-slate-800 sm:inline">
               {user.fullName}
             </span>

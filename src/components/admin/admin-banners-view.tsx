@@ -8,11 +8,11 @@ import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
 import type { BannerEntity } from "@/features/cms/schema";
 import { resolvePublicAssetUrl } from "@/lib/format";
 
-const BANNER_TYPE_LABELS: Record<number, string> = {
-  1: "Banner chính",
-  2: "Banner dịch vụ",
-  3: "Banner khuyến mãi",
-  4: "Banner form",
+const BANNER_TYPE_META: Record<number, { label: string; cls: string }> = {
+  1: { label: "Banner chính", cls: "bg-sky-600 text-white" },
+  2: { label: "Banner dịch vụ", cls: "bg-admin-green text-white" },
+  3: { label: "Banner khuyến mãi", cls: "bg-amber-500 text-white" },
+  4: { label: "Banner form", cls: "bg-rose-600 text-white" },
 };
 
 function formatDateTime(raw: string): string {
@@ -99,18 +99,21 @@ export function AdminBannersView() {
         Quản lý banner
       </h1>
 
+      <div>
+        <Link
+          href="/admin/banners/create"
+          className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm banner
+        </Link>
+      </div>
+
       <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+        <div className="mb-4 border-b border-admin-divider pb-3">
           <h2 className="text-base font-semibold text-slate-700">
             Danh sách banner
           </h2>
-          <Link
-            href="/admin/banners/create"
-            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
-          >
-            <Plus className="h-4 w-4" />
-            Thêm banner
-          </Link>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -179,10 +182,10 @@ export function AdminBannersView() {
                         <img
                           src={resolvePublicAssetUrl(b.image_url)}
                           alt={b.alt ?? b.name}
-                          className="mx-auto h-12 w-24 rounded border border-slate-200 object-cover"
+                          className="mx-auto h-16 w-36 rounded border border-slate-200 object-cover"
                         />
                       ) : (
-                        <div className="mx-auto flex h-12 w-24 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
+                        <div className="mx-auto flex h-16 w-36 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
                           <ImageIcon className="h-4 w-4" />
                         </div>
                       )}
@@ -196,22 +199,34 @@ export function AdminBannersView() {
                         "—"
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-slate-700">
-                      {BANNER_TYPE_LABELS[b.banner_type] ?? `Loại #${b.banner_type}`}
+                    <td className="px-3 py-2.5 text-center">
+                      {(() => {
+                        const t = BANNER_TYPE_META[b.banner_type] ?? {
+                          label: `Loại #${b.banner_type}`,
+                          cls: "bg-slate-600 text-white",
+                        };
+                        return (
+                          <span
+                            className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${t.cls}`}
+                          >
+                            {t.label}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="px-3 py-2.5 text-center text-slate-700">{b.sort}</td>
-                    <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(b.created_at)}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(b.updated_at)}
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           b.status === 1
                             ? "bg-admin-green text-white"
-                            : "bg-slate-200 text-slate-600"
+                            : "bg-rose-600 text-white"
                         }`}
                       >
                         {b.status === 1 ? "Hiển thị" : "Không hiển thị"}

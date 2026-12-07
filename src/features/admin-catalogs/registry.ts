@@ -302,9 +302,7 @@ export const CATALOG_CONFIGS: Record<
     allowCreate: true,
     allowDelete: true,
     columns: [
-      { key: "name", label: "Tên quá trình", align: "left" },
-      { key: "value", label: "Giá trị", align: "center", kind: "number" },
-      { key: "process_type", label: "Phân loại", align: "center", kind: "number" },
+      { key: "name", label: "Tên", align: "left" },
       { key: "sort", label: "Thứ tự", align: "center", kind: "number" },
       { key: "created_at", label: "Thêm lúc", align: "center", kind: "date" },
       { key: "updated_at", label: "Cập nhật", align: "center", kind: "date" },

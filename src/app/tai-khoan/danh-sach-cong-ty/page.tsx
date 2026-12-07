@@ -22,6 +22,7 @@ export default async function CompaniesPage() {
         initialItems={memberships}
         companyQuota={shell.user.companyQuota}
         isParent={shell.user.isParent}
+        canCreateAccounts={shell.user.canCreateAccounts}
       />
     </SaasShell>
   );

@@ -30,9 +30,14 @@ export const mockAdminUserRepo: AdminUserRepository = {
   },
 
   async listAll() {
+    const roleRank: Record<string, number> = { admin: 1, staff: 2, user: 3 };
     return adminsStore
       .filter((a) => a.deleted_at === null)
-      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+      .sort(
+        (a, b) =>
+          (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9) ||
+          a.created_at.localeCompare(b.created_at),
+      );
   },
 
   async create(input) {

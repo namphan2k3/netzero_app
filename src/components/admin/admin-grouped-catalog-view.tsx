@@ -44,7 +44,7 @@ const LABELS: Record<
 > = {
   gases: {
     parentCol: "Hệ số GWP",
-    childCol: "Danh sách khí & hệ số GWP",
+    childCol: "Danh sách nhiên liệu",
     addChild: "Thêm khí",
   },
   emissions: {
@@ -127,7 +127,11 @@ export function AdminGroupedCatalogView({
     () =>
       rows
         .filter((r) => !r.parent_id)
-        .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name)),
+        .sort(
+          (a, b) =>
+            a.sort - b.sort ||
+            String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
+        ),
     [rows],
   );
 
@@ -141,7 +145,13 @@ export function AdminGroupedCatalogView({
       childrenByParent.set(r.parent_id, list);
     }
     for (const list of childrenByParent.values()) {
-      list.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+      list.sort(
+        (a, b) =>
+          a.sort - b.sort ||
+          (a.legacy_id ?? Number.MAX_SAFE_INTEGER) -
+            (b.legacy_id ?? Number.MAX_SAFE_INTEGER) ||
+          String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")),
+      );
     }
     return allParents
       .map((parent) => {
@@ -306,20 +316,23 @@ export function AdminGroupedCatalogView({
         {config.title}
       </h1>
 
+      {showTopCreateButton && (
+        <div>
+          <Link
+            href={`/admin/${resource}/create`}
+            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+          >
+            <Plus className="h-4 w-4" />
+            {config.createButtonLabel}
+          </Link>
+        </div>
+      )}
+
       <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+        <div className="mb-4 border-b border-admin-divider pb-3">
           <h2 className="text-base font-semibold text-slate-700">
             {config.panelTitle}
           </h2>
-          {showTopCreateButton && (
-            <Link
-              href={`/admin/${resource}/create`}
-              className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
-            >
-              <Plus className="h-4 w-4" />
-              {config.createButtonLabel}
-            </Link>
-          )}
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -363,14 +376,14 @@ export function AdminGroupedCatalogView({
             <table className="w-full table-auto border-collapse text-sm">
               <thead>
                 <tr className="bg-emerald-600 text-white">
-                  <th className="w-12 px-3 py-3 text-center font-semibold">STT</th>
-                  <th className="w-48 px-3 py-3 text-center font-semibold">{lbl.parentCol}</th>
+                  <th className="w-12 whitespace-nowrap px-3 py-3 text-center font-semibold">STT</th>
+                  <th className="w-40 whitespace-nowrap px-3 py-3 text-center font-semibold">{lbl.parentCol}</th>
                   <th className="px-3 py-3 text-center font-semibold">{lbl.childCol}</th>
-                  <th className="w-16 px-3 py-3 text-center font-semibold">Thứ tự</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Thêm lúc</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Cập nhật</th>
-                  <th className="w-28 px-3 py-3 text-center font-semibold">Trạng thái</th>
-                  <th className="w-32 px-3 py-3 text-center font-semibold">Hành động</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Thứ tự</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Thêm lúc</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Cập nhật</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Trạng thái</th>
+                  <th className="whitespace-nowrap px-3 py-3 text-center font-semibold">Hành động</th>
                 </tr>
               </thead>
               <tbody>

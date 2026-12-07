@@ -126,10 +126,10 @@ export function decodeHtmlToText(raw: string | null | undefined): string {
 
 const LEGACY_ASSET_MAP: Record<string, string> = {
   "images/uploads/logo/favicon": "/images/favicon.png",
-  "images/uploads/logo/logo": "/images/logo-app.png",
+  "images/uploads/logo/logo": "/images/logo-app-green.png",
   "images/uploads/logo/logo_footer": "/images/logo-app-white.png",
-  "images/uploads/logo/logo-cic": "/images/logo-cic.png",
-  "images/uploads/logo/logo-app": "/images/logo-app-green.png",
+  "images/uploads/logo/logo-cic": "/images/logo-cic-orange.png",
+  "images/uploads/logo/logo-app": "/images/logo-app-white.png",
   "images/uploads/banners/banner_1751862532.png": "/images/uploads/banners/banner_1751862532.png",
   "images/uploads/banners/banner_1751875327.png": "/images/uploads/banners/banner_1751875327.png",
   "images/uploads/news/news1781855749": "/images/uploads/news/news1781855749.jpg",

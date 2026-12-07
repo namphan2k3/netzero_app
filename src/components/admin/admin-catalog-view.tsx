@@ -229,28 +229,35 @@ export function AdminCatalogView({
     return `/admin/${resource}/${id}/edit`;
   }
 
+  const showCreateButton =
+    config.allowCreate &&
+    !(resource === "leakages" && activeEmission?.isMcl);
+
   return (
     <div className="space-y-4">
       <h1 className="text-center text-2xl font-medium text-slate-700">
         {pageTitle}
       </h1>
 
+      {showCreateButton && (
+        <div>
+          <Link
+            href={createHref}
+            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+          >
+            <Plus className="h-4 w-4" />
+            {config.createButtonLabel}
+          </Link>
+        </div>
+      )}
+
       <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+        <div className="mb-4 border-b border-admin-divider pb-3">
           <h2 className="text-base font-semibold text-slate-700">
             {resource === "scopes" && activeScopeName
               ? `Danh sách ${activeScopeName}`
               : config.panelTitle}
           </h2>
-          {config.allowCreate && (
-            <Link
-              href={createHref}
-              className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
-            >
-              <Plus className="h-4 w-4" />
-              {config.createButtonLabel}
-            </Link>
-          )}
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -333,10 +340,10 @@ export function AdminCatalogView({
                         >
                           {col.kind === "status" ? (
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                 row[col.key] === 1
                                   ? "bg-admin-green text-white"
-                                  : "bg-slate-200 text-slate-600"
+                                  : "bg-rose-600 text-white"
                               }`}
                             >
                               {row[col.key] === 1
@@ -368,16 +375,16 @@ export function AdminCatalogView({
                         <div className="flex flex-col items-center gap-1.5">
                           <Link
                             href={buildEditHref(rowId)}
-                            className="inline-flex w-28 items-center justify-center gap-1.5 bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
+                            className="inline-flex w-28 items-center justify-center gap-1.5 whitespace-nowrap bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Cập nhật
                           </Link>
-                          {config.allowDelete && (
+                          {config.allowDelete && row.is_default !== true && (
                             <button
                               type="button"
                               onClick={() => setDeletingRow(row)}
-                              className="inline-flex w-28 items-center justify-center gap-1.5 bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="inline-flex w-28 items-center justify-center gap-1.5 whitespace-nowrap bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               Xóa

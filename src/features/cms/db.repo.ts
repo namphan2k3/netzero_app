@@ -17,8 +17,9 @@ export const dbCmsRepo: CmsRepository = {
     const { data, error } = await supabase
       .from("banners")
       .select("*")
+      .order("banner_type", { ascending: true })
       .order("sort", { ascending: true })
-      .order("created_at", { ascending: false });
+      .order("legacy_id", { ascending: true, nullsFirst: false });
     if (error) throw new Error(translatePgError(error));
     return z.array(bannerSchema).parse(data ?? []);
   },
@@ -72,7 +73,7 @@ export const dbCmsRepo: CmsRepository = {
       .from("pages")
       .select("*")
       .is("deleted_at", null)
-      .order("updated_at", { ascending: false });
+      .order("created_at", { ascending: false });
     if (error) throw new Error(translatePgError(error));
     return z.array(pageSchema).parse(data ?? []);
   },
@@ -128,7 +129,7 @@ export const dbCmsRepo: CmsRepository = {
       .from("seo_redirects")
       .select("*")
       .order("sort", { ascending: true })
-      .order("created_at", { ascending: false });
+      .order("legacy_id", { ascending: true, nullsFirst: false });
     if (error) throw new Error(translatePgError(error));
     return z.array(seoRedirectSchema).parse(data ?? []);
   },

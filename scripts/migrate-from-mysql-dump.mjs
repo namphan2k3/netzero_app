@@ -230,6 +230,7 @@ function run() {
       company_name: toNullableString(r.company_name),
       company_field: toNullableString(r.company_field),
       company_quota: Math.max(0, toNullableInt(r.company_number) ?? 1),
+      can_create_accounts: toNullableInt(r.check) === 1,
       role: toNullableInt(r.role) ?? 1,
       oauth_provider: toNullableString(r.provider),
       oauth_provider_id: includePii ? toNullableString(r.provider_id) : null,
@@ -626,7 +627,7 @@ function run() {
     const lid = toNullableInt(r.id);
     const cid = lookup(customerIds, r.customer_id);
     const artId =
-      lookup(serviceArticleIds, r.content_id) ?? lookup(contentArticleIds, r.content_id);
+      lookup(contentArticleIds, r.content_id) ?? lookup(serviceArticleIds, r.content_id);
     if (!cid || !artId) continue;
     const key = `${cid}:${artId}`;
     if (seenRead.has(key)) continue;
@@ -700,6 +701,9 @@ function run() {
         linkedin: toNullableString(r.linkedin),
         website: toNullableString(r.link_website),
         company: toNullableString(r.link_company),
+        full_name: toNullableString(r.full_name),
+        phone_footer: toNullableString(r.phone_footer),
+        address2: toNullableString(r.address2),
       },
       export_enabled: toNullableInt(r.export_status) !== 0,
       export_description: toNullableString(r.description_export),

@@ -44,7 +44,7 @@ export function SaasShell({
 
         <SaasFooter
           organization={context.branding?.copyrightText}
-          logoUrl={context.branding?.logoFooterUrl}
+          logoUrl="/images/logo-cic.png"
         />
       </div>
 

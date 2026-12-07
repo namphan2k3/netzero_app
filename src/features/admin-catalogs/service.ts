@@ -51,8 +51,20 @@ function selectBundleRows(
 
 function sortRowsLikeLegacy(
   rows: Array<Record<string, unknown>>,
+  resource: AdminCatalogResource,
 ): Array<Record<string, unknown>> {
   return rows.slice().sort((a, b) => {
+    if (resource === "green_trees") {
+      const la = Number(a.legacy_id ?? Number.MAX_SAFE_INTEGER);
+      const lb = Number(b.legacy_id ?? Number.MAX_SAFE_INTEGER);
+      if (la !== lb) return la - lb;
+      return String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""));
+    }
+    if (resource === "factors") {
+      const fa = String(a.fuel_id ?? "");
+      const fb = String(b.fuel_id ?? "");
+      if (fa !== fb) return fa.localeCompare(fb);
+    }
     const sa = Number(a.sort ?? 0);
     const sb = Number(b.sort ?? 0);
     if (sa !== sb) return sa - sb;
@@ -113,7 +125,7 @@ export const adminCatalogsService = {
       }
     }
 
-    rows = sortRowsLikeLegacy(rows);
+    rows = sortRowsLikeLegacy(rows, params.resource);
 
     return {
       resource: params.resource,
@@ -254,6 +266,13 @@ export const adminCatalogsService = {
   }) {
     const cfg = CATALOG_CONFIGS[params.resource];
     const bundle = await masterDataService.getMasterBundle();
+
+    // Protect default catalog items (processes, gases, emissions) from deletion 1:1 with legacy
+    const existingRows = selectBundleRows(params.resource, bundle);
+    const targetRow = existingRows.find((r) => r.id === params.id);
+    if (targetRow && targetRow.is_default === true) {
+      throw new Error("Không thể xóa mục mặc định của hệ thống.");
+    }
 
     // Cascade delete dependent children like legacy Controllers
     if (params.resource === "gases") {

@@ -327,7 +327,7 @@ export function buildScopeWorkspaceData(params: {
     : [];
 
   const annuals = [...bundle.annuals]
-    .sort((a, b) => b.year - a.year)
+    .sort((a, b) => a.sort - b.sort || a.year - b.year)
     .map((a) => ({ id: a.id, year: a.year, value: a.value }));
 
   const treeAges = [...bundle.greenTrees]

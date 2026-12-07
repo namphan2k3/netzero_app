@@ -282,7 +282,8 @@ export const articlesService = {
     const guideItems = allPublished.filter((a) => a.article_type === "guide");
 
     const sortedNews = [...newsItems].sort(
-      (a, b) => Number(b.is_featured) - Number(a.is_featured),
+      (a, b) =>
+        a.sort - b.sort || b.created_at.localeCompare(a.created_at),
     );
     const latestNews: HeaderNewsItem[] = sortedNews.slice(0, 15).map((a) => ({
       id: a.id,

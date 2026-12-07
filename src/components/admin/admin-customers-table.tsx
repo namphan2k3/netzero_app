@@ -70,7 +70,7 @@ export function AdminCustomersTable({
         </thead>
         <tbody>
           {items.map((c, idx) => {
-            const canCreateAcc = c.can_create_accounts !== false;
+            const canCreateAcc = c.can_create_accounts === true;
             const canAddCompany = c.companies.length < c.company_quota;
 
             return (
@@ -109,8 +109,9 @@ export function AdminCustomersTable({
                             <div className="flex shrink-0 items-center gap-1">
                               <Link
                                 href={`/admin/companies/${comp.id}/edit`}
-                                className="rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
+                                className="inline-flex items-center gap-1 rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
                               >
+                                <Pencil className="h-3 w-3" />
                                 Sửa
                               </Link>
                               <button
@@ -118,8 +119,9 @@ export function AdminCustomersTable({
                                 onClick={() =>
                                   onDeleteCompany({ id: comp.id, name: comp.name })
                                 }
-                                className="rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
+                                className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
                               >
+                                <Trash2 className="h-3 w-3" />
                                 Xóa
                               </button>
                             </div>
@@ -157,8 +159,9 @@ export function AdminCustomersTable({
                             <div className="flex shrink-0 items-center gap-1">
                               <Link
                                 href={`/admin/customer_childs/${sub.id}/edit`}
-                                className="rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
+                                className="inline-flex items-center gap-1 rounded bg-sky-600 px-1.5 py-0.5 text-white hover:bg-sky-700"
                               >
+                                <Pencil className="h-3 w-3" />
                                 Sửa
                               </Link>
                               <button
@@ -169,8 +172,9 @@ export function AdminCustomersTable({
                                     name: sub.full_name || sub.email,
                                   })
                                 }
-                                className="rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
+                                className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-white hover:bg-rose-700"
                               >
+                                <Trash2 className="h-3 w-3" />
                                 Xóa
                               </button>
                             </div>
@@ -191,10 +195,10 @@ export function AdminCustomersTable({
                 </td>
                 <td className="px-2.5 py-2.5 text-center">
                   <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       canCreateAcc
                         ? "bg-admin-green text-white"
-                        : "bg-slate-200 text-slate-600"
+                        : "bg-rose-600 text-white"
                     }`}
                   >
                     {canCreateAcc ? "Cho phép" : "Không cho phép"}

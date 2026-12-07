@@ -5,15 +5,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Loader2, Pencil } from "lucide-react";
 import { ToastBanner, type ToastMessage } from "@/components/ui/toast-banner";
+import { resolvePublicAssetUrl } from "@/lib/format";
 import type { SaasShellUser } from "@/lib/saas-shell-data";
 
 interface ProfileFormProps {
   initialUser: SaasShellUser;
-}
-
-function getInitial(name: string): string {
-  const cleaned = name.trim();
-  return cleaned ? cleaned[0]!.toUpperCase() : "N";
 }
 
 export function ProfileForm({ initialUser }: ProfileFormProps) {
@@ -127,18 +123,14 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               aria-label="Đổi ảnh đại diện"
               className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-heading-card font-bold text-white shadow-sm"
             >
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={fullName}
-                  width={64}
-                  height={64}
-                  unoptimized
-                  className="h-16 w-16 rounded-full object-cover"
-                />
-              ) : (
-                <span>{getInitial(fullName || initialUser.fullName)}</span>
-              )}
+              <Image
+                src={resolvePublicAssetUrl(avatarUrl) || "/images/avatar.png"}
+                alt={fullName}
+                width={64}
+                height={64}
+                unoptimized
+                className="h-16 w-16 rounded-full object-cover"
+              />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm">
                 <Pencil className="h-3 w-3" aria-hidden="true" />
               </span>

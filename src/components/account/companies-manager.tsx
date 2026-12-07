@@ -13,6 +13,7 @@ interface CompaniesManagerProps {
   initialItems: CompanyWithMembership[];
   companyQuota: number;
   isParent: boolean;
+  canCreateAccounts?: boolean;
 }
 
 interface CompanyFormState {
@@ -39,6 +40,7 @@ export function CompaniesManager({
   initialItems,
   companyQuota,
   isParent,
+  canCreateAccounts = true,
 }: CompaniesManagerProps) {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState(initialItems);
@@ -172,8 +174,8 @@ export function CompaniesManager({
         </span>
       </div>
 
-      {/* Form Card matching company.blade.php */}
-      {isParent && (editingId || !quotaReached) && (
+      {/* Form Card matching company.blade.php: requires check == 1 && count < quota */}
+      {isParent && (editingId || (canCreateAccounts && !quotaReached)) && (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
             <h2 className="text-body-std font-bold text-brand-primary">

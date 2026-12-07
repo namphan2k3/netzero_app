@@ -102,18 +102,21 @@ export function AdminArticlesView({
         {meta.title}
       </h1>
 
+      <div>
+        <Link
+          href={`${meta.basePath}/create`}
+          className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm bài viết
+        </Link>
+      </div>
+
       <section className="rounded border border-admin-divider bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-admin-divider pb-3">
+        <div className="mb-4 border-b border-admin-divider pb-3">
           <h2 className="text-base font-semibold text-slate-700">
             Danh sách bài viết
           </h2>
-          <Link
-            href={`${meta.basePath}/create`}
-            className="nz-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
-          >
-            <Plus className="h-4 w-4" />
-            Thêm bài viết
-          </Link>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -190,10 +193,10 @@ export function AdminArticlesView({
                         <img
                           src={resolvePublicAssetUrl(a.image_url)}
                           alt={a.alt ?? a.title}
-                          className="mx-auto h-11 w-16 rounded border border-slate-200 object-cover"
+                          className="mx-auto h-16 w-28 rounded border border-slate-200 object-cover"
                         />
                       ) : (
-                        <div className="mx-auto flex h-11 w-16 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
+                        <div className="mx-auto flex h-16 w-28 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-400">
                           <ImageIcon className="h-4 w-4" />
                         </div>
                       )}
@@ -203,20 +206,20 @@ export function AdminArticlesView({
                         {a.view_count}
                       </td>
                     )}
-                    <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(a.created_at)}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center text-xs text-slate-600">
                       {formatDateTime(a.updated_at)}
                     </td>
                     <td className="px-3 py-2.5 text-center text-slate-700">{a.sort}</td>
                     {articleType === "news" && (
                       <td className="px-3 py-2.5 text-center">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             a.is_featured
                               ? "bg-admin-green text-white"
-                              : "bg-slate-200 text-slate-600"
+                              : "bg-rose-600 text-white"
                           }`}
                         >
                           {a.is_featured ? "Hiển thị" : "Không hiển thị"}
@@ -225,10 +228,10 @@ export function AdminArticlesView({
                     )}
                     <td className="px-3 py-2.5 text-center">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           a.status === 1
                             ? "bg-admin-green text-white"
-                            : "bg-slate-200 text-slate-600"
+                            : "bg-rose-600 text-white"
                         }`}
                       >
                         {a.status === 1 ? "Hiển thị" : "Không hiển thị"}

@@ -10,6 +10,7 @@ export type { SubUserItemView };
 
 interface SubUsersManagerProps {
   isParent: boolean;
+  canCreateAccounts?: boolean;
   companies: Array<{ id: string; name: string }>;
   initialItems: SubUserItemView[];
 }
@@ -30,6 +31,7 @@ interface SubUserFormState {
 
 export function SubUsersManager({
   isParent,
+  canCreateAccounts = true,
   companies,
   initialItems,
 }: SubUsersManagerProps) {
@@ -190,7 +192,7 @@ export function SubUsersManager({
     }
   }
 
-  if (!isParent) {
+  if (!isParent || !canCreateAccounts) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
         <div className="flex items-start gap-3">
