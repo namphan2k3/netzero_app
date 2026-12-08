@@ -28,7 +28,13 @@ export const mockArticleRepo: ArticleRepository = {
         if (filter?.categoryId && a.category_id !== filter.categoryId) {
           return false;
         }
-        if (q && !a.title.toLowerCase().includes(q)) return false;
+        if (
+          q &&
+          !a.title.toLowerCase().includes(q) &&
+          !(a.summary ?? "").toLowerCase().includes(q)
+        ) {
+          return false;
+        }
         return true;
       })
       .sort((a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at));
@@ -45,7 +51,13 @@ export const mockArticleRepo: ArticleRepository = {
         if (filter?.categoryId && a.category_id !== filter.categoryId) {
           return false;
         }
-        if (q && !a.title.toLowerCase().includes(q)) return false;
+        if (
+          q &&
+          !a.title.toLowerCase().includes(q) &&
+          !(a.summary ?? "").toLowerCase().includes(q)
+        ) {
+          return false;
+        }
         return true;
       })
       .sort((a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at));

@@ -435,23 +435,37 @@ export function InventoryTable({
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            {Array.from(
-              { length: pagination.totalPages },
-              (_, i) => i + 1,
-            ).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => onPageChange(p)}
-                className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-semibold ${
-                  p === pagination.page
-                    ? "bg-brand-primary text-white"
-                    : "border border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {p}
-              </button>
-            ))}
+            {(() => {
+              const maxPageButtons = 7;
+              const startPage = Math.max(
+                1,
+                Math.min(
+                  pagination.page - Math.floor(maxPageButtons / 2),
+                  Math.max(1, pagination.totalPages - maxPageButtons + 1),
+                ),
+              );
+              const endPage = Math.min(
+                pagination.totalPages,
+                startPage + maxPageButtons - 1,
+              );
+              return Array.from(
+                { length: Math.max(0, endPage - startPage + 1) },
+                (_, i) => startPage + i,
+              ).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => onPageChange(p)}
+                  className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-semibold ${
+                    p === pagination.page
+                      ? "bg-brand-primary text-white"
+                      : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ));
+            })()}
             <button
               type="button"
               disabled={pagination.page >= pagination.totalPages}

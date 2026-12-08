@@ -26,21 +26,26 @@
     background-color: rgba(100, 116, 139, 0.72);
   }
 
-  html.dark-theme * {
-    scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
-  }
-
-  html.dark-theme *::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.5);
-  }
-
   html,
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
 
-  html.dark-theme body {
-    @apply bg-slate-900 text-slate-100;
+  html.dark-theme:has(.nz-saas-shell) {
+    color-scheme: dark;
+  }
+
+  html.dark-theme:has(.nz-saas-shell) body {
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell * {
+    scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
+  }
+
+  html.dark-theme .nz-saas-shell *::-webkit-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.5);
   }
 }
 
@@ -131,75 +136,443 @@
     background-attachment: fixed;
   }
 
-  html.dark-theme .nz-bg-dashboard {
+  .nz-bg-plain {
+    background-color: #ffffff;
+  }
+
+  html.dark-theme .nz-saas-shell.nz-bg-dashboard,
+  html.dark-theme .nz-saas-shell.nz-bg-plain {
     background-image: none;
-    @apply bg-slate-900;
+    background-color: #0b1120;
+    color: #f1f5f9;
   }
 
-  /* Complete high-contrast Dark Theme overrides for SaaS Workspace */
-  html.dark-theme header,
-  html.dark-theme aside,
-  html.dark-theme footer {
-    @apply border-slate-700 bg-slate-900/95 text-slate-100;
+  /* Scoped high-contrast Dark Theme overrides for Customer SaaS Workspace (.nz-saas-shell) */
+  /* Sidebar */
+  html.dark-theme .nz-saas-shell aside,
+  html.dark-theme .nz-saas-shell aside > div,
+  html.dark-theme .nz-saas-shell aside .bg-white {
+    background-color: #0f172a;
+    border-color: #1e293b;
+    color: #f1f5f9;
   }
 
-  html.dark-theme main .bg-white,
-  html.dark-theme main .bg-white\/95,
-  html.dark-theme main .bg-white\/75,
-  html.dark-theme main .nz-surface-translucent,
-  html.dark-theme main .nz-upload-box,
-  html.dark-theme main .bg-slate-50,
-  html.dark-theme main .bg-slate-50\/60,
-  html.dark-theme main .bg-slate-50\/70 {
-    @apply border-slate-700 bg-slate-800 text-slate-100;
+  html.dark-theme .nz-saas-shell aside .border-slate-200,
+  html.dark-theme .nz-saas-shell aside .border-slate-100 {
+    border-color: #1e293b;
   }
 
-  html.dark-theme main h1,
-  html.dark-theme main h2,
-  html.dark-theme main h3,
-  html.dark-theme main .text-slate-900,
-  html.dark-theme main .text-slate-800,
-  html.dark-theme header .text-slate-900,
-  html.dark-theme header .text-slate-800,
-  html.dark-theme aside .text-slate-800,
-  html.dark-theme aside .text-slate-700,
-  html.dark-theme footer .text-slate-800,
-  html.dark-theme footer .text-slate-700 {
-    @apply text-slate-100;
+  html.dark-theme .nz-saas-shell aside .bg-emerald-50 {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #34d399;
   }
 
-  html.dark-theme main .text-slate-600,
-  html.dark-theme main .text-slate-500,
-  html.dark-theme aside .text-slate-600,
-  html.dark-theme aside .text-slate-500 {
-    @apply text-slate-300;
+  html.dark-theme .nz-saas-shell aside .text-slate-800,
+  html.dark-theme .nz-saas-shell aside .text-slate-700 {
+    color: #e2e8f0;
   }
 
-  html.dark-theme input,
-  html.dark-theme select,
-  html.dark-theme textarea {
-    @apply border-slate-600 bg-slate-800 text-slate-100;
+  html.dark-theme .nz-saas-shell aside .text-slate-600,
+  html.dark-theme .nz-saas-shell aside .text-slate-500 {
+    color: #94a3b8;
   }
 
-  html.dark-theme header [role="menu"],
-  html.dark-theme header .bg-white,
-  html.dark-theme header .bg-slate-50 {
-    @apply border-slate-700 bg-slate-900 text-slate-100;
+  html.dark-theme .nz-saas-shell aside .hover\:bg-slate-100:hover,
+  html.dark-theme .nz-saas-shell aside .hover\:bg-slate-50:hover {
+    background-color: rgba(51, 65, 85, 0.55);
   }
 
-  html.dark-theme header [role="menu"] a,
-  html.dark-theme header [role="menu"] p,
-  html.dark-theme header [role="menu"] span,
-  html.dark-theme header [role="menu"] h3,
-  html.dark-theme header .bg-white a,
-  html.dark-theme header .bg-white .text-slate-700,
-  html.dark-theme header .bg-white .text-slate-600 {
-    @apply text-slate-100;
+  html.dark-theme .nz-saas-shell aside .hover\:text-slate-900:hover {
+    color: #f8fafc;
   }
 
-  html.dark-theme header button.bg-white,
-  html.dark-theme header button:hover {
-    @apply border-slate-600 bg-slate-800 text-slate-100;
+  /* Topbar & Dropdown Menus */
+  html.dark-theme .nz-saas-shell header {
+    background-color: rgba(15, 23, 42, 0.94);
+    border-color: #1e293b;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell header .text-slate-900,
+  html.dark-theme .nz-saas-shell header .text-slate-800,
+  html.dark-theme .nz-saas-shell header .text-slate-700 {
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell header .text-slate-600,
+  html.dark-theme .nz-saas-shell header .text-slate-500 {
+    color: #cbd5e1;
+  }
+
+  html.dark-theme .nz-saas-shell header .text-slate-400 {
+    color: #94a3b8;
+  }
+
+  html.dark-theme .nz-saas-shell header .bg-slate-200 {
+    background-color: #334155;
+  }
+
+  html.dark-theme .nz-saas-shell header [role="menu"],
+  html.dark-theme .nz-saas-shell header .bg-white {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell header .bg-slate-50,
+  html.dark-theme .nz-saas-shell header .bg-slate-100 {
+    background-color: #1e293b;
+    color: #e2e8f0;
+  }
+
+  html.dark-theme .nz-saas-shell header .bg-emerald-50,
+  html.dark-theme .nz-saas-shell header .bg-emerald-50\/40 {
+    background-color: rgba(16, 185, 129, 0.14);
+  }
+
+  html.dark-theme .nz-saas-shell header .border-slate-100,
+  html.dark-theme .nz-saas-shell header .border-slate-200,
+  html.dark-theme .nz-saas-shell header .border-slate-200\/80 {
+    border-color: #1e293b;
+  }
+
+  html.dark-theme .nz-saas-shell header .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b;
+  }
+
+  html.dark-theme .nz-saas-shell header .hover\:bg-slate-50:hover,
+  html.dark-theme .nz-saas-shell header .hover\:bg-slate-100:hover {
+    background-color: #1e293b;
+  }
+
+  html.dark-theme .nz-saas-shell header .hover\:bg-rose-50:hover {
+    background-color: rgba(244, 63, 94, 0.16);
+  }
+
+  html.dark-theme .nz-saas-shell header .hover\:text-slate-900:hover {
+    color: #f8fafc;
+  }
+
+  /* Footer */
+  html.dark-theme .nz-saas-shell footer {
+    background-color: transparent;
+    border-top: 1px solid #1e293b;
+    color: #cbd5e1;
+  }
+
+  html.dark-theme .nz-saas-shell footer .text-slate-800,
+  html.dark-theme .nz-saas-shell footer .text-slate-700 {
+    color: #cbd5e1;
+  }
+
+  html.dark-theme .nz-saas-shell footer .text-slate-400 {
+    color: #64748b;
+  }
+
+  /* Main Surfaces, Cards, Dialogs & Toasts */
+  html.dark-theme .nz-saas-shell main .bg-white,
+  html.dark-theme .nz-saas-shell main .bg-white\/95,
+  html.dark-theme .nz-saas-shell main .bg-white\/80,
+  html.dark-theme .nz-saas-shell main .bg-white\/75,
+  html.dark-theme .nz-saas-shell main .nz-surface-translucent,
+  html.dark-theme .nz-saas-shell [role="dialog"] > .bg-white,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-white,
+  html.dark-theme .nz-saas-shell [role="status"].bg-white {
+    background-color: #111c2e;
+    border-color: #243247;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-slate-50,
+  html.dark-theme .nz-saas-shell main .bg-slate-50\/50,
+  html.dark-theme .nz-saas-shell main .bg-slate-50\/60,
+  html.dark-theme .nz-saas-shell main .bg-slate-50\/70,
+  html.dark-theme .nz-saas-shell main .nz-upload-box,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-slate-50,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-slate-50\/70 {
+    background-color: #182438;
+    border-color: #2c3d55;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-upload-box-active {
+    background-color: rgba(7, 158, 122, 0.16);
+    border-color: #10b981;
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-slate-100,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-slate-100 {
+    background-color: #1e293b;
+    color: #e2e8f0;
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-slate-200 {
+    background-color: #334155;
+    color: #f8fafc;
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-emerald-50,
+  html.dark-theme .nz-saas-shell main .bg-emerald-50\/40,
+  html.dark-theme .nz-saas-shell main .bg-emerald-50\/50,
+  html.dark-theme .nz-saas-shell main .bg-emerald-50\/70,
+  html.dark-theme .nz-saas-shell main .bg-emerald-100,
+  html.dark-theme .nz-saas-shell main .bg-brand-primary-light,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-emerald-50,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-emerald-50\/70 {
+    background-color: rgba(16, 185, 129, 0.14);
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-sky-50,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-sky-50 {
+    background-color: rgba(14, 165, 233, 0.14);
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-amber-50,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-amber-50 {
+    background-color: rgba(245, 158, 11, 0.14);
+  }
+
+  html.dark-theme .nz-saas-shell main .bg-rose-50,
+  html.dark-theme .nz-saas-shell main .bg-rose-50\/60,
+  html.dark-theme .nz-saas-shell main .bg-rose-100,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-rose-50,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-rose-50\/60,
+  html.dark-theme .nz-saas-shell [role="dialog"] .bg-rose-100 {
+    background-color: rgba(244, 63, 94, 0.14);
+  }
+
+  /* Borders & Dividers */
+  html.dark-theme .nz-saas-shell main .border-slate-100,
+  html.dark-theme .nz-saas-shell main .border-slate-200,
+  html.dark-theme .nz-saas-shell main .border-slate-200\/80,
+  html.dark-theme .nz-saas-shell main .border-slate-300,
+  html.dark-theme .nz-saas-shell main .saas-table-bordered th,
+  html.dark-theme .nz-saas-shell main .saas-table-bordered td,
+  html.dark-theme .nz-saas-shell [role="dialog"] .border-slate-100,
+  html.dark-theme .nz-saas-shell [role="dialog"] .border-slate-200,
+  html.dark-theme .nz-saas-shell [role="dialog"] .border-slate-300 {
+    border-color: #29384d;
+  }
+
+  html.dark-theme .nz-saas-shell main .border-emerald-100,
+  html.dark-theme .nz-saas-shell main .border-emerald-200 {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  html.dark-theme .nz-saas-shell main .border-sky-200 {
+    border-color: rgba(14, 165, 233, 0.35);
+  }
+
+  html.dark-theme .nz-saas-shell main .border-amber-200 {
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  html.dark-theme .nz-saas-shell main .border-rose-100,
+  html.dark-theme .nz-saas-shell main .border-rose-200,
+  html.dark-theme .nz-saas-shell main .border-rose-300,
+  html.dark-theme .nz-saas-shell [role="dialog"] .border-rose-100,
+  html.dark-theme .nz-saas-shell [role="dialog"] .border-rose-200 {
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+
+  html.dark-theme .nz-saas-shell main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+  html.dark-theme .nz-saas-shell main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #243247;
+  }
+
+  html.dark-theme .nz-saas-shell main .divide-rose-100 > :not([hidden]) ~ :not([hidden]),
+  html.dark-theme .nz-saas-shell [role="dialog"] .divide-rose-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(244, 63, 94, 0.25);
+  }
+
+  /* Typography */
+  html.dark-theme .nz-saas-shell main h1:not(.nz-text-gradient),
+  html.dark-theme .nz-saas-shell main h2:not(.nz-text-gradient),
+  html.dark-theme .nz-saas-shell main h3:not(.nz-text-gradient),
+  html.dark-theme .nz-saas-shell main .text-brand-navy,
+  html.dark-theme .nz-saas-shell main .text-slate-900,
+  html.dark-theme .nz-saas-shell main .text-slate-800,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-900,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-800,
+  html.dark-theme .nz-saas-shell [role="status"] .text-slate-800,
+  html.dark-theme .nz-saas-shell [role="status"].text-slate-900 {
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-slate-700,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-700 {
+    color: #e2e8f0;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-slate-600,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-600 {
+    color: #cbd5e1;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-slate-500,
+  html.dark-theme .nz-saas-shell main .text-slate-400,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-500,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-slate-400 {
+    color: #94a3b8;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-emerald-700,
+  html.dark-theme .nz-saas-shell main .text-emerald-800 {
+    color: #6ee7b7;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-sky-700,
+  html.dark-theme .nz-saas-shell main .text-sky-600 {
+    color: #7dd3fc;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-amber-700,
+  html.dark-theme .nz-saas-shell main .text-amber-950 {
+    color: #fcd34d;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-rose-700,
+  html.dark-theme .nz-saas-shell main .text-rose-800,
+  html.dark-theme .nz-saas-shell main .text-rose-900,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-rose-800,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-rose-900 {
+    color: #fda4af;
+  }
+
+  html.dark-theme .nz-saas-shell main .text-rose-600,
+  html.dark-theme .nz-saas-shell [role="dialog"] .text-rose-600 {
+    color: #fb7185;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-text-gradient {
+    color: transparent;
+  }
+
+  /* Form Controls, Select Pills & Excel Buttons */
+  html.dark-theme .nz-saas-shell main input,
+  html.dark-theme .nz-saas-shell main select,
+  html.dark-theme .nz-saas-shell main textarea,
+  html.dark-theme .nz-saas-shell [role="dialog"] input,
+  html.dark-theme .nz-saas-shell [role="dialog"] select,
+  html.dark-theme .nz-saas-shell [role="dialog"] textarea {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main input::placeholder,
+  html.dark-theme .nz-saas-shell main textarea::placeholder {
+    color: #94a3b8;
+  }
+
+  html.dark-theme .nz-saas-shell main input:disabled,
+  html.dark-theme .nz-saas-shell main select:disabled,
+  html.dark-theme .nz-saas-shell main textarea:disabled {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+  }
+
+  html.dark-theme .nz-saas-shell main select option {
+    background-color: #0f172a;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.9);
+  }
+
+  html.dark-theme .nz-saas-shell main input[type="checkbox"] {
+    accent-color: #10b981;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-select-pill {
+    background-color: #182438;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-btn-excel {
+    background-color: #182438;
+    border-color: #10b981;
+    color: #f1f5f9;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-btn-excel:hover {
+    background-color: rgba(16, 185, 129, 0.18);
+  }
+
+  /* Green Total Card (.nz-card-total): keep filter pills white with dark text/icons */
+  html.dark-theme .nz-saas-shell main .nz-card-total .nz-select-pill {
+    background-color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.75);
+    color: #0e253c;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-card-total .nz-select-pill option {
+    background-color: #ffffff;
+    color: #0e253c;
+  }
+
+  html.dark-theme .nz-saas-shell main .nz-card-total svg.text-brand-navy,
+  html.dark-theme .nz-saas-shell main .nz-card-total .nz-cloud-badge .text-brand-navy {
+    color: #0e253c;
+  }
+
+  /* Hover States */
+  html.dark-theme .nz-saas-shell main .hover\:bg-slate-50:hover,
+  html.dark-theme .nz-saas-shell main .hover\:bg-slate-50\/80:hover,
+  html.dark-theme .nz-saas-shell main .hover\:bg-slate-100:hover,
+  html.dark-theme .nz-saas-shell [role="dialog"] .hover\:bg-slate-50:hover,
+  html.dark-theme .nz-saas-shell [role="dialog"] .hover\:bg-slate-100:hover {
+    background-color: #1e293b;
+  }
+
+  html.dark-theme .nz-saas-shell main .hover\:bg-emerald-50:hover,
+  html.dark-theme .nz-saas-shell main .hover\:bg-emerald-50\/30:hover {
+    background-color: rgba(16, 185, 129, 0.15);
+  }
+
+  html.dark-theme .nz-saas-shell main .hover\:bg-rose-50:hover {
+    background-color: rgba(244, 63, 94, 0.16);
+  }
+
+  html.dark-theme .nz-saas-shell main .hover\:text-slate-900:hover,
+  html.dark-theme .nz-saas-shell main .hover\:text-slate-600:hover,
+  html.dark-theme .nz-saas-shell [role="dialog"] .hover\:text-slate-900:hover {
+    color: #f8fafc;
+  }
+
+  /* Article Detail HTML content */
+  html.dark-theme .nz-saas-shell .nz-article-body,
+  html.dark-theme .nz-saas-shell .nz-article-body p,
+  html.dark-theme .nz-saas-shell .nz-article-body li,
+  html.dark-theme .nz-saas-shell .nz-article-body span,
+  html.dark-theme .nz-saas-shell .nz-article-body strong,
+  html.dark-theme .nz-saas-shell .nz-article-body td {
+    color: #e2e8f0 !important;
+    background-color: transparent !important;
+  }
+
+  html.dark-theme .nz-saas-shell .nz-article-body h2,
+  html.dark-theme .nz-saas-shell .nz-article-body h3,
+  html.dark-theme .nz-saas-shell .nz-article-body h4 {
+    color: #f8fafc !important;
+    background-color: transparent !important;
+  }
+
+  html.dark-theme .nz-saas-shell .nz-article-body a {
+    color: #34d399 !important;
+  }
+
+  html.dark-theme .nz-saas-shell .nz-article-body th {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+
+  html.dark-theme .nz-saas-shell .nz-article-body td {
+    border-color: #334155 !important;
   }
 
   /* Legacy 1:1 Admin Panel visual alignment (Gentelella 13px base, #5cb246 green, #f7f7f7 canvas, compact bordered tables) */

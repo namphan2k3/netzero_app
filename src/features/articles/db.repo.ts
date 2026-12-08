@@ -19,7 +19,8 @@ export const dbArticleRepo: ArticleRepository = {
     if (filter?.articleType) query = query.eq("article_type", filter.articleType);
     if (filter?.categoryId) query = query.eq("category_id", filter.categoryId);
     if (filter?.query?.trim()) {
-      query = query.ilike("title", `%${filter.query.trim()}%`);
+      const safe = filter.query.trim().replace(/[,()]/g, " ");
+      query = query.or(`title.ilike.%${safe}%,summary.ilike.%${safe}%`);
     }
 
     const { data, error } = await query;
@@ -39,7 +40,8 @@ export const dbArticleRepo: ArticleRepository = {
     if (filter?.articleType) query = query.eq("article_type", filter.articleType);
     if (filter?.categoryId) query = query.eq("category_id", filter.categoryId);
     if (filter?.query?.trim()) {
-      query = query.ilike("title", `%${filter.query.trim()}%`);
+      const safe = filter.query.trim().replace(/[,()]/g, " ");
+      query = query.or(`title.ilike.%${safe}%,summary.ilike.%${safe}%`);
     }
 
     const { data, error } = await query;

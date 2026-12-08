@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Clock, ExternalLink, Search } from "lucide-react";
-import { buildArticleHref } from "@/lib/article-url";
+import { buildArticleHref, buildArticleSlug } from "@/lib/article-url";
 
 interface NewsItem {
   id: string;
@@ -37,24 +37,48 @@ export function NewsListView() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const visibleItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (it) =>
-        it.title.toLowerCase().includes(q) ||
-        (it.summary ?? "").toLowerCase().includes(q),
-    );
-  }, [items, search]);
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === debouncedSearch) return;
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setDebouncedSearch(trimmed);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search, debouncedSearch]);
 
-  const loadNews = useCallback(async (targetPage: number) => {
+  useEffect(() => {
+    function handleArticleRead(e: Event) {
+      const detail = (
+        e as CustomEvent<{ articleId?: string; unreadCount?: number }>
+      ).detail;
+      if (!detail?.articleId) return;
+      setItems((prev) =>
+        prev.map((it) =>
+          it.id === detail.articleId ? { ...it, isRead: true } : it,
+        ),
+      );
+    }
+    window.addEventListener("nz:article-read", handleArticleRead);
+    return () =>
+      window.removeEventListener("nz:article-read", handleArticleRead);
+  }, []);
+
+  const loadNews = useCallback(async (targetPage: number, query: string) => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/articles?type=news&page=${targetPage}&pageSize=5`,
-      );
+      const qs = new URLSearchParams({
+        type: "news",
+        page: String(targetPage),
+        pageSize: "5",
+      });
+      if (query) {
+        qs.set("q", query);
+      }
+      const res = await fetch(`/api/articles?${qs.toString()}`);
       const json = (await res.json()) as {
         ok: boolean;
         items?: NewsItem[];
@@ -73,8 +97,35 @@ export function NewsListView() {
   }, []);
 
   useEffect(() => {
-    void loadNews(page);
-  }, [page, loadNews]);
+    void loadNews(page, debouncedSearch);
+  }, [page, debouncedSearch, loadNews]);
+
+  async function handleExternalCardClick(item: NewsItem) {
+    if (!item.isRead) {
+      setItems((prev) =>
+        prev.map((it) => (it.id === item.id ? { ...it, isRead: true } : it)),
+      );
+    }
+    try {
+      const res = await fetch(
+        `/api/articles/${encodeURIComponent(buildArticleSlug(item))}`,
+        { keepalive: true },
+      );
+      const json = (await res.json()) as { ok?: boolean; unreadCount?: number };
+      if (res.ok && typeof json.unreadCount === "number") {
+        window.dispatchEvent(
+          new CustomEvent("nz:unread-count", { detail: json.unreadCount }),
+        );
+        window.dispatchEvent(
+          new CustomEvent("nz:article-read", {
+            detail: { articleId: item.id, unreadCount: json.unreadCount },
+          }),
+        );
+      }
+    } catch {
+      // ignore mark-read network failure
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -110,7 +161,7 @@ export function NewsListView() {
               />
             ))}
           </div>
-        ) : visibleItems.length === 0 ? (
+        ) : items.length === 0 ? (
           <p className="py-10 text-center text-sm text-slate-500">
             {search.trim()
               ? "Không tìm thấy bài viết phù hợp với từ khóa."
@@ -118,11 +169,9 @@ export function NewsListView() {
           </p>
         ) : (
           <div className="space-y-3">
-            {visibleItems.map((item) => {
+            {items.map((item) => {
               const useExternal = Boolean(
-                !item.hasContent &&
-                  item.externalLink &&
-                  /^https?:\/\//i.test(item.externalLink),
+                item.externalLink && /^https?:\/\//i.test(item.externalLink),
               );
               const cardBody = (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -169,9 +218,7 @@ export function NewsListView() {
                     href={item.externalLink!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => {
-                      void fetch(`/api/articles/${encodeURIComponent(item.slug)}`);
-                    }}
+                    onClick={() => void handleExternalCardClick(item)}
                     className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-primary/60 hover:bg-emerald-50/30"
                   >
                     {cardBody}

@@ -23,8 +23,8 @@ export function SaasShell({
 
   return (
     <div
-      className={`flex min-h-screen w-full overflow-x-clip ${
-        withDashboardBg ? "nz-bg-dashboard" : "bg-white"
+      className={`nz-saas-shell flex min-h-screen w-full overflow-x-clip ${
+        withDashboardBg ? "nz-bg-dashboard" : "nz-bg-plain"
       }`}
     >
       <SaasSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />

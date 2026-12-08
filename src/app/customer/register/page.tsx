@@ -26,7 +26,6 @@ export default async function CustomerRegisterPage() {
   const activeTerm = await articlesService.getActiveTerm().catch(() => null);
   const termHref = activeTerm
     ? activeTerm.external_link &&
-      !activeTerm.content?.trim() &&
       /^https?:\/\//i.test(activeTerm.external_link)
       ? activeTerm.external_link
       : buildArticleHref(activeTerm)

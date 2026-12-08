@@ -298,7 +298,7 @@ export const articlesService = {
       (a, b) =>
         a.sort - b.sort || b.created_at.localeCompare(a.created_at),
     );
-    const latestNews: HeaderNewsItem[] = sortedNews.slice(0, 15).map((a) => ({
+    const latestNews: HeaderNewsItem[] = sortedNews.map((a) => ({
       id: a.id,
       legacyId: a.legacy_id ?? null,
       title: a.title,

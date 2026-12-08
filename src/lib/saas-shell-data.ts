@@ -80,7 +80,6 @@ export async function getSaasShellContext(): Promise<SaasShellContext> {
 
     const termExternal = Boolean(
       activeTerm &&
-        !activeTerm.content?.trim() &&
         activeTerm.external_link &&
         /^https?:\/\//i.test(activeTerm.external_link),
     );

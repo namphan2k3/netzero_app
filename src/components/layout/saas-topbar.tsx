@@ -13,7 +13,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { buildArticleHref } from "@/lib/article-url";
+import { buildArticleHref, buildArticleSlug } from "@/lib/article-url";
 import { resolvePublicAssetUrl } from "@/lib/format";
 import type {
   SaasShellGuideItem,
@@ -42,9 +42,14 @@ export function SaasTopbar({
   >(null);
   const [notifFilter, setNotifFilter] = useState<"all" | "unread">("all");
   const [darkMode, setDarkMode] = useState(false);
+  const [newsList, setNewsList] = useState(latestNews);
   const [liveUnreadCount, setLiveUnreadCount] = useState(unreadCount);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setNewsList(latestNews);
+  }, [latestNews]);
 
   useEffect(() => {
     setLiveUnreadCount(unreadCount);
@@ -57,15 +62,40 @@ export function SaasTopbar({
         setLiveUnreadCount(next);
       }
     }
+    function handleArticleReadEvent(e: Event) {
+      const detail = (
+        e as CustomEvent<{ articleId?: string; unreadCount?: number }>
+      ).detail;
+      if (!detail) return;
+      if (detail.articleId) {
+        setNewsList((prev) =>
+          prev.map((item) =>
+            item.id === detail.articleId ? { ...item, isRead: true } : item,
+          ),
+        );
+      }
+      if (
+        typeof detail.unreadCount === "number" &&
+        Number.isFinite(detail.unreadCount)
+      ) {
+        setLiveUnreadCount(detail.unreadCount);
+      }
+    }
     window.addEventListener("nz:unread-count", handleUnreadEvent);
-    return () =>
+    window.addEventListener("nz:article-read", handleArticleReadEvent);
+    return () => {
       window.removeEventListener("nz:unread-count", handleUnreadEvent);
+      window.removeEventListener("nz:article-read", handleArticleReadEvent);
+    };
   }, []);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("theme");
-      if (saved === "dark") {
+      const isDark =
+        saved === "dark" ||
+        document.documentElement.classList.contains("dark-theme");
+      if (isDark) {
         document.documentElement.classList.add("dark-theme");
         setDarkMode(true);
       }
@@ -85,16 +115,41 @@ export function SaasTopbar({
   }, []);
 
   function toggleTheme() {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle("dark-theme", next);
-      try {
-        window.localStorage.setItem("theme", next ? "dark" : "light");
-      } catch {
-        // ignore
+    const next = !darkMode;
+    document.documentElement.classList.toggle("dark-theme", next);
+    try {
+      window.localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      // ignore
+    }
+    setDarkMode(next);
+    window.dispatchEvent(new CustomEvent("nz:theme-change", { detail: next }));
+  }
+
+  async function markNewsAsRead(item: SaasShellNewsItem) {
+    if (!item.isRead) {
+      setNewsList((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)),
+      );
+      setLiveUnreadCount((prev) => Math.max(0, prev - 1));
+    }
+    try {
+      const res = await fetch(
+        `/api/articles/${encodeURIComponent(buildArticleSlug(item))}`,
+        { keepalive: true },
+      );
+      const json = (await res.json()) as { ok?: boolean; unreadCount?: number };
+      if (res.ok && typeof json.unreadCount === "number") {
+        setLiveUnreadCount(json.unreadCount);
+        window.dispatchEvent(
+          new CustomEvent("nz:article-read", {
+            detail: { articleId: item.id, unreadCount: json.unreadCount },
+          }),
+        );
       }
-      return next;
-    });
+    } catch {
+      // ignore mark-read network failures
+    }
   }
 
   async function handleLogout() {
@@ -110,8 +165,8 @@ export function SaasTopbar({
 
   const filteredNews =
     notifFilter === "unread"
-      ? latestNews.filter((n) => !n.isRead)
-      : latestNews;
+      ? newsList.filter((n) => !n.isRead)
+      : newsList;
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6">
@@ -126,7 +181,7 @@ export function SaasTopbar({
           <Menu className="h-6 w-6" aria-hidden="true" />
         </button>
 
-        {latestNews.length > 0 && (
+        {newsList.length > 0 && (
           <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
             <span className="nz-btn-green inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-caption-pill shadow-sm">
               <Bell className="h-4 w-4 fill-white text-white" aria-hidden="true" />
@@ -136,43 +191,34 @@ export function SaasTopbar({
             <div className="hidden min-w-0 flex-1 overflow-hidden md:block">
               <div className="nz-marquee-track items-center gap-8 text-caption-pill text-slate-700">
                 {(() => {
-                  const featured = latestNews.filter((n) => n.isFeatured);
-                  const slidePool = (featured.length > 0 ? featured : latestNews).slice(0, 6);
+                  const featured = newsList.filter((n) => n.isFeatured);
+                  const slidePool = (featured.length > 0 ? featured : newsList).slice(0, 6);
                   return [...slidePool, ...slidePool].map((news, idx) => {
                     const useExternal = Boolean(
-                      !news.hasContent &&
-                        news.externalLink &&
-                        /^https?:\/\//i.test(news.externalLink),
+                      news.externalLink && /^https?:\/\//i.test(news.externalLink),
                     );
-                    if (useExternal) {
-                      return (
-                        <a
-                          key={`${news.id}-${idx}`}
-                          href={news.externalLink!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
-                        >
-                          <Newspaper
-                            className="h-4 w-4 shrink-0 text-emerald-600"
-                            aria-hidden="true"
-                          />
-                          <span>{news.title}</span>
-                        </a>
-                      );
-                    }
-                    return (
-                      <Link
-                        key={`${news.id}-${idx}`}
-                        href={buildArticleHref(news)}
-                        prefetch={false}
-                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary"
-                      >
-                        <Newspaper
-                          className="h-4 w-4 shrink-0 text-emerald-600"
-                          aria-hidden="true"
-                        />
+                    const label = (
+                      <>
+                        <Newspaper className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
                         <span>{news.title}</span>
+                      </>
+                    );
+                    const cls =
+                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-brand-primary";
+                    return useExternal ? (
+                      <a
+                        key={`${news.id}-${idx}`}
+                        href={news.externalLink!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => void markNewsAsRead(news)}
+                        className={cls}
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <Link key={`${news.id}-${idx}`} href={buildArticleHref(news)} prefetch={false} className={cls}>
+                        {label}
                       </Link>
                     );
                   });
@@ -235,7 +281,7 @@ export function SaasTopbar({
                         : "bg-slate-100 text-slate-600"
                     }`}
                   >
-                    Tất cả ({latestNews.length})
+                    Tất cả ({newsList.length})
                   </button>
                   <button
                     type="button"
@@ -259,9 +305,25 @@ export function SaasTopbar({
                 ) : (
                   filteredNews.map((item) => {
                     const useExternal = Boolean(
-                      !item.hasContent &&
-                        item.externalLink &&
-                        /^https?:\/\//i.test(item.externalLink),
+                      item.externalLink && /^https?:\/\//i.test(item.externalLink),
+                    );
+                    const cls = `block rounded-lg px-2 py-2 hover:bg-slate-50 ${
+                      !item.isRead ? "bg-emerald-50/40" : ""
+                    }`;
+                    const content = (
+                      <>
+                        <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
+                          {item.title}
+                        </p>
+                        {item.summary && (
+                          <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                            {item.summary}
+                          </p>
+                        )}
+                        <p className="mt-1 text-xs text-slate-400">
+                          {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+                        </p>
+                      </>
                     );
                     return (
                       <li key={item.id}>
@@ -272,44 +334,20 @@ export function SaasTopbar({
                             rel="noopener noreferrer"
                             onClick={() => {
                               setOpenMenu(null);
-                              void fetch(`/api/articles/${encodeURIComponent(item.slug)}`);
+                              void markNewsAsRead(item);
                             }}
-                            className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
-                              !item.isRead ? "bg-emerald-50/40" : ""
-                            }`}
+                            className={cls}
                           >
-                            <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
-                              {item.title}
-                            </p>
-                            {item.summary && (
-                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                                {item.summary}
-                              </p>
-                            )}
-                            <p className="mt-1 text-xs text-slate-400">
-                              {new Date(item.createdAt).toLocaleDateString("vi-VN")}
-                            </p>
+                            {content}
                           </a>
                         ) : (
                           <Link
                             href={buildArticleHref(item)}
                             prefetch={false}
                             onClick={() => setOpenMenu(null)}
-                            className={`block rounded-lg px-2 py-2 hover:bg-slate-50 ${
-                              !item.isRead ? "bg-emerald-50/40" : ""
-                            }`}
+                            className={cls}
                           >
-                            <p className="text-caption-min font-semibold text-slate-800 hover:text-brand-primary">
-                              {item.title}
-                            </p>
-                            {item.summary && (
-                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                                {item.summary}
-                              </p>
-                            )}
-                            <p className="mt-1 text-xs text-slate-400">
-                              {new Date(item.createdAt).toLocaleDateString("vi-VN")}
-                            </p>
+                            {content}
                           </Link>
                         )}
                       </li>
@@ -332,11 +370,7 @@ export function SaasTopbar({
             className="rounded-lg p-1.5 hover:bg-slate-100"
           >
             <Image
-              src={
-                darkMode
-                  ? "/images/headphone-white.png"
-                  : "/images/head-icon.png"
-              }
+              src={darkMode ? "/images/headphone-white.png" : "/images/head-icon.png"}
               alt="Hướng dẫn"
               width={22}
               height={22}
@@ -397,9 +431,7 @@ export function SaasTopbar({
         <div className="relative">
           <button
             type="button"
-            onClick={() =>
-              setOpenMenu((p) => (p === "account" ? null : "account"))
-            }
+            onClick={() => setOpenMenu((p) => (p === "account" ? null : "account"))}
             className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-slate-100"
           >
             <Image
@@ -433,10 +465,7 @@ export function SaasTopbar({
                       onClick={() => setOpenMenu(null)}
                       className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-caption-pill font-medium text-slate-800 hover:bg-slate-100"
                     >
-                      <Building2
-                        className="h-4 w-4 text-slate-600"
-                        aria-hidden="true"
-                      />
+                      <Building2 className="h-4 w-4 text-slate-600" aria-hidden="true" />
                       <span>Quản lý cơ sở</span>
                     </Link>
                     {user.canCreateAccounts && (
@@ -445,10 +474,7 @@ export function SaasTopbar({
                         onClick={() => setOpenMenu(null)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-caption-pill font-medium text-slate-800 hover:bg-slate-100"
                       >
-                        <Users
-                          className="h-4 w-4 text-slate-600"
-                          aria-hidden="true"
-                        />
+                        <Users className="h-4 w-4 text-slate-600" aria-hidden="true" />
                         <span>Quản lý account</span>
                       </Link>
                     )}

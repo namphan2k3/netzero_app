@@ -72,7 +72,15 @@ export default async function RootLayout({
     : null;
 
   return (
-    <html lang="vi" className={inter.variable}>
+    <html lang="vi" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(window.localStorage.getItem("theme")==="dark"){document.documentElement.classList.add("dark-theme");}}catch(e){}',
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
         {siteJsonLd ? (
           <script

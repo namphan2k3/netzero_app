@@ -146,9 +146,18 @@ export function DashboardView({
   }
 
   const { kpi, activities } = dashboard;
+  const maxPageButtons = 7;
+  const pageStart = Math.max(
+    1,
+    Math.min(
+      activities.page - Math.floor(maxPageButtons / 2),
+      Math.max(1, activities.totalPages - maxPageButtons + 1),
+    ),
+  );
+  const pageEnd = Math.min(activities.totalPages, pageStart + maxPageButtons - 1);
   const pageNumbers = Array.from(
-    { length: Math.min(activities.totalPages, 9) },
-    (_, i) => i + 1,
+    { length: Math.max(0, pageEnd - pageStart + 1) },
+    (_, i) => pageStart + i,
   );
 
   return (
@@ -192,9 +201,9 @@ export function DashboardView({
       </div>
 
       {/* 4 KPI Cards matching app.netzero2050.vn */}
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1: 1:1 Legacy Total Gradient Card with union.png cloud behind number & unit */}
-        <article className="nz-card-total flex flex-col items-center justify-between rounded-2xl p-4 text-center text-white shadow-sm">
+        <article className="nz-card-total flex h-full flex-col items-center justify-between rounded-2xl p-5 text-center text-white shadow-sm">
           <p className="text-base font-bold text-white">Tổng lượng khí thải</p>
 
           <div className="nz-cloud-badge mt-1 flex flex-col items-center justify-end pb-4 pt-12">
@@ -229,10 +238,10 @@ export function DashboardView({
         </article>
 
         {/* Card 2: Scope 1 */}
-        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
-          <div>
+        <article className="flex h-full flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div className="flex flex-1 flex-col justify-between">
             <p className="text-sm font-normal text-sky-500">Phạm vi 1</p>
-            <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="my-2 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope1, 2)}
@@ -251,10 +260,10 @@ export function DashboardView({
         </article>
 
         {/* Card 3: Scope 2 */}
-        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
-          <div>
+        <article className="flex h-full flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div className="flex flex-1 flex-col justify-between">
             <p className="text-sm font-normal text-green-600">Phạm vi 2</p>
-            <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="my-2 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope2, 2)}
@@ -270,10 +279,10 @@ export function DashboardView({
         </article>
 
         {/* Card 4: Scope 3 */}
-        <article className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
-          <div>
+        <article className="flex h-full flex-col justify-between rounded-2xl bg-white p-6 shadow-sm">
+          <div className="flex flex-1 flex-col justify-between">
             <p className="text-sm font-normal text-scope-three">Phạm vi 3</p>
-            <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="my-2 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[28px] font-bold leading-tight tracking-tight text-brand-navy tabular-nums">
                   {formatViNumber(kpi.scope3, 2)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import {
   Bar,
@@ -52,6 +53,40 @@ function formatBarTopLabel(value: unknown): string {
   return formatViNumber(num, 2);
 }
 
+function useDarkTheme(): boolean {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setIsDark(document.documentElement.classList.contains("dark-theme"));
+    };
+    sync();
+
+    const handleThemeEvent = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") {
+        setIsDark(detail);
+      } else {
+        sync();
+      }
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    window.addEventListener("nz:theme-change", handleThemeEvent);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("nz:theme-change", handleThemeEvent);
+    };
+  }, []);
+
+  return isDark;
+}
+
 export function EmissionCharts({
   year,
   companies,
@@ -60,6 +95,37 @@ export function EmissionCharts({
   monthlySeries,
   yearlyByCompany,
 }: EmissionChartsProps) {
+  const isDark = useDarkTheme();
+
+  const gridStroke = isDark ? "#334155" : "#CCCCCC";
+  const yearlyGridStroke = isDark ? "#334155" : "#E0E0E0";
+  const axisStroke = isDark ? "#475569" : "#CCCCCC";
+  const tickFill = isDark ? "#CBD5E1" : "#0E253C";
+  const labelFill = isDark ? "#E2E8F0" : "#334155";
+  const tooltipContentStyle = isDark
+    ? {
+        borderRadius: "12px",
+        backgroundColor: "#0F172A",
+        borderColor: "#334155",
+        color: "#F1F5F9",
+        fontSize: "13px",
+      }
+    : {
+        borderRadius: "12px",
+        borderColor: "#E2E8F0",
+        fontSize: "13px",
+      };
+  const tooltipLabelStyle = isDark
+    ? { color: "#F8FAFC", fontWeight: 600 }
+    : undefined;
+  const tooltipItemStyle = isDark ? { color: "#E2E8F0" } : undefined;
+  const tooltipCursor = isDark
+    ? { fill: "rgba(148, 163, 184, 0.12)" }
+    : { fill: "rgba(148, 163, 184, 0.15)" };
+  const legendWrapperStyle = isDark
+    ? { fontSize: "12px", color: "#CBD5E1" }
+    : { fontSize: "12px" };
+
   const monthlyData = monthlySeries.map((pt) => ({
     label: `Tháng ${pt.monthNum}`,
     fullLabel: `Tháng ${pt.monthNum}/${year}`,
@@ -111,31 +177,30 @@ export function EmissionCharts({
               data={monthlyData}
               margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
             >
-              <CartesianGrid vertical={false} stroke="#CCCCCC" />
+              <CartesianGrid vertical={false} stroke={gridStroke} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 12, fill: "#0E253C" }}
-                axisLine={{ stroke: "#CCCCCC" }}
+                tick={{ fontSize: 12, fill: tickFill }}
+                axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
               <YAxis
                 width={108}
                 tickFormatter={(v: number) => formatViNumber(v, 2)}
-                tick={{ fontSize: 12, fill: "#0E253C" }}
+                tick={{ fontSize: 12, fill: tickFill }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
+                cursor={tooltipCursor}
                 formatter={(val) => [formatTooltipValue(val), "Tổng phát thải"]}
                 labelFormatter={(_label, payload) =>
                   (payload?.[0]?.payload as { fullLabel?: string } | undefined)
                     ?.fullLabel ?? ""
                 }
-                contentStyle={{
-                  borderRadius: "12px",
-                  borderColor: "#E2E8F0",
-                  fontSize: "13px",
-                }}
+                contentStyle={tooltipContentStyle}
+                labelStyle={tooltipLabelStyle}
+                itemStyle={tooltipItemStyle}
               />
               <Bar
                 dataKey="total"
@@ -149,7 +214,7 @@ export function EmissionCharts({
                   dataKey="total"
                   position="top"
                   formatter={formatBarTopLabel}
-                  style={{ fontSize: 11, fill: "#334155", fontWeight: 500 }}
+                  style={{ fontSize: 11, fill: labelFill, fontWeight: 500 }}
                 />
               </Bar>
             </BarChart>
@@ -176,32 +241,31 @@ export function EmissionCharts({
                 data={yearlyData}
                 margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
               >
-                <CartesianGrid vertical={false} stroke="#E0E0E0" />
+                <CartesianGrid vertical={false} stroke={yearlyGridStroke} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fontSize: 12, fill: "#0E253C" }}
-                  axisLine={{ stroke: "#CCCCCC" }}
+                  tick={{ fontSize: 12, fill: tickFill }}
+                  axisLine={{ stroke: axisStroke }}
                   tickLine={false}
                 />
                 <YAxis
                   width={104}
                   tickFormatter={(v: number) => formatViNumber(v, 0)}
-                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  tick={{ fontSize: 12, fill: tickFill }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
+                  cursor={tooltipCursor}
                   formatter={(val, name) => [
                     formatTooltipValue(val),
                     String(name),
                   ]}
-                  contentStyle={{
-                    borderRadius: "12px",
-                    borderColor: "#E2E8F0",
-                    fontSize: "13px",
-                  }}
+                  contentStyle={tooltipContentStyle}
+                  labelStyle={tooltipLabelStyle}
+                  itemStyle={tooltipItemStyle}
                 />
-                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Legend wrapperStyle={legendWrapperStyle} />
                 {companies.map((c, idx) => (
                   <Bar
                     key={c.id}
@@ -216,7 +280,7 @@ export function EmissionCharts({
                       dataKey={c.id}
                       position="top"
                       formatter={formatBarTopLabel}
-                      style={{ fontSize: 11, fill: "#334155", fontWeight: 500 }}
+                      style={{ fontSize: 11, fill: labelFill, fontWeight: 500 }}
                     />
                   </Bar>
                 ))}
@@ -245,32 +309,31 @@ export function EmissionCharts({
                 data={yearlyData}
                 margin={{ top: 24, right: 16, left: 10, bottom: 4 }}
               >
-                <CartesianGrid vertical={false} stroke="#E0E0E0" />
+                <CartesianGrid vertical={false} stroke={yearlyGridStroke} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fontSize: 12, fill: "#0E253C" }}
-                  axisLine={{ stroke: "#CCCCCC" }}
+                  tick={{ fontSize: 12, fill: tickFill }}
+                  axisLine={{ stroke: axisStroke }}
                   tickLine={false}
                 />
                 <YAxis
                   width={104}
                   tickFormatter={(v: number) => formatViNumber(v, 0)}
-                  tick={{ fontSize: 12, fill: "#0E253C" }}
+                  tick={{ fontSize: 12, fill: tickFill }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
+                  cursor={tooltipCursor}
                   formatter={(val, name) => [
                     formatTooltipValue(val),
                     String(name),
                   ]}
-                  contentStyle={{
-                    borderRadius: "12px",
-                    borderColor: "#E2E8F0",
-                    fontSize: "13px",
-                  }}
+                  contentStyle={tooltipContentStyle}
+                  labelStyle={tooltipLabelStyle}
+                  itemStyle={tooltipItemStyle}
                 />
-                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Legend wrapperStyle={legendWrapperStyle} />
                 {companies.map((c, idx) => (
                   <Bar
                     key={c.id}

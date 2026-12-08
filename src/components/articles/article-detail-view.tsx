@@ -39,6 +39,11 @@ export function ArticleDetailView({ article, unreadCount }: ArticleDetailProps) 
           window.dispatchEvent(
             new CustomEvent("nz:unread-count", { detail: json.unreadCount }),
           );
+          window.dispatchEvent(
+            new CustomEvent("nz:article-read", {
+              detail: { articleId: article.id, unreadCount: json.unreadCount },
+            }),
+          );
           return;
         }
       } catch {
@@ -48,13 +53,18 @@ export function ArticleDetailView({ article, unreadCount }: ArticleDetailProps) 
         window.dispatchEvent(
           new CustomEvent("nz:unread-count", { detail: unreadCount }),
         );
+        window.dispatchEvent(
+          new CustomEvent("nz:article-read", {
+            detail: { articleId: article.id, unreadCount },
+          }),
+        );
       }
     }
     void syncReadState();
     return () => {
       active = false;
     };
-  }, [article.slug, unreadCount]);
+  }, [article.id, article.slug, unreadCount]);
 
   const normalizedImage =
     article.imageUrl &&
@@ -108,7 +118,7 @@ export function ArticleDetailView({ article, unreadCount }: ArticleDetailProps) 
 
         {article.contentHtml ? (
           <div
-            className="space-y-4 text-sm leading-7 text-slate-700 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:ml-5 [&_li]:list-disc [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:p-2"
+            className="nz-article-body space-y-4 text-sm leading-7 text-slate-700 [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:ml-5 [&_li]:list-disc [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:p-2"
             dangerouslySetInnerHTML={{ __html: article.contentHtml }}
           />
         ) : (

@@ -113,6 +113,15 @@ Sao chép từ [`.env.example`](../.env.example) (hoặc [`deploy/viettel/env.pr
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | Thông số App Password / SMTP relay mới | *(Gmail cũ `noreplymail.info68@gmail.com` đã hết hạn 535 BadCredentials — cần cấp SMTP mới).* |
 | `GOOGLE_OAUTH_*` / `FACEBOOK_OAUTH_*` | ID & Secret OAuth hợp lệ | Để trống `*_REDIRECT_URI` để hệ thống tự suy ra `${origin}/customer/auth/{provider}/callback`. |
 
+> [!IMPORTANT]
+> **Checklist DevOps kiểm tra `.env` trước khi khởi động dịch vụ:**
+> 1. `DATA_SOURCE=db` và `NEXT_PUBLIC_SITE_URL` trỏ đúng domain HTTPS (`https://app.netzero2050.vn`), **không để `http://localhost:3000`**.
+> 2. `SUPABASE_DB_SCHEMA=cic_netzero` đã được thêm vào `PGRST_DB_SCHEMAS` (Self-Host) hoặc *Exposed schemas* (Cloud) trước khi gọi API.
+> 3. `DATABASE_URL` có quyền DDL trên Postgres để chạy `npm run db:migrate`, `npm run db:backup`, `npm run db:restore`.
+> 4. `ADMIN_SESSION_SECRET` và `CUSTOMER_SESSION_SECRET` khác nhau, mỗi khóa >= 32 bytes (`openssl rand -hex 32`).
+> 5. Nếu chưa có OAuth Client ID/Secret thật, đặt `GOOGLE_OAUTH_ENABLED=false` và `FACEBOOK_OAUTH_ENABLED=false` (tránh lỗi khi user bấm đăng nhập MXH).
+> 6. Kiểm tra `MAIL_MODE` + thông số `SMTP_*` (Gmail cũ đã báo `535 BadCredentials`, cần tài khoản SMTP mới).
+
 ---
 
 ## 3. Thiết lập Hạ tầng Supabase Một Lần (`[THỦ CÔNG NGOÀI TERMINAL]` + `[GHI PRODUCTION]`)
